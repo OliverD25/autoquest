@@ -27,12 +27,13 @@ Scope:
 - The CLI with JSON output and a dry run
 - Catching up after the PC was off
 - Tasks the owner gives in the chat (life tasks too), stored in the private data
+- Groups (areas of life, for example Software, Health, Life): every project and task belongs to one group; a group may hold projects without code
 Done when:
 - `autoquest sync` on the four tracked projects writes a valid game state file
 - A project that is not on the tracked list is never opened (a test proves it)
 - A second sync with no new events changes nothing
 - A task added and closed through the command line shows in the game state with its XP
-Links: plan in _io/stage-plans/2-engine-core.md (outside the public repo); stories US-001, US-002, US-003 (drafts); queue tasks Q1 to Q11 in _io/agents-tasks-queue.md
+Links: plan in _io/stage-plans/2-engine-core.md (outside the public repo); stories US-001, US-002, US-003 (active); queue tasks Q1 to Q11 in _io/agents-tasks-queue.md
 
 ## Stage 3: Judge and MCP tools
 
@@ -59,6 +60,7 @@ Goal: The owner works in the chat and sees the changes on a themed screen in the
 Scope:
 - The approved screens, reading only the game state file
 - The approved themes as swappable packs
+- Projects and tasks shown by group, with the neglected group visible
 - Links from each quest that open the work (Claude Code, the repo, the Notion card)
 Done when:
 - The screen shows the real state of the four tracked projects

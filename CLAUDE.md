@@ -34,3 +34,10 @@ Agent-first: yes
   2026-12-13): its roadmap board, Notion desk, Claude Code session chat and
   repo. The owner gives them when a project is tracked; the screen shows
   them on every project card so one click lands on the right place.
+- **Groups** (decided 2026-12-13): a group is one area of the owner's life.
+  The first three are Software, Health and Life; the owner adds, renames
+  and removes groups in the chat. Every tracked project and every task
+  belongs to exactly one group. A group may hold projects without code
+  (only tasks, a goal and a deadline; no folder is read). Each group has
+  its own level and momentum. The stats Build, Ship, Plan and Tend belong
+  to code projects only.
