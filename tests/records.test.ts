@@ -187,6 +187,7 @@ describe("readers through the path guard", () => {
 
 describe("diffSnapshots", () => {
   const snap = (roadmap: string | null, queue: string | null, mine: string | null, takenAt: string): RecordsSnapshot => ({
+    goalPlans: null,
     roadmap: roadmap === null ? null : parseRoadmap(roadmap),
     queue: queue === null ? null : parseQueue(queue),
     myTasks: mine === null ? null : parseMyTasks(mine),
@@ -260,6 +261,7 @@ describe("snapshot diff, new stage", () => {
   it("gives no events for a stage that the previous snapshot did not have", () => {
     const stage = (id: string) => parseRoadmap(`## Stage ${id}: Old work\nStatus: done, 2026-01-02\nDone when:\n- ✅ It works (met 2026-01-02: PR #1)\n`).stages;
     const snap = (stages: ReturnType<typeof stage>): RecordsSnapshot => ({
+      goalPlans: null,
       roadmap: { project: "Demo", currentStageIds: [], stages },
       queue: null,
       myTasks: null,

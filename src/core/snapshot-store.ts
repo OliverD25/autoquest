@@ -7,7 +7,7 @@ export async function loadSnapshot(projectId: string): Promise<RecordsSnapshot |
   try {
     const raw = (await readJson(fileOf(projectId))) as Partial<RecordsSnapshot> | null;
     if (raw === null || typeof raw.takenAt !== "string") return null;
-    return { roadmap: raw.roadmap ?? null, queue: raw.queue ?? null, myTasks: raw.myTasks ?? null, takenAt: raw.takenAt };
+    return { roadmap: raw.roadmap ?? null, queue: raw.queue ?? null, myTasks: raw.myTasks ?? null, goalPlans: raw.goalPlans ?? null, takenAt: raw.takenAt };
   } catch {
     return null;
   }
