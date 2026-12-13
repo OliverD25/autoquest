@@ -30,3 +30,7 @@ Agent-first: yes
   the chat, the agent writes the tasks into AutoQuest, and the screen shows
   them with the next step for each tracked project. Life tasks live in
   AutoQuest's own private data, never in the repo.
+- **Every tracked project carries jump links** (the owner's words,
+  2026-12-13): its roadmap board, Notion desk, Claude Code session chat and
+  repo. The owner gives them when a project is tracked; the screen shows
+  them on every project card so one click lands on the right place.
