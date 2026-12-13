@@ -24,18 +24,3 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
    and what to change on the screen (blocks to add, remove or move).
 
 **Done when:** you named the looks to keep and the changes in the chat.
-
-### 2. Say yes or no to the roadmap draft
-
-- **State:** Waits for your answer.
-- **Kind:** decision · **Added:** 2026-12-13 (PC)
-- **Why:** docs/roadmap.md is written only after your yes.
-
-**Options**
-
-- **Yes** (recommended): the six stages proposed in the AutoQuest chat on
-  2026-12-13 are written to docs/roadmap.md (design, engine core, judge and
-  MCP tools, web screen, more sources and nudges, public release).
-- **Change it**: say which stages to add, drop or reorder.
-
-**How to answer:** in the AutoQuest chat, "2: yes" or "2: change ...".
