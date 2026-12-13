@@ -1,0 +1,78 @@
+import { z } from "zod";
+
+const effect = z.object({ id: z.string(), label: z.string(), detail: z.string() });
+
+const stateTask = z.object({
+  id: z.string(),
+  title: z.string(),
+  group: z.string(),
+  projectId: z.string().nullable(),
+  due: z.string().nullable(),
+  minutes: z.number().nullable(),
+  xp: z.number().nullable(),
+});
+
+export const stateSchema = z.object({
+  schemaVersion: z.literal(1),
+  asOf: z.string(),
+  player: z.object({
+    level: z.number(),
+    xp: z.number(),
+    xpIntoLevel: z.number(),
+    xpForNext: z.number(),
+    streakDays: z.number(),
+    effects: z.array(effect),
+  }),
+  groups: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      level: z.number(),
+      xp: z.number(),
+      momentum: z.number(),
+      idleDays: z.number().nullable(),
+      projectCount: z.number(),
+      openTasks: z.number(),
+    }),
+  ),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      group: z.string(),
+      kind: z.enum(["code", "plain"]),
+      level: z.number(),
+      xp: z.number(),
+      momentum: z.number(),
+      idleDays: z.number().nullable(),
+      effects: z.array(effect),
+      stats: z.object({ build: z.number(), ship: z.number(), tend: z.number() }).nullable(),
+      currentStage: z
+        .object({
+          id: z.string(),
+          name: z.string(),
+          goal: z.string(),
+          pointsMet: z.number(),
+          pointsTotal: z.number(),
+        })
+        .nullable(),
+      nextStep: z.object({ text: z.string(), reason: z.string() }).nullable(),
+      links: z.object({
+        roadmapBoard: z.string().optional(),
+        notionDesk: z.string().optional(),
+        chat: z.string().optional(),
+        repo: z.string().optional(),
+      }),
+      lastEvent: z.object({ title: z.string(), at: z.string() }).nullable(),
+    }),
+  ),
+  tasks: z.object({ now: z.array(stateTask), next: z.array(stateTask), doneToday: z.array(stateTask) }),
+  boss: z.null(),
+  log: z.array(z.object({ at: z.string(), projectId: z.string().nullable(), title: z.string(), xp: z.number() })),
+});
+
+export type GameState = z.infer<typeof stateSchema>;
+
+export function stateJsonSchemaText(): string {
+  return `${JSON.stringify(z.toJSONSchema(stateSchema), null, 2)}\n`;
+}

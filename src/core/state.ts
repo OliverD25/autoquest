@@ -1,0 +1,172 @@
+import type { GameEvent } from "./events.js";
+import type { Group } from "./groups.js";
+import {
+  groupOfEvent,
+  idleDays,
+  levelInfo,
+  momentum,
+  playerEffects,
+  projectEffects,
+  scoreEvents,
+  streakDays,
+  activeDays,
+  sumStats,
+  totalXp,
+  type ScoredEvent,
+} from "./scoring.js";
+import type { GameState } from "./state-schema.js";
+import type { Task } from "./tasks.js";
+import { localDate } from "./time.js";
+import type { TrackedProject } from "./tracked.js";
+import type { RecordsSnapshot } from "../readers/records/snapshot.js";
+
+export type StateInput = {
+  projects: TrackedProject[];
+  groups: Group[];
+  events: GameEvent[];
+  tasks: Task[];
+  snapshots: Record<string, RecordsSnapshot | null>;
+};
+
+type StateProject = GameState["projects"][number];
+type StateTask = GameState["tasks"]["now"][number];
+
+const byDueThenNumber = (a: Task, b: Task) =>
+  (a.due ?? "9999").localeCompare(b.due ?? "9999") || Number(a.id.slice(1)) - Number(b.id.slice(1));
+
+function currentStage(snapshot: RecordsSnapshot | null) {
+  const roadmap = snapshot?.roadmap;
+  if (!roadmap) return null;
+  for (const id of roadmap.currentStageIds) {
+    const stage = roadmap.stages.find((s) => s.id === id);
+    if (stage) return stage;
+  }
+  return null;
+}
+
+function nextStep(
+  snapshot: RecordsSnapshot | null,
+  stage: ReturnType<typeof currentStage>,
+  ownTasks: Task[],
+): StateProject["nextStep"] {
+  if (stage) {
+    const index = stage.points.findIndex((p) => !p.met);
+    const point = stage.points[index];
+    if (point) return { text: point.text, reason: `stage point ${index + 1} of ${stage.points.length}` };
+  }
+  const queued = snapshot?.queue?.open.find((t) => t.state.toLowerCase().startsWith("ready"));
+  if (queued) return { text: queued.name, reason: "top of the task queue" };
+  const mine = snapshot?.myTasks?.open[0];
+  if (mine) return { text: mine.title, reason: "waits on you" };
+  const own = ownTasks.filter((t) => t.lane === "now").sort(byDueThenNumber)[0];
+  if (own) return { text: own.title, reason: "your task" };
+  return null;
+}
+
+export function buildState(input: StateInput, now: Date): GameState {
+  const today = localDate(now);
+  const scored = scoreEvents(input.events);
+  const days = activeDays(input.events);
+  const streak = streakDays(days, today);
+  const total = totalXp(scored);
+  const info = levelInfo(total);
+
+  const groupOfProject = new Map(input.projects.map((p) => [p.id, p.group]));
+  const scoredById = new Map(scored.map((e) => [e.id, e]));
+  const sum = (events: ScoredEvent[]) => events.reduce((s, e) => s + e.xp, 0);
+
+  const groups = input.groups.map((g) => {
+    const events = scored.filter((e) => groupOfEvent(e, groupOfProject) === g.id);
+    const xp = sum(events);
+    return {
+      id: g.id,
+      name: g.name,
+      level: levelInfo(xp).level,
+      xp,
+      momentum: momentum(events, today),
+      idleDays: idleDays(events, today),
+      projectCount: input.projects.filter((p) => p.group === g.id).length,
+      openTasks: input.tasks.filter((t) => t.status === "open" && t.group === g.id).length,
+    };
+  });
+
+  const projects: StateProject[] = input.projects.map((p) => {
+    const events = scored.filter((e) => e.projectId === p.id);
+    const xp = sum(events);
+    const idle = idleDays(events, today);
+    const snapshot = input.snapshots[p.id] ?? null;
+    const stage = p.kind === "code" ? currentStage(snapshot) : null;
+    const last = events.reduce<ScoredEvent | null>((a, e) => (a === null || e.at >= a.at ? e : a), null);
+    const links: StateProject["links"] = {};
+    for (const key of ["roadmapBoard", "notionDesk", "chat", "repo"] as const) {
+      const value = p.links[key];
+      if (value !== undefined) links[key] = value;
+    }
+    return {
+      id: p.id,
+      name: p.name,
+      group: p.group,
+      kind: p.kind,
+      level: levelInfo(xp).level,
+      xp,
+      momentum: momentum(events, today),
+      idleDays: idle,
+      effects: projectEffects({ kind: p.kind, idle, addedDay: localDate(new Date(p.addedAt)), today }),
+      stats: p.kind === "code" ? sumStats(events) : null,
+      currentStage: stage
+        ? {
+            id: stage.id,
+            name: stage.name,
+            goal: stage.goal,
+            pointsMet: stage.points.filter((pt) => pt.met).length,
+            pointsTotal: stage.points.length,
+          }
+        : null,
+      nextStep: nextStep(p.kind === "code" ? snapshot : null, stage, input.tasks.filter((t) => t.status === "open" && t.projectId === p.id)),
+      links,
+      lastEvent: last ? { title: last.title, at: last.at } : null,
+    };
+  });
+
+  const toStateTask = (t: Task): StateTask => ({
+    id: t.id,
+    title: t.title,
+    group: t.group,
+    projectId: t.projectId ?? null,
+    due: t.due ?? null,
+    minutes: t.minutes ?? null,
+    xp: scoredById.get(`task:${t.id}`)?.xp ?? null,
+  });
+  const open = input.tasks.filter((t) => t.status === "open").sort(byDueThenNumber);
+
+  const log = [...scored]
+    .filter((e) => e.xp > 0)
+    .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id))
+    .slice(0, 20)
+    .map((e) => ({ at: e.at, projectId: e.projectId, title: e.title, xp: e.xp }));
+
+  return {
+    schemaVersion: 1,
+    asOf: today,
+    player: {
+      level: info.level,
+      xp: total,
+      xpIntoLevel: info.xpIntoLevel,
+      xpForNext: info.xpForNext,
+      streakDays: streak,
+      effects: playerEffects(streak),
+    },
+    groups,
+    projects,
+    tasks: {
+      now: open.filter((t) => t.lane === "now").map(toStateTask),
+      next: open.filter((t) => t.lane === "next").map(toStateTask),
+      doneToday: input.tasks
+        .filter((t) => t.status === "done" && t.closedAt !== null && localDate(new Date(t.closedAt)) === today)
+        .sort(byDueThenNumber)
+        .map(toStateTask),
+    },
+    boss: null,
+    log,
+  };
+}

@@ -3,6 +3,7 @@ import { readJson, writeJsonAtomic } from "./data-home.js";
 import type { GameEvent } from "./events.js";
 import { loadGroups, requireGroup } from "./groups.js";
 import { RuleError } from "./result.js";
+import { localDate } from "./time.js";
 import { loadTracked } from "./tracked.js";
 
 const FILE = "tasks.json";
@@ -73,11 +74,6 @@ export function findTask(file: TasksFile, id: string): Task {
 
 export function requireOpen(task: Task): void {
   if (task.status !== "open") throw new RuleError("task_not_open", `Task "${task.id}" is ${task.status}, not open.`);
-}
-
-export function localDate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 export async function taskEvents(sinceIso: string | null): Promise<GameEvent[]> {

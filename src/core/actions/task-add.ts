@@ -20,7 +20,7 @@ export const taskAdd = defineAction({
   }),
   risk: "low",
   changesData: true,
-  async handler(input) {
+  async handler(input, ctx) {
     const due = input.due === undefined ? undefined : requireDate(input.due);
     const place = await resolvePlacement(input.group, input.project);
     const file = await loadTasks();
@@ -34,7 +34,7 @@ export const taskAdd = defineAction({
       ...(input.minutes === undefined ? {} : { minutes: input.minutes }),
       status: "open",
       ...(input.source === undefined ? {} : { source: input.source }),
-      createdAt: new Date().toISOString(),
+      createdAt: ctx.now.toISOString(),
       closedAt: null,
     };
     return {

@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "asOf": {
+      "type": "string"
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "number"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "xpIntoLevel": {
+          "type": "number"
+        },
+        "xpForNext": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "level",
+        "xp",
+        "xpIntoLevel",
+        "xpForNext",
+        "streakDays",
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "xp": {
+            "type": "number"
+          },
+          "momentum": {
+            "type": "number"
+          },
+          "idleDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "projectCount": {
+            "type": "number"
+          },
+          "openTasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level",
+          "xp",
+          "momentum",
+          "idleDays",
+          "projectCount",
+          "openTasks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "code",
+              "plain"
+            ]
+          },
+          "level": {
+            "type": "number"
+          },
+          "xp": {
+            "type": "number"
+          },
+          "momentum": {
+            "type": "number"
+          },
+          "idleDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stats": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "build": {
+                    "type": "number"
+                  },
+                  "ship": {
+                    "type": "number"
+                  },
+                  "tend": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "build",
+                  "ship",
+                  "tend"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentStage": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "pointsMet": {
+                    "type": "number"
+                  },
+                  "pointsTotal": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "goal",
+                  "pointsMet",
+                  "pointsTotal"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextStep": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "roadmapBoard": {
+                "type": "string"
+              },
+              "notionDesk": {
+                "type": "string"
+              },
+              "chat": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "lastEvent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "kind",
+          "level",
+          "xp",
+          "momentum",
+          "idleDays",
+          "effects",
+          "stats",
+          "currentStage",
+          "nextStep",
+          "links",
+          "lastEvent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "properties": {
+        "now": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "group",
+              "projectId",
+              "due",
+              "minutes",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "group",
+              "projectId",
+              "due",
+              "minutes",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "doneToday": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "projectId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "group",
+              "projectId",
+              "due",
+              "minutes",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "now",
+        "next",
+        "doneToday"
+      ],
+      "additionalProperties": false
+    },
+    "boss": {
+      "type": "null"
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "projectId",
+          "title",
+          "xp"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "asOf",
+    "player",
+    "groups",
+    "projects",
+    "tasks",
+    "boss",
+    "log"
+  ],
+  "additionalProperties": false
+}

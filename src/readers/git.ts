@@ -13,10 +13,10 @@ function parseStat(line: string): { files: number; insertions: number; deletions
   return { files: num(/(\d+) files? changed/), insertions: num(/(\d+) insertions?\(\+\)/), deletions: num(/(\d+) deletions?\(-\)/) };
 }
 
-export async function readGitEvents(projectId: string, sinceIso: string | null): Promise<GameEvent[]> {
+export async function readGitEvents(projectId: string, sinceIso: string | null, now: Date = new Date()): Promise<GameEvent[]> {
   const root = await resolveTracked(projectId, ".");
   if (root === null) return [];
-  const since = sinceIso ?? new Date(Date.now() - 30 * DAY_MS).toISOString();
+  const since = sinceIso ?? new Date(now.getTime() - 30 * DAY_MS).toISOString();
   let stdout: string;
   try {
     ({ stdout } = await run(
