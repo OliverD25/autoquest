@@ -84,6 +84,16 @@ describe("readers must use the path guard", () => {
     }
   });
 
+  it("child_process is banned in readers except git.ts", async () => {
+    const source = 'import { execFile } from "node:child_process";\nexecFile;\n';
+    const hit = async (file: string) =>
+      (await new ESLint().lintText(source, { filePath: join(process.cwd(), file) }))[0]?.messages.some(
+        (m) => m.ruleId === "no-restricted-imports",
+      );
+    expect(await hit("src/readers/other.ts")).toBe(true);
+    expect(await hit("src/readers/git.ts")).toBe(false);
+  });
+
   it("the same import is allowed outside src/readers", async () => {
     const [result] = await new ESLint().lintText('import { readFileSync } from "node:fs";\nreadFileSync;\n', {
       filePath: join(process.cwd(), "src/core/example.ts"),

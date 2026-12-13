@@ -3,6 +3,11 @@ import { groupAdd } from "./actions/group-add.js";
 import { groupList } from "./actions/group-list.js";
 import { groupRemove } from "./actions/group-remove.js";
 import { groupRename } from "./actions/group-rename.js";
+import { taskAdd } from "./actions/task-add.js";
+import { taskDone } from "./actions/task-done.js";
+import { taskDrop } from "./actions/task-drop.js";
+import { taskList } from "./actions/task-list.js";
+import { taskUpdate } from "./actions/task-update.js";
 import { projectList } from "./actions/project-list.js";
 import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
@@ -17,4 +22,9 @@ export const registry: ActionEntry[] = [
   groupList,
   groupRename,
   groupRemove,
+  taskAdd,
+  taskList,
+  taskUpdate,
+  taskDone,
+  taskDrop,
 ];
