@@ -31,7 +31,8 @@ Done when:
 - `autoquest sync` on the four tracked projects writes a valid game state file
 - A project that is not on the tracked list is never opened (a test proves it)
 - A second sync with no new events changes nothing
-Links:
+- A task added and closed through the command line shows in the game state with its XP
+Links: plan in _io/stage-plans/2-engine-core.md (outside the public repo); stories US-001, US-002, US-003 (drafts); queue tasks Q1 to Q11 in _io/agents-tasks-queue.md
 
 ## Stage 3: Judge and MCP tools
 

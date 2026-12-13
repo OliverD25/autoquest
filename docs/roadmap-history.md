@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v3 — 2026-12-13
+Decided by: the owner, in the chat ("Yes, approve")
+Changed: stage 2 got a fourth done-when point, "A task added and closed through the command line shows in the game state with its XP". Stage 1 is done, stage 2 is current and planned in detail.
+Why: the owner's own tasks joined stage 2 in v2 but had no checkable point.
+Stages: 1 Design done · 2 Engine core current · 3 Judge and MCP tools next · 4 Web screen later · 5 More sources and nudges later · 6 Public release later
+
 ## v2 — 2026-12-13
 Decided by: the owner, in the chat ("Yes, add them")
 Changed: stage 2 also stores tasks the owner gives in the chat (life tasks too); stage 3 also holds live sessions, where the agent adds, changes and closes tasks while the owner talks.
