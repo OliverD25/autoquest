@@ -42,6 +42,7 @@ Scope:
 - The game state file and its fixed shape, which themes rely on
 - The CLI with JSON output and a dry run
 - Catching up after the PC was off
+- Tasks the owner gives in the chat (life tasks too), stored in the private data
 Done when:
 - `autoquest sync` on the four tracked projects writes a valid game state file
 - A project that is not on the tracked list is never opened (a test proves it)
@@ -58,6 +59,7 @@ Scope:
 - An MCP tool for every CLI command, on one shared core
 - Rules that keep XP fair over months (no reward for many tiny commits)
 - An audit log of every change to the game state
+- Live sessions: the agent adds, changes and closes tasks while the owner talks
 Done when:
 - "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects
 - "Track this repo" and "stop tracking" work from the chat
