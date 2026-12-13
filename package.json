@@ -16,7 +16,9 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "autoquest": "tsx src/doors/cli.ts",
-    "schema": "tsx scripts/gen-schema.ts"
+    "schema": "tsx scripts/gen-schema.ts",
+    "demo": "tsx scripts/demo.ts",
+    "check:personal": "tsx scripts/check-no-personal-data.ts"
   },
   "dependencies": {
     "commander": "^15.1.0",

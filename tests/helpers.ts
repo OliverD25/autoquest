@@ -32,7 +32,7 @@ export function makeFolder(box: Sandbox, name: string): string {
 export async function act(name: string, input: Record<string, unknown> = {}, dryRun = false, now?: Date) {
   const entry = registry.find((e) => e.name === name);
   if (!entry) throw new Error(`no action ${name}`);
-  return runAction(entry, input, { dryRun, now });
+  return runAction(entry, input, { dryRun, now, door: "test" });
 }
 
 export function readHomeJson(box: Sandbox, file: string): unknown {

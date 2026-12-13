@@ -8,6 +8,8 @@ export const XP_TABLE = {
   stage_done: 400,
   queue_task_done: 60,
   owner_task_closed: 40,
+  goal_point_met: 150,
+  goal_plan_finished: 900,
 } as const;
 
 export const COMMITS_PER_DAY_CAP = 10;
@@ -96,6 +98,10 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
       return { stat: "ship", points: 2 };
     case "owner_task_closed":
       return { stat: "tend", points: 3 };
+    case "goal_point_met":
+      return { stat: "ship", points: 5 };
+    case "goal_plan_finished":
+      return { stat: "ship", points: 20 };
     case "task_done":
       return event.projectId === null ? null : { stat: "tend", points: 2 };
     default:

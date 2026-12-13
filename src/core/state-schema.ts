@@ -67,7 +67,18 @@ export const stateSchema = z.object({
     }),
   ),
   tasks: z.object({ now: z.array(stateTask), next: z.array(stateTask), doneToday: z.array(stateTask) }),
-  boss: z.null(),
+  bosses: z.array(
+    z.object({
+      projectId: z.string(),
+      planId: z.string(),
+      name: z.string(),
+      goal: z.string(),
+      pointsMet: z.number(),
+      pointsTotal: z.number(),
+      tasksDone: z.number(),
+      tasksTotal: z.number(),
+    }),
+  ),
   log: z.array(z.object({ at: z.string(), projectId: z.string().nullable(), title: z.string(), xp: z.number() })),
 });
 

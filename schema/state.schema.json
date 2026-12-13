@@ -476,8 +476,48 @@
       ],
       "additionalProperties": false
     },
-    "boss": {
-      "type": "null"
+    "bosses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "pointsMet": {
+            "type": "number"
+          },
+          "pointsTotal": {
+            "type": "number"
+          },
+          "tasksDone": {
+            "type": "number"
+          },
+          "tasksTotal": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "projectId",
+          "planId",
+          "name",
+          "goal",
+          "pointsMet",
+          "pointsTotal",
+          "tasksDone",
+          "tasksTotal"
+        ],
+        "additionalProperties": false
+      }
     },
     "log": {
       "type": "array",
@@ -517,7 +557,7 @@
     "groups",
     "projects",
     "tasks",
-    "boss",
+    "bosses",
     "log"
   ],
   "additionalProperties": false

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GameEvent } from "../../core/events.js";
+import { readGoalPlans, type GoalPlan } from "./goal-plans.js";
 import { readMyTasks, type MyTasks } from "./my-tasks.js";
 import { readQueue, type Queue } from "./queue.js";
 import { readRoadmap, type Roadmap } from "./roadmap.js";
@@ -8,16 +9,19 @@ export type RecordsSnapshot = {
   roadmap: Roadmap | null;
   queue: Queue | null;
   myTasks: MyTasks | null;
+  /** Null when the project has no goal plan folder, and for snapshots saved before this part existed. */
+  goalPlans: GoalPlan[] | null;
   takenAt: string;
 };
 
 export async function readRecordsSnapshot(projectId: string, now: Date = new Date()): Promise<RecordsSnapshot> {
-  const [roadmap, queue, myTasks] = await Promise.all([
+  const [roadmap, queue, myTasks, goalPlans] = await Promise.all([
     readRoadmap(projectId),
     readQueue(projectId),
     readMyTasks(projectId),
+    readGoalPlans(projectId),
   ]);
-  return { roadmap, queue, myTasks, takenAt: now.toISOString() };
+  return { roadmap, queue, myTasks, goalPlans, takenAt: now.toISOString() };
 }
 
 const noonUtc = (date: string) => `${date}T12:00:00.000Z`;
@@ -86,6 +90,35 @@ export function diffSnapshots(projectId: string, prev: RecordsSnapshot | null, n
         title: task.title,
         data: { number: task.number },
       });
+    }
+  }
+
+  if (prev.goalPlans && next.goalPlans) {
+    const before = new Map(prev.goalPlans.map((g) => [g.id, g]));
+    for (const plan of next.goalPlans) {
+      const old = before.get(plan.id);
+      if (!old) continue;
+      for (const point of plan.points) {
+        if (!point.met || old.points.some((p) => p.met && p.text === point.text)) continue;
+        events.push({
+          id: `goalpoint:${projectId}:${plan.id}:${hash(point.text)}`,
+          projectId,
+          kind: "goal_point_met",
+          at: next.takenAt,
+          title: point.text,
+          data: { planId: plan.id, planName: plan.name },
+        });
+      }
+      if (plan.status === "finished" && old.status !== "finished") {
+        events.push({
+          id: `goal:${projectId}:${plan.id}`,
+          projectId,
+          kind: "goal_plan_finished",
+          at: next.takenAt,
+          title: plan.name,
+          data: { planId: plan.id },
+        });
+      }
     }
   }
   return events;

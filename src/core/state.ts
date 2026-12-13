@@ -18,6 +18,7 @@ import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
+import type { GoalPlan } from "../readers/records/goal-plans.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
 
 export type StateInput = {
@@ -44,11 +45,18 @@ function currentStage(snapshot: RecordsSnapshot | null) {
   return null;
 }
 
+function activePlan(snapshot: RecordsSnapshot | null): GoalPlan | null {
+  return snapshot?.goalPlans?.find((g) => g.status === "active") ?? null;
+}
+
 function nextStep(
   snapshot: RecordsSnapshot | null,
   stage: ReturnType<typeof currentStage>,
   ownTasks: Task[],
 ): StateProject["nextStep"] {
+  const plan = activePlan(snapshot);
+  const goalPoint = plan?.points.find((p) => !p.met);
+  if (plan && goalPoint) return { text: goalPoint.text, reason: `goal plan ${plan.id}` };
   if (stage) {
     const index = stage.points.findIndex((p) => !p.met);
     const point = stage.points[index];
@@ -166,7 +174,22 @@ export function buildState(input: StateInput, now: Date): GameState {
         .sort(byDueThenNumber)
         .map(toStateTask),
     },
-    boss: null,
+    bosses: input.projects.flatMap((p): GameState["bosses"] => {
+      const plan = p.kind === "code" ? activePlan(input.snapshots[p.id] ?? null) : null;
+      if (!plan) return [];
+      return [
+        {
+          projectId: p.id,
+          planId: plan.id,
+          name: plan.name,
+          goal: plan.goal,
+          pointsMet: plan.points.filter((pt) => pt.met).length,
+          pointsTotal: plan.points.length,
+          tasksDone: plan.tasksDone,
+          tasksTotal: plan.tasksTotal,
+        },
+      ];
+    }),
     log,
   };
 }

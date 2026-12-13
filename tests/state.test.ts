@@ -27,6 +27,7 @@ Done when:
 
 function snapshot(over: Partial<RecordsSnapshot> = {}): RecordsSnapshot {
   return {
+    goalPlans: null,
     roadmap: parseRoadmap(ROADMAP),
     queue: parseQueue("## Queue\n\n### Q1. Waiting thing\n- State: blocked\n\n### Q2. Ready thing\n- State: ready\n"),
     myTasks: parseMyTasks("## Open\n\n### 7. Approve it\n- **State:** open\n- **Kind:** decision · **Added:** 2026-12-01\n"),
@@ -73,7 +74,7 @@ describe("buildState", () => {
     expect(stateSchema.parse(state)).toEqual(state);
     expect(state.schemaVersion).toBe(1);
     expect(state.asOf).toBe("2026-12-14");
-    expect(state.boss).toBeNull();
+    expect(state.bosses).toEqual([]);
   });
 
   it("scores the player", () => {

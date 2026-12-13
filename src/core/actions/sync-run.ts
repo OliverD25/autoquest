@@ -9,6 +9,10 @@ export const syncRun = defineAction({
   risk: "low",
   changesData: true,
   isDefault: true,
+  auditSummary: (result) => {
+    const d = result.data as { newEvents: number; xpGained: number; stateChanged: boolean; skipped: unknown[] };
+    return { newEvents: d.newEvents, xpGained: d.xpGained, stateChanged: d.stateChanged, skipped: d.skipped.length };
+  },
   async handler(_input, ctx) {
     const plan = await planSync(ctx.now);
     const changes = plan.newEvents.map((e) => ({

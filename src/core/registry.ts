@@ -1,4 +1,6 @@
 import type { ActionEntry } from "./action.js";
+import { createDescribe } from "./actions/app-describe.js";
+import { auditList } from "./actions/audit-list.js";
 import { groupAdd } from "./actions/group-add.js";
 import { groupList } from "./actions/group-list.js";
 import { groupRemove } from "./actions/group-remove.js";
@@ -31,4 +33,6 @@ export const registry: ActionEntry[] = [
   taskDrop,
   syncRun,
   stateShow,
+  auditList,
+  createDescribe(() => registry),
 ];

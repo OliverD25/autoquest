@@ -6,7 +6,7 @@ lists, Notion boards), turns real progress into XP, quests and boss fights,
 and shows it on a themeable screen. You talk to it through an AI agent
 (Claude Code) or its command line. You never fill in forms.
 
-Status: early planning. Nothing runs yet.
+Status: the engine core works (tracked list, groups, own tasks, sync, game state file). The web screen and the MCP tools are not built yet.
 
 ## Principles
 
@@ -19,6 +19,42 @@ Status: early planning. Nothing runs yet.
   an example.
 - **Themes are skins.** All themes read one game state file, so anyone can
   add a look without touching the engine.
+
+## Quick start
+
+You need Node 22 or newer and pnpm.
+
+1. Clone the repo and go into the folder.
+2. Run `pnpm install`.
+3. Run `pnpm build`.
+4. Run `pnpm demo`. It copies made-up example data to a temporary folder, runs two syncs and prints a short summary. It writes nothing inside the repo.
+
+To use it with your own projects:
+
+1. Choose a private folder for your data, outside this repo. Set it once per terminal:
+   `export AUTOQUEST_HOME=~/autoquest-data`
+   Without it, AutoQuest uses `~/.autoquest`.
+2. Track one of your own folders. The path must be absolute:
+   `pnpm autoquest project track --name "My app" --path /full/path/to/my-app`
+3. Read the folder and write the game state:
+   `pnpm autoquest sync`
+4. Look at the result: `pnpm autoquest state show`
+
+After `pnpm build` you can also run the built command: `node dist/doors/cli.js sync`.
+
+Your data stays in the private folder: the tracked list, your tasks, the event log, the audit log and `state.json`. The shape of `state.json` is in `schema/state.schema.json`.
+
+## Commands
+
+Every command accepts `--json`. Every command that changes data accepts `--dry-run`, which shows the result and saves nothing. Exit codes: 0 done, 1 failed, 2 refused by a rule.
+
+- `project track`, `project untrack`, `project list`, `project update`: the projects on your tracked list.
+- `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life.
+- `task add`, `task list`, `task update`, `task done`, `task drop`: your own tasks.
+- `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
+- `state show`: print the current game state.
+- `audit list`: the newest audit lines, with `--limit`.
+- `describe`: the list of commands. `describe "project track"` shows one command in detail.
 
 ## License
 
