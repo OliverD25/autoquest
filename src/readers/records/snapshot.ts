@@ -32,6 +32,8 @@ export function diffSnapshots(projectId: string, prev: RecordsSnapshot | null, n
     const before = new Map(prev.roadmap.stages.map((s) => [s.id, s]));
     for (const stage of next.roadmap.stages) {
       const old = before.get(stage.id);
+      // A stage first seen now is only a starting point: a restructured roadmap must not pay out its whole history.
+      if (!old) continue;
       for (const point of stage.points) {
         if (!point.met) continue;
         if (old?.points.some((p) => p.met && p.text === point.text)) continue;

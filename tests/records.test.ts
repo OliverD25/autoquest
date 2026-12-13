@@ -232,3 +232,39 @@ describe("diffSnapshots", () => {
     expect(diffSnapshots("demo-shop", before, partial)).toEqual([]);
   });
 });
+
+describe("older roadmap form", () => {
+  it("reads #### headings, bold status, and finds the current stage without a header id", () => {
+    const roadmap = parseRoadmap(
+      [
+        "Project: Demo Shop",
+        "Current stage: two phases run now, side by side",
+        "## Track C: Catalog",
+        "#### C1: First feed",
+        "Status: done, 2026-01-02",
+        "#### C2: More feeds",
+        "Status: **current** since 2026-01-03",
+        "Goal: Many feeds.",
+        "Done when:",
+        "- ✅ Two feeds load (met 2026-01-05: PR #4)",
+        "- Ten feeds load",
+      ].join("\n"),
+    );
+    expect(roadmap.stages.map((st) => st.id)).toEqual(["C1", "C2"]);
+    expect(roadmap.currentStageIds).toEqual(["C2"]);
+    expect(roadmap.stages[1]?.points.map((pt) => pt.met)).toEqual([true, false]);
+  });
+});
+
+describe("snapshot diff, new stage", () => {
+  it("gives no events for a stage that the previous snapshot did not have", () => {
+    const stage = (id: string) => parseRoadmap(`## Stage ${id}: Old work\nStatus: done, 2026-01-02\nDone when:\n- ✅ It works (met 2026-01-02: PR #1)\n`).stages;
+    const snap = (stages: ReturnType<typeof stage>): RecordsSnapshot => ({
+      roadmap: { project: "Demo", currentStageIds: [], stages },
+      queue: null,
+      myTasks: null,
+      takenAt: "2026-02-01T10:00:00.000Z",
+    });
+    expect(diffSnapshots("demo", snap(stage("1")), snap([...stage("1"), ...stage("2")]))).toEqual([]);
+  });
+});

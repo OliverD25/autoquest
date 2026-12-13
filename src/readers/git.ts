@@ -21,7 +21,8 @@ export async function readGitEvents(projectId: string, sinceIso: string | null, 
   try {
     ({ stdout } = await run(
       "git",
-      ["log", "--reverse", `--since=${since}`, `--pretty=format:${RECORD}%H${FIELD}%P${FIELD}%cI${FIELD}%s`, "--shortstat", "--", "."],
+      // --all: work often lands on other branches and worktrees first; ids are commit hashes, so nothing counts twice.
+      ["log", "--all", "--reverse", `--since=${since}`, `--pretty=format:${RECORD}%H${FIELD}%P${FIELD}%cI${FIELD}%s`, "--shortstat", "--", "."],
       { cwd: root, maxBuffer: 64 * 1024 * 1024 },
     ));
   } catch {

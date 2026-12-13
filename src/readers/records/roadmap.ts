@@ -18,11 +18,13 @@ export type RoadmapStage = {
 
 export type Roadmap = { project: string; currentStageIds: string[]; stages: RoadmapStage[] };
 
-const STAGE_HEADING = /^## Stage ([A-Za-z]?\d+):\s*(.*)$/;
+// Older roadmaps write a stage as "#### C12: name"; both forms are read.
+const STAGE_HEADING = /^#{2,4} (?:Stage )?([A-Za-z]{0,2}\d+):\s*(.*)$/;
+const HEADING = /^#{2,4} /;
 const FIELD = /^(Status|Size|Goal|Scope|Done when|Links):\s*(.*)$/;
 
 function parseStatus(value: string): { status: StageStatus; doneDate: string | null } {
-  const word = value.trim().toLowerCase().split(/[\s,]/)[0] ?? "";
+  const word = value.replace(/\*/g, "").trim().toLowerCase().split(/[\s,]/)[0] ?? "";
   const known: StageStatus[] = ["draft", "planned", "current", "done", "dropped"];
   const status = known.find((k) => k === word) ?? "unknown";
   return { status, doneDate: /(\d{4}-\d{2}-\d{2})/.exec(value)?.[1] ?? null };
@@ -53,7 +55,7 @@ export function parseRoadmap(text: string): Roadmap {
   let section: string | null = null;
 
   for (const line of lines(text)) {
-    if (line.startsWith("## ")) {
+    if (HEADING.test(line)) {
       const heading = STAGE_HEADING.exec(line);
       if (heading) {
         stage = {
@@ -68,7 +70,7 @@ export function parseRoadmap(text: string): Roadmap {
         roadmap.stages.push(stage);
       } else {
         stage = null;
-        inFinished = /^## Finished stages/i.test(line);
+        if (line.startsWith("## ")) inFinished = /^## Finished stages/i.test(line);
       }
       section = null;
       continue;
@@ -95,6 +97,9 @@ export function parseRoadmap(text: string): Roadmap {
       }
     }
   }
+  const known = roadmap.currentStageIds.some((id) => roadmap.stages.some((st) => st.id === id));
+  const byStatus = roadmap.stages.filter((st) => st.status === "current" && !st.finished).map((st) => st.id);
+  if (!known && byStatus.length > 0) roadmap.currentStageIds = byStatus;
   return roadmap;
 }
 
