@@ -8,19 +8,20 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 ## Open
 
-### 1. Review the four looks of the main screen
+### 1. Review the Cyberpunk screens: main screen and live session
 
 - **State:** Waits for your answer.
 - **Kind:** decision · **Added:** 2026-12-13 (PC)
-- **Why:** engine work starts only after the design is approved.
+- **Why:** engine work starts only after the design is approved. You chose
+  the Cyberpunk terminal look on 2026-12-13; the screens still need your yes.
 
 **Steps**
 
 1. Open https://claude.ai/artifact/ARTIFACT_ID_REMOVED
-2. Look at the four frames: "Retro 16-bit JRPG", "Cyberpunk terminal",
-   "Dark fantasy", "Clean minimal". All numbers and stage names in them are
-   sample data.
-3. Tell the AutoQuest chat which looks to keep, which one is the main one,
-   and what to change on the screen (blocks to add, remove or move).
+2. Look at the two frames named "Cyberpunk terminal: main screen (chosen
+   look)" and "Cyberpunk terminal: live session". All tasks and numbers in
+   them are sample data.
+3. Tell the AutoQuest chat what to change (blocks to add, remove or move),
+   or say "design approved".
 
-**Done when:** you named the looks to keep and the changes in the chat.
+**Done when:** you approved the screens in the chat.

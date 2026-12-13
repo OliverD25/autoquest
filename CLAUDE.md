@@ -22,3 +22,11 @@ Agent-first: yes
 - **Design first** (decided 2026-12-13): the design artifact is approved
   before engine work starts. Themes shown: Retro 16-bit JRPG, Cyberpunk
   terminal, Dark fantasy, Clean minimal.
+- **Main look: Cyberpunk terminal** (the owner's choice, 2026-12-13). The
+  other three looks stay in the design artifact as candidates for later
+  theme packs.
+- **Live sessions are the main way of use** (the owner's words, 2026-12-13):
+  the owner talks through current life and project tasks with the agent in
+  the chat, the agent writes the tasks into AutoQuest, and the screen shows
+  them with the next step for each tracked project. Life tasks live in
+  AutoQuest's own private data, never in the repo.
