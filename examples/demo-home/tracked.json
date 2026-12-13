@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "renovate-the-kitchen",
+      "name": "Renovate the kitchen",
+      "kind": "plain",
+      "group": "life",
+      "links": {},
+      "addedAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "learn-to-swim",
+      "name": "Learn to swim",
+      "kind": "plain",
+      "group": "health",
+      "links": {},
+      "addedAt": "2026-12-01T09:00:00.000Z"
+    }
+  ]
+}

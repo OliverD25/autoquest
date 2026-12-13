@@ -1,0 +1,42 @@
+import { cpSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { registry } from "../src/core/registry.js";
+import { runAction } from "../src/core/run.js";
+import type { GameState } from "../src/core/state-schema.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const DEMO_PROJECT = join(root, "examples", "demo-project");
+
+async function act(name: string, input: Record<string, unknown>, now: Date) {
+  const entry = registry.find((e) => e.name === name);
+  if (!entry) throw new Error(`no action ${name}`);
+  const { result, exitCode } = await runAction(entry, input, { dryRun: false, door: "demo", now });
+  if (!result.ok) throw new Error(`${name} failed (${exitCode}): ${result.error.message}`);
+  return result.data;
+}
+
+/** Runs the demo in a temp copy of examples/demo-home. Nothing is written inside the repo. */
+export async function runDemo(now: Date = new Date()): Promise<{ home: string; state: GameState; syncs: unknown[] }> {
+  const home = mkdtempSync(join(tmpdir(), "autoquest-demo-"));
+  cpSync(join(root, "examples", "demo-home"), home, { recursive: true });
+  const saved = { home: process.env.AUTOQUEST_HOME, ceiling: process.env.GIT_CEILING_DIRECTORIES };
+  process.env.AUTOQUEST_HOME = home;
+  // The demo project sits inside this repo; the ceiling stops git from reading this repo's own history as the demo's.
+  process.env.GIT_CEILING_DIRECTORIES = dirname(DEMO_PROJECT);
+  try {
+    await act("project.track", { name: "Demo Shop", path: DEMO_PROJECT, group: "software" }, now);
+    const syncs = [await act("sync.run", {}, now), await act("sync.run", {}, now)];
+    const state = (await act("state.show", {}, now)) as GameState;
+    return { home, state, syncs };
+  } finally {
+    for (const [key, value] of [
+      ["AUTOQUEST_HOME", saved.home],
+      ["GIT_CEILING_DIRECTORIES", saved.ceiling],
+    ] as const) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
