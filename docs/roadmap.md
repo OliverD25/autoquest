@@ -29,10 +29,10 @@ Scope:
 - Tasks the owner gives in the chat (life tasks too), stored in the private data
 - Groups (areas of life, for example Software, Health, Life): every project and task belongs to one group; a group may hold projects without code
 Done when:
-- `autoquest sync` on the four tracked projects writes a valid game state file
+- ✅ `autoquest sync` on the four tracked projects writes a valid game state file (met 2026-12-13: PR #3; real sync on 4 projects, 3231 events, state passes the schema)
 - ✅ A project that is not on the tracked list is never opened (a test proves it) (met 2026-12-13: PR #1, tests/path-guard.test.ts)
-- A second sync with no new events changes nothing
-- A task added and closed through the command line shows in the game state with its XP
+- ✅ A second sync with no new events changes nothing (met 2026-12-13: PR #3, tests/sync.test.ts; real second sync: 0 events, file identical)
+- ✅ A task added and closed through the command line shows in the game state with its XP (met 2026-12-13: PR #3, tests/sync.test.ts; checked by hand through the CLI)
 Links: plan in _io/stage-plans/2-engine-core.md (outside the public repo); stories US-001, US-002, US-003 (active); queue tasks Q1 to Q11 in _io/agents-tasks-queue.md
 
 ## Stage 3: Judge and MCP tools
