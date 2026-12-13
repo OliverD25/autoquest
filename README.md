@@ -6,7 +6,7 @@ lists, Notion boards), turns real progress into XP, quests and boss fights,
 and shows it on a themeable screen. You talk to it through an AI agent
 (Claude Code) or its command line. You never fill in forms.
 
-Status: early planning. Nothing runs yet.
+Status: the engine core works (tracked list, groups, own tasks, sync, game state file). The web screen and the MCP tools are not built yet.
 
 ## Principles
 

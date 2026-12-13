@@ -32,9 +32,9 @@ describe("personal data check", () => {
     const win = "C:" + "\\Users\\Alice\\work";
     const { repo, home } = repoWith({
       "a.md": `fine\npath ${win}\n`,
-      "b.txt": "see /Users/bob/code and /home/carol/code\n",
-      "c.txt": "write to alice@mail.test now\n",
-      "d.sh": "export AUTOQUEST_HOME=/srv/data\n",
+      "b.txt": "see /Us" + "ers/bob/code and /ho" + "me/carol/code\n",
+      "c.txt": "write to alice@" + "mail.test now\n",
+      "d.sh": "export AUTOQUEST_HOME" + "=/srv/data\n",
     });
     expect(reasons(scanRepo(repo, home)).sort()).toEqual([
       "a.md:2:a Windows user folder path",
