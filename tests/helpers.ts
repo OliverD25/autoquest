@@ -1,4 +1,5 @@
-import { mkdtempSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach } from "vitest";
@@ -40,4 +41,25 @@ export function readHomeJson(box: Sandbox, file: string): unknown {
 
 export function homeHas(box: Sandbox, file: string): boolean {
   return existsSync(join(box.home, file));
+}
+
+export function git(cwd: string, args: string[], date?: string) {
+  execFileSync("git", args, {
+    cwd,
+    stdio: "pipe",
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: "Test Person",
+      GIT_AUTHOR_EMAIL: "test@example.test",
+      GIT_COMMITTER_NAME: "Test Person",
+      GIT_COMMITTER_EMAIL: "test@example.test",
+      ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}),
+    },
+  });
+}
+
+export function commit(dir: string, file: string, text: string, message: string, date: string) {
+  writeFileSync(join(dir, file), text);
+  git(dir, ["add", "."]);
+  git(dir, ["commit", "-q", "-m", message], date);
 }

@@ -1,32 +1,8 @@
-import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readGitEvents } from "../src/readers/git.js";
-import { act, makeFolder, useSandbox, type Sandbox } from "./helpers.js";
+import { act, commit, git, makeFolder, useSandbox, type Sandbox } from "./helpers.js";
 
 const box = useSandbox();
-
-function git(cwd: string, args: string[], date?: string) {
-  execFileSync("git", args, {
-    cwd,
-    stdio: "pipe",
-    env: {
-      ...process.env,
-      GIT_AUTHOR_NAME: "Test Person",
-      GIT_AUTHOR_EMAIL: "test@example.test",
-      GIT_COMMITTER_NAME: "Test Person",
-      GIT_COMMITTER_EMAIL: "test@example.test",
-      ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}),
-    },
-  });
-}
-
-function commit(dir: string, file: string, text: string, message: string, date: string) {
-  writeFileSync(join(dir, file), text);
-  git(dir, ["add", "."]);
-  git(dir, ["commit", "-q", "-m", message], date);
-}
 
 async function fixtureRepo(b: Sandbox) {
   const dir = makeFolder(b, "demo-shop");
