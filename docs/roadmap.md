@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 1: Design
+Current stage: 2: Engine core
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: none
 Updated: 2026-12-13
@@ -15,25 +15,9 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 1: Design
-
-Status: current
-Size: S
-Goal: The owner has an approved look and an approved set of screens, so engine work builds toward a known result.
-Scope:
-- The main screen in the candidate looks (Retro 16-bit JRPG, Cyberpunk terminal, Dark fantasy, Clean minimal)
-- The other screens: one project, the quest list, the weekly recap
-- The phone layout
-- The rules of the game shown on the screens: XP, levels, stats, effects, bosses
-Done when:
-- The owner named the looks to keep and the main one
-- Every screen of the first version exists in the design artifact in the main look
-- The owner approved the design in the chat
-Links: design artifact https://claude.ai/artifact/ARTIFACT_ID_REMOVED
-
 ## Stage 2: Engine core
 
-Status: draft
+Status: current
 Size: M
 Goal: One command reads the tracked projects and writes a game state file with real XP, levels and quests.
 Scope:
@@ -117,3 +101,10 @@ Links:
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 1: Design
+
+Status: done, 2026-12-13
+Delivered: the Cyberpunk terminal look as the main one, with two approved screens in the design artifact (the main screen and the live session), each project with jump links. The owner approved the design in the chat on 2026-12-13.
+Not drawn, left for stage 4: the one-project screen, the weekly recap and the phone layout. The other three looks stay in the artifact as candidates for theme packs.
+Links: design artifact https://claude.ai/artifact/ARTIFACT_ID_REMOVED
