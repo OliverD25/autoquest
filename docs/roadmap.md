@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 2: Engine core
+Current stage: 3: Judge and MCP tools
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: none
 Updated: 2026-12-13
@@ -15,29 +15,9 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 2: Engine core
-
-Status: current
-Size: M
-Goal: One command reads the tracked projects and writes a game state file with real XP, levels and quests.
-Scope:
-- The tracked projects list, kept outside the repo; nothing else is ever read
-- Readers for git history and for project records (roadmap, goal plans, task queue, my-tasks)
-- The game state file and its fixed shape, which themes rely on
-- The CLI with JSON output and a dry run
-- Catching up after the PC was off
-- Tasks the owner gives in the chat (life tasks too), stored in the private data
-- Groups (areas of life, for example Software, Health, Life): every project and task belongs to one group; a group may hold projects without code
-Done when:
-- ✅ `autoquest sync` on the four tracked projects writes a valid game state file (met 2026-12-13: PR #3; real sync on 4 projects, 3231 events, state passes the schema)
-- ✅ A project that is not on the tracked list is never opened (a test proves it) (met 2026-12-13: PR #1, tests/path-guard.test.ts)
-- ✅ A second sync with no new events changes nothing (met 2026-12-13: PR #3, tests/sync.test.ts; real second sync: 0 events, file identical)
-- ✅ A task added and closed through the command line shows in the game state with its XP (met 2026-12-13: PR #3, tests/sync.test.ts; checked by hand through the CLI)
-Links: plan in _io/stage-plans/2-engine-core.md (outside the public repo); stories US-001, US-002, US-003 (active); queue tasks Q1 to Q11 in _io/agents-tasks-queue.md
-
 ## Stage 3: Judge and MCP tools
 
-Status: draft
+Status: current
 Size: M
 Goal: The owner runs the whole game from the Claude Code chat: asks what to do next, tracks a project, logs a win.
 Scope:
@@ -104,6 +84,13 @@ Links:
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 2: Engine core
+
+Status: done, 2026-12-13
+Delivered: `autoquest sync` reads the tracked projects (git on all branches, roadmap, task queue, my-tasks, goal plans) through a path guard and writes a game state file with a published schema. Also: groups, the owner's own tasks, fixed scoring rules, bosses from goal plans, `describe`, an audit log, a demo and a personal data check. All 4 done-when points met (PRs #1 to #4; the real sync on the four tracked projects).
+Left for later stages: a file lock for two writers at once (queue task Q14), every current stage of a project in the state (Q15), the stat "Plan" has no source yet.
+Links: stories US-001, US-002, US-003 (active); plan in _io/stage-plans/2-engine-core.md
 
 ## Stage 1: Design
 
