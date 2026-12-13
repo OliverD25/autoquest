@@ -1,6 +1,6 @@
 # US-001: Track only the projects I name
 
-Status: draft
+Status: active
 Area: tracking
 Source: the owner's words in the chat, 2026-12-13 (planning of roadmap stage 2)
 
@@ -16,3 +16,4 @@ Source: the owner's words in the chat, 2026-12-13 (planning of roadmap stage 2)
 ## History
 
 - 2026-12-13 — created as draft while planning stage 2 — approved by user: no
+- 2026-12-13 — set to active after the owner's yes ("3 approve all three") — approved by user: yes
