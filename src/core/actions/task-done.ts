@@ -8,11 +8,11 @@ export const taskDone = defineAction({
   input: z.object({ id: z.string().min(1).describe("task id, for example t3") }),
   risk: "low",
   changesData: true,
-  async handler(input) {
+  async handler(input, ctx) {
     const file = await loadTasks();
     const task = findTask(file, input.id);
     requireOpen(task);
-    const closed = { ...task, status: "done" as const, closedAt: new Date().toISOString() };
+    const closed = { ...task, status: "done" as const, closedAt: ctx.now.toISOString() };
     return {
       changes: [{ entity: "task", id: task.id, field: "status", from: "open", to: "done" }],
       data: { task: closed },

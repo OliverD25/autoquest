@@ -20,7 +20,7 @@ function addCommand(root: Command, entry: ActionEntry, io: Io, setExit: (n: numb
     parent =
       parent.commands.find((c) => c.name() === group) ?? parent.command(group).description(`${group} commands`);
   }
-  const cmd = parent.command(leaf).description(entry.description);
+  const cmd = parent.command(leaf, { isDefault: entry.isDefault === true }).description(entry.description);
   const keys = Object.keys(entry.input.shape);
   for (const key of keys) {
     const field = entry.input.shape[key];

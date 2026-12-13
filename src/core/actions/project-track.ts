@@ -31,7 +31,7 @@ export const projectTrack = defineAction({
   }),
   risk: "low",
   changesData: true,
-  async handler(input) {
+  async handler(input, ctx) {
     const id = slugify(input.name);
     if (!id) throw new RuleError("invalid_name", "The name must contain a letter or a digit.");
     const groups = await loadGroups();
@@ -67,7 +67,7 @@ export const projectTrack = defineAction({
       ...(path === undefined ? {} : { path }),
       group,
       links,
-      addedAt: new Date().toISOString(),
+      addedAt: ctx.now.toISOString(),
     };
     return {
       changes: [{ entity: "project", id, field: "tracked", from: false, to: true }],

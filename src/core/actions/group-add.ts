@@ -10,14 +10,14 @@ export const groupAdd = defineAction({
   input: z.object({ name: z.string().min(1).describe("group name") }),
   risk: "low",
   changesData: true,
-  async handler(input) {
+  async handler(input, ctx) {
     const id = slugify(input.name);
     if (!id) throw new RuleError("invalid_name", "The name must contain a letter or a digit.");
     const { file } = await loadGroups();
     if (file.groups.some((g) => g.id === id)) {
       throw new RuleError("duplicate_id", `A group with id "${id}" already exists.`);
     }
-    const group = { id, name: input.name, addedAt: new Date().toISOString() };
+    const group = { id, name: input.name, addedAt: ctx.now.toISOString() };
     return {
       changes: [{ entity: "group", id, field: "exists", from: false, to: true }],
       data: { group },

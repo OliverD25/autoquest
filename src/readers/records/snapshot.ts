@@ -11,13 +11,13 @@ export type RecordsSnapshot = {
   takenAt: string;
 };
 
-export async function readRecordsSnapshot(projectId: string): Promise<RecordsSnapshot> {
+export async function readRecordsSnapshot(projectId: string, now: Date = new Date()): Promise<RecordsSnapshot> {
   const [roadmap, queue, myTasks] = await Promise.all([
     readRoadmap(projectId),
     readQueue(projectId),
     readMyTasks(projectId),
   ]);
-  return { roadmap, queue, myTasks, takenAt: new Date().toISOString() };
+  return { roadmap, queue, myTasks, takenAt: now.toISOString() };
 }
 
 const noonUtc = (date: string) => `${date}T12:00:00.000Z`;

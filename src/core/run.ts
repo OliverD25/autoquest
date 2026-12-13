@@ -11,12 +11,12 @@ import {
 export async function runAction(
   entry: ActionEntry,
   rawInput: unknown,
-  options: { dryRun: boolean },
+  options: { dryRun: boolean; now?: Date },
 ): Promise<{ result: ActionResult; exitCode: number }> {
   const dryRun = entry.changesData && options.dryRun;
   try {
     const input = entry.input.parse(rawInput);
-    const outcome = await entry.handler(input);
+    const outcome = await entry.handler(input, { now: options.now ?? new Date() });
     if (!dryRun) await outcome.commit?.();
     return {
       exitCode: EXIT_DONE,

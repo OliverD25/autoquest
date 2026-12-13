@@ -3,7 +3,8 @@ import { defineAction } from "../action.js";
 import { RuleError } from "../result.js";
 import { loadGroups, requireGroup } from "../groups.js";
 import { loadTracked } from "../tracked.js";
-import { loadTasks, localDate, type Task } from "../tasks.js";
+import { loadTasks, type Task } from "../tasks.js";
+import { localDate } from "../time.js";
 
 const byDueThenNumber = (a: Task, b: Task) =>
   (a.due ?? "9999").localeCompare(b.due ?? "9999") || Number(a.id.slice(1)) - Number(b.id.slice(1));
@@ -18,7 +19,7 @@ export const taskList = defineAction({
   }),
   risk: "low",
   changesData: false,
-  async handler(input) {
+  async handler(input, ctx) {
     if (input.group !== undefined) requireGroup((await loadGroups()).file, input.group);
     if (input.project !== undefined && !(await loadTracked()).projects.some((p) => p.id === input.project)) {
       throw new RuleError("unknown_project", `No tracked project with id "${input.project}".`);
@@ -30,7 +31,7 @@ export const taskList = defineAction({
     );
     const status = input.status ?? "open";
     const picked = all.filter((t) => t.status === status).sort(byDueThenNumber);
-    const today = localDate(new Date());
+    const today = localDate(ctx.now);
     const doneToday = all
       .filter((t) => t.status === "done" && t.closedAt !== null && localDate(new Date(t.closedAt)) === today)
       .sort(byDueThenNumber);

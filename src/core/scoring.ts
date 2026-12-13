@@ -1,0 +1,157 @@
+import type { GameEvent } from "./events.js";
+import { addDays, daysBetween, localDate } from "./time.js";
+
+export const XP_TABLE = {
+  commit: 5,
+  merge: 40,
+  stage_point_ticked: 120,
+  stage_done: 400,
+  queue_task_done: 60,
+  owner_task_closed: 40,
+} as const;
+
+export const COMMITS_PER_DAY_CAP = 10;
+export const ZONE_STREAK_DAYS = 3;
+export const ZONE_BONUS = 0.1;
+export const RUSTY_DAYS = 7;
+export const MOMENTUM_DAYS = 14;
+
+export type ScoredEvent = GameEvent & { day: string; xp: number; baseXp: number; bonus: number };
+
+export type Stat = "build" | "ship" | "tend";
+export type Stats = Record<Stat, number>;
+
+export type Effect = { id: string; label: string; detail: string };
+
+export function taskXp(data: Record<string, unknown>): number {
+  const minutes = typeof data.minutes === "number" ? data.minutes : null;
+  const base = minutes === null ? 30 : Math.max(10, Math.min(120, Math.round(minutes * 1.5)));
+  return base + (data.onTime === true ? 10 : 0);
+}
+
+function baseXpOf(event: GameEvent): number {
+  if (event.kind === "task_done") return taskXp(event.data);
+  return (XP_TABLE as Record<string, number>)[event.kind] ?? 0;
+}
+
+export function activeDays(events: GameEvent[]): Set<string> {
+  return new Set(events.map((e) => localDate(new Date(e.at))));
+}
+
+/** The run of active days that ends on `day` (0 when `day` is not active). */
+export function streakEndingOn(days: Set<string>, day: string): number {
+  let n = 0;
+  for (let d = day; days.has(d); d = addDays(d, -1)) n++;
+  return n;
+}
+
+/** The run of active days ending today, or ending yesterday when today has no event yet. */
+export function streakDays(days: Set<string>, asOfDay: string): number {
+  return days.has(asOfDay) ? streakEndingOn(days, asOfDay) : streakEndingOn(days, addDays(asOfDay, -1));
+}
+
+export function scoreEvents(events: GameEvent[]): ScoredEvent[] {
+  const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  const days = activeDays(ordered);
+  const commitsSeen = new Map<string, number>();
+  return ordered.map((event) => {
+    const day = localDate(new Date(event.at));
+    let baseXp = baseXpOf(event);
+    if (event.kind === "commit") {
+      const key = `${event.projectId ?? ""}|${day}`;
+      const n = (commitsSeen.get(key) ?? 0) + 1;
+      commitsSeen.set(key, n);
+      if (n > COMMITS_PER_DAY_CAP) baseXp = 0;
+    }
+    const bonus = streakEndingOn(days, day) >= ZONE_STREAK_DAYS ? Math.round(baseXp * ZONE_BONUS) : 0;
+    return { ...event, day, baseXp, bonus, xp: baseXp + bonus };
+  });
+}
+
+export function totalXp(scored: ScoredEvent[]): number {
+  return scored.reduce((sum, e) => sum + e.xp, 0);
+}
+
+const levelStart = (level: number) => 50 * level * (level + 1);
+
+export function levelInfo(xp: number): { level: number; xpIntoLevel: number; xpForNext: number } {
+  let level = 0;
+  while (levelStart(level + 1) <= xp) level++;
+  return { level, xpIntoLevel: xp - levelStart(level), xpForNext: levelStart(level + 1) - levelStart(level) };
+}
+
+/** Stat points of an event for a code project. Events that scored no base XP (the commit cap) give none. */
+export function statPoints(event: ScoredEvent): { stat: Stat; points: number } | null {
+  if (event.baseXp === 0) return null;
+  switch (event.kind) {
+    case "commit":
+      return { stat: "build", points: 1 };
+    case "merge":
+      return { stat: "build", points: 3 };
+    case "stage_point_ticked":
+      return { stat: "ship", points: 5 };
+    case "stage_done":
+      return { stat: "ship", points: 15 };
+    case "queue_task_done":
+      return { stat: "ship", points: 2 };
+    case "owner_task_closed":
+      return { stat: "tend", points: 3 };
+    case "task_done":
+      return event.projectId === null ? null : { stat: "tend", points: 2 };
+    default:
+      return null;
+  }
+}
+
+export function sumStats(events: ScoredEvent[]): Stats {
+  const stats: Stats = { build: 0, ship: 0, tend: 0 };
+  for (const e of events) {
+    const p = statPoints(e);
+    if (p) stats[p.stat] += p.points;
+  }
+  return stats;
+}
+
+/** 0 to 100: recent XP counts more, and fades to nothing over 14 days. */
+export function momentum(events: ScoredEvent[], today: string): number {
+  let sum = 0;
+  for (const e of events) {
+    const age = daysBetween(e.day, today);
+    if (age >= 0 && age < MOMENTUM_DAYS) sum += (e.xp * (1 - age / MOMENTUM_DAYS)) / 6;
+  }
+  return Math.min(100, Math.round(sum));
+}
+
+/** Whole days since the last event, or null when there is none. */
+export function idleDays(events: ScoredEvent[], today: string): number | null {
+  let last: string | null = null;
+  for (const e of events) if (last === null || e.day > last) last = e.day;
+  return last === null ? null : Math.max(0, daysBetween(last, today));
+}
+
+export function projectEffects(args: {
+  kind: "code" | "plain";
+  idle: number | null;
+  addedDay: string;
+  today: string;
+}): Effect[] {
+  if (args.kind !== "code") return [];
+  const since = args.idle ?? daysBetween(args.addedDay, args.today);
+  if (since < RUSTY_DAYS) return [];
+  const detail =
+    args.idle === null
+      ? `Added ${since} days ago and still no activity.`
+      : `No activity for ${since} days.`;
+  return [{ id: "rusty", label: "Rusty", detail }];
+}
+
+export function playerEffects(streak: number): Effect[] {
+  if (streak < ZONE_STREAK_DAYS) return [];
+  return [{ id: "in_the_zone", label: "In the Zone", detail: `${streak} active days in a row: +10% XP.` }];
+}
+
+/** The group of an event: its project's group, or data.group for a task with no project. */
+export function groupOfEvent(event: GameEvent, groupOfProject: Map<string, string>): string | null {
+  if (event.projectId !== null) return groupOfProject.get(event.projectId) ?? null;
+  return typeof event.data.group === "string" ? event.data.group : null;
+}
