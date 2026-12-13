@@ -2,18 +2,15 @@ import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { Command, CommanderError } from "commander";
 import type { ActionEntry } from "../core/action.js";
+import { cliPathOf, kebab } from "../core/cli-names.js";
 import { registry } from "../core/registry.js";
 import { formatHuman } from "../core/result.js";
 import { runAction } from "../core/run.js";
 
 type Io = { write: (text: string) => void; json: boolean };
 
-function kebab(key: string): string {
-  return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-}
-
 function addCommand(root: Command, entry: ActionEntry, io: Io, setExit: (n: number) => void) {
-  const parts = entry.name.split(".");
+  const parts = cliPathOf(entry);
   const leaf = parts.pop() as string;
   let parent = root;
   for (const group of parts) {
@@ -27,11 +24,14 @@ function addCommand(root: Command, entry: ActionEntry, io: Io, setExit: (n: numb
     const note = field?.isOptional() ? "" : " (required)";
     cmd.option(`--${kebab(key)} <value>`, `${field?.description ?? key}${note}`);
   }
+  if (entry.positional) cmd.argument("[value]", `same as --${kebab(entry.positional)}`);
   cmd.option("--json", "print JSON (default when stdout is not a terminal)");
   if (entry.changesData) cmd.option("--dry-run", "show the changes without saving them");
-  cmd.action(async (opts: Record<string, unknown>) => {
+  cmd.action(async (...args: unknown[]) => {
+    const opts = (entry.positional ? args[1] : args[0]) as Record<string, unknown>;
     const { json, dryRun, ...input } = opts;
-    const { result, exitCode } = await runAction(entry, input, { dryRun: dryRun === true });
+    if (entry.positional && typeof args[0] === "string") input[entry.positional] ??= args[0];
+    const { result, exitCode } = await runAction(entry, input, { dryRun: dryRun === true, door: "cli" });
     const asJson = json === true || io.json;
     io.write(asJson ? JSON.stringify(result) : formatHuman(result));
     setExit(exitCode);

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { Change } from "./result.js";
+import type { Change, SuccessResult } from "./result.js";
 
 export type Risk = "low" | "medium" | "high";
 
@@ -23,6 +23,12 @@ export type ActionEntry = {
   changesData: boolean;
   /** Makes this the command that runs when its group is named alone, for example `autoquest sync`. */
   isDefault?: boolean;
+  /** CLI words when they differ from the name, for example "describe" for app.describe. */
+  cliPath?: string;
+  /** An input field that the CLI also takes as an optional argument after the command. */
+  positional?: string;
+  /** What the audit line stores in place of the full changes list. */
+  auditSummary?: (result: SuccessResult) => unknown;
   handler: (input: unknown, ctx: ActionContext) => Promise<Outcome>;
 };
 
@@ -33,6 +39,9 @@ export function defineAction<S extends z.ZodObject>(def: {
   risk: Risk;
   changesData: boolean;
   isDefault?: boolean;
+  cliPath?: string;
+  positional?: string;
+  auditSummary?: (result: SuccessResult) => unknown;
   handler: (input: z.infer<S>, ctx: ActionContext) => Promise<Outcome> | Outcome;
 }): ActionEntry {
   return {

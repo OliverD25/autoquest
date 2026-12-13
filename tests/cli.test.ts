@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
+import type { Command } from "commander";
 import { z } from "zod";
+import { cliPathOf } from "../src/core/cli-names.js";
 import { defineAction } from "../src/core/action.js";
 import { buildProgram, runCli } from "../src/doors/cli.js";
 import { registry } from "../src/core/registry.js";
 import { RuleError } from "../src/core/result.js";
 import { runAction } from "../src/core/run.js";
+
+import { useSandbox } from "./helpers.js";
+
+useSandbox();
 
 const saved: string[] = [];
 
@@ -44,12 +50,10 @@ function run(argv: string[]) {
 describe("registry and CLI door", () => {
   it("makes every registry entry reachable as a CLI subcommand", async () => {
     for (const entry of registry) {
-      const [group, leaf] = entry.name.split(".");
       const out: string[] = [];
       const program = buildProgram({ write: (s) => out.push(s), json: true }, () => {});
-      const groupCmd = program.commands.find((c) => c.name() === group);
-      expect(groupCmd, entry.name).toBeDefined();
-      const cmd = groupCmd?.commands.find((c) => c.name() === leaf);
+      let cmd: Command | undefined = program;
+      for (const word of cliPathOf(entry)) cmd = cmd?.commands.find((c) => c.name() === word);
       expect(cmd, entry.name).toBeDefined();
       expect(cmd?.options.some((o) => o.long === "--dry-run")).toBe(entry.changesData);
       expect(cmd?.options.some((o) => o.long === "--json")).toBe(true);
@@ -72,7 +76,7 @@ describe("registry and CLI door", () => {
       dry_run: false,
       changes: [{ entity: "demo", id: "d1", field: "value", from: null, to: "x" }],
       data: {},
-      audit_id: null,
+      audit_id: expect.stringMatching(/^a_\d{8}_0001$/),
       exception_id: null,
     });
     expect(saved).toEqual(["x"]);
@@ -102,7 +106,7 @@ describe("registry and CLI door", () => {
   });
 
   it("read-only actions do not take --dry-run", async () => {
-    const result = await runAction(fakeRead, {}, { dryRun: true });
+    const result = await runAction(fakeRead, {}, { dryRun: true, door: "test" });
     expect(result.result.ok && result.result.dry_run).toBe(false);
   });
 

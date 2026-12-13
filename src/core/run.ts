@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { appendAudit } from "./audit.js";
 import type { ActionEntry } from "./action.js";
 import {
   EXIT_DONE,
@@ -6,30 +7,41 @@ import {
   EXIT_REFUSED,
   RuleError,
   type ActionResult,
+  type SuccessResult,
 } from "./result.js";
 
 export async function runAction(
   entry: ActionEntry,
   rawInput: unknown,
-  options: { dryRun: boolean; now?: Date },
+  options: { dryRun: boolean; door: string; now?: Date },
 ): Promise<{ result: ActionResult; exitCode: number }> {
+  const now = options.now ?? new Date();
   const dryRun = entry.changesData && options.dryRun;
   try {
     const input = entry.input.parse(rawInput);
-    const outcome = await entry.handler(input, { now: options.now ?? new Date() });
+    const outcome = await entry.handler(input, { now });
     if (!dryRun) await outcome.commit?.();
-    return {
-      exitCode: EXIT_DONE,
-      result: {
-        ok: true,
-        action: entry.name,
-        dry_run: dryRun,
-        changes: outcome.changes,
-        data: outcome.data ?? {},
-        audit_id: null,
-        exception_id: null,
-      },
+    const result: SuccessResult = {
+      ok: true,
+      action: entry.name,
+      dry_run: dryRun,
+      changes: outcome.changes,
+      data: outcome.data ?? {},
+      audit_id: null,
+      exception_id: null,
     };
+    if (entry.changesData && !dryRun) {
+      result.audit_id = await appendAudit(
+        {
+          door: options.door,
+          action: entry.name,
+          inputs: input,
+          changes: entry.auditSummary ? entry.auditSummary(result) : result.changes,
+        },
+        now,
+      );
+    }
+    return { exitCode: EXIT_DONE, result };
   } catch (err) {
     return failure(entry.name, err);
   }
