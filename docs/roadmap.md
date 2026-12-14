@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 3: Judge and MCP tools
+Current stage: 5: More sources and nudges
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
 Updated: 2026-12-14
@@ -15,26 +15,9 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 3: Judge and MCP tools
-
-Status: current
-Size: M
-Goal: The owner runs the whole game from the Claude Code chat: asks what to do next, tracks a project, logs a win.
-Scope:
-- The judge: Claude Code scores new events and writes quest names and recaps, on the owner's subscription
-- An MCP tool for every CLI command, on one shared core
-- Rules that keep XP fair over months (no reward for many tiny commits)
-- An audit log of every change to the game state
-- Live sessions: the agent adds, changes and closes tasks while the owner talks
-Done when:
-- ✅ "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects (met 2026-12-14: `quest next --minutes 45` run from the owner's AutoQuest chat on the real data returned three quests; PR #6)
-- ✅ "Track this repo" and "stop tracking" work from the chat (met 2026-12-14: a test folder tracked and untracked through the MCP tools on the real data, 4 to 5 to 4 projects; PR #5)
-- A headless `claude -p` run scores a day of events without a person
-Links: plan in _io/stage-plans/3-judge-and-mcp.md (approved by the owner 2026-12-14); stories US-004, US-005, US-006 (active); queue tasks Q14, Q16 to Q23
-
 ## Stage 5: More sources and nudges
 
-Status: draft
+Status: current
 Size: M
 Goal: The game sees Notion desks and GitHub pull requests and reminds the owner about idle projects.
 Scope:
@@ -68,6 +51,15 @@ Links:
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 3: Judge and MCP tools
+
+Status: done, 2026-12-14
+Delivered: the game runs from the Claude Code chat through 25 MCP tools on the same core as the CLI: a quest picker, win logging, tracking, fair XP rules, a data lock, and a judge that scores a day through Claude Code. Pull requests #5 to #7.
+Done when:
+- ✅ "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects (met 2026-12-14: `quest next --minutes 45` run from the owner's AutoQuest chat on the real data returned three quests; PR #6)
+- ✅ "Track this repo" and "stop tracking" work from the chat (met 2026-12-14: a test folder tracked and untracked through the MCP tools on the real data, 4 to 5 to 4 projects; PR #5)
+- ✅ A headless `claude -p` run scores a day of events without a person (met 2026-12-14: the owner ran `judge run` for 2026-12-13 from a plain terminal; exit code 0, a recap, 6 quest names, a bonus of 60 XP inside the limit of 68)
 
 ## Stage 4: Web screen
 

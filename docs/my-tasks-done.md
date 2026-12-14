@@ -2,6 +2,7 @@
 
 Moved here from my-tasks.md when closed. Newest first. Agents read this file only when asked about past tasks.
 
+- 6. Run the judge once from a plain terminal (added 2026-12-14, done 2026-12-14): the owner ran it; exit code 0, bonus 60 XP of at most 68; stage 3 closed.
 - 8. Approve the plan of roadmap stage 4 'Web screen' (added 2026-12-14, done 2026-12-14): "Approve all": the plan, the three stories and the desk cards.
 - 7. Review the growing city board in the design artifact (added 2026-12-14, done 2026-12-14): "city board is approved"; the owner also asked for a library of growing things.
 - 5. Approve the plan of roadmap stage 3 'Judge and MCP tools' (added 2026-12-14, done 2026-12-14): "Approve all": the plan, the three stories and nine desk cards.
