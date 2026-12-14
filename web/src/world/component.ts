@@ -1,9 +1,12 @@
 import type { Change } from "../changes.js";
+import { showToast } from "../components/toast.js";
 import { projectCard } from "../components/project-card.js";
 import { clear, h } from "../dom.js";
 import { groupName } from "../format.js";
 import type { GameState } from "../types.js";
 import { focusHash } from "../router.js";
+import { nextExtraLine } from "./extras-levels.js";
+import { applySpoil, extrasMode, isDemo } from "./extras-mode.js";
 import { crumbs, focusUp, LIFE, sameFocus, type Focus } from "./focus.js";
 import { buildModel } from "./model.js";
 import { WorldScene } from "./scene.js";
@@ -49,6 +52,7 @@ export function createWorld(): WorldHandle {
       const groupId = state?.projects.find((p) => p.id === projectId)?.group;
       if (groupId) go({ level: "project", groupId, projectId });
     },
+    onExtras: (changes) => showToast(changes),
   });
 
   function renderChrome(): void {
@@ -65,7 +69,7 @@ export function createWorld(): WorldHandle {
       if (i > 0) crumbBar.appendChild(h("span", { class: "sep" }, "/"));
       crumbBar.appendChild(h("button", { type: "button", "aria-current": last ? "true" : null, onclick: () => go(part.focus) }, part.label));
     });
-    if (project) side.appendChild(projectCard(project, group));
+    if (project) side.appendChild(projectCard(project, group, false, nextExtraLine(project.level, isDemo())));
     scene.setBottomInset(project && matchMedia("(max-width: 600px)").matches ? side.offsetHeight : 0);
   }
 
@@ -86,10 +90,10 @@ export function createWorld(): WorldHandle {
   return {
     element,
     update: (next) => {
-      state = next;
-      scene.setModel(buildModel(next));
+      state = applySpoil(next, extrasMode());
+      scene.setModel(buildModel(state));
       const current = focus;
-      if (current.level !== "life" && !next.groups.some((g) => g.id === current.groupId)) focus = LIFE;
+      if (current.level !== "life" && !state.groups.some((g) => g.id === current.groupId)) focus = LIFE;
       renderChrome();
     },
     setFocus: (next) => go(next, true),

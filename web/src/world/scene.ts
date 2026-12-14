@@ -21,6 +21,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { themeColor } from "../theme.js";
 import { endGrow, growFrom, reducedMotion, startGrow, stepGrow, xpPop, type Grow } from "./animations.js";
+import type { Change } from "../changes.js";
+import { ExtrasLayer, type ExtraHost } from "./extras-layer.js";
+import { extrasMode } from "./extras-mode.js";
 import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
 import { FOOTPRINT, type District, type Road } from "./layout.js";
@@ -45,9 +48,9 @@ const unitEdges = shareGeometry(new EdgesGeometry(unitBox));
 const trafficBall = shareGeometry(new SphereGeometry(0.14, 8, 6));
 const proxyMaterial = new MeshBasicMaterial({ visible: false });
 
-export type SceneEvents = { onPickGroup: (groupId: string) => void; onPickProject: (projectId: string) => void };
+export type SceneEvents = { onPickGroup: (groupId: string) => void; onPickProject: (projectId: string) => void; onExtras: (changes: Change[]) => void };
 
-type Placed = { holder: Group; object: Object3D; proxy: Mesh; tag: CSS2DObject; thing: GrowThing; input: ThingInput; key: string; height: number; grow: Grow | null };
+type Placed = ExtraHost & { holder: Group; proxy: Mesh; tag: CSS2DObject; thing: GrowThing; key: string; height: number; grow: Grow | null };
 type DistrictLabel = { tag: CSS2DObject; world: Vector3 };
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Traffic = { mesh: Mesh; road: Road; offset: number; speed: number };
@@ -75,6 +78,7 @@ export class WorldScene {
   private readonly districtsGroup = new Group();
   private readonly thingsGroup = new Group();
   private placed = new Map<string, Placed>();
+  private readonly extras = new ExtrasLayer(extrasMode(), (changes) => this.events.onExtras(changes));
   private pickables: Object3D[] = [];
   private traffic: Traffic[] = [];
   private districtLabels: DistrictLabel[] = [];
@@ -301,6 +305,7 @@ export class WorldScene {
       p.thing.update?.(p.object, p.input, t);
       if (p.grow && !stepGrow(p.grow, p.thing, p.object, t)) p.grow = null;
     }
+    this.extras.step(this.placed.values(), t, reducedMotion(), (id) => this.glowThing(id, t));
     for (const tr of this.traffic) {
       const [a, b] = tr.road.points;
       const f = (t * tr.speed + tr.offset) % 1;
@@ -381,6 +386,11 @@ export class WorldScene {
     this.placed.clear();
   }
 
+  private glowThing(id: string, now: number): void {
+    const p = this.placed.get(id);
+    if (p && !p.grow) p.grow = startGrow(p.holder, p.thing.footprint, p.height, 1, now);
+  }
+
   private removePlaced(p: Placed): void {
     if (p.grow) endGrow(p.grow);
     // Removing a parent does not fire "removed" on its children, so the label's element would stay on the page.
@@ -451,6 +461,7 @@ export class WorldScene {
       if (!slots.has(id) || !model.projects.has(id)) {
         this.removePlaced(placed);
         this.placed.delete(id);
+        this.extras.forget(id);
       }
     }
     for (const slot of model.layout.slots) {
@@ -493,6 +504,24 @@ export class WorldScene {
     holder.add(proxy, tag);
     this.thingsGroup.add(holder);
     this.pickables.push(proxy);
-    return { holder, object, proxy, tag, thing, input, key, height, grow: null };
+    const placed: Placed = {
+      id: project.id,
+      name: project.name,
+      kind: thing.id,
+      holder,
+      object,
+      proxy,
+      tag,
+      thing,
+      input,
+      key,
+      height,
+      grow: null,
+      get growing() {
+        return this.grow !== null;
+      },
+    };
+    this.extras.attach(placed);
+    return placed;
   }
 }

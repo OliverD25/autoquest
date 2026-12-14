@@ -73,6 +73,7 @@ function build(input: ThingInput): Object3D {
   const state: ShipState = { vessel, bob: beaconOn(input.momentum, rusty), arm };
   root.userData.ship = state;
   root.userData.width = 2.9;
+  root.userData.bodyTop = deckTop;
   root.userData.height = Math.max(shipHeight(input.level, crates), arm ? CRANE_HEIGHT + 0.5 : 0);
   return root;
 }

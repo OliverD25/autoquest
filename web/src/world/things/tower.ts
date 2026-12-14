@@ -184,6 +184,7 @@ function build(input: ThingInput): Object3D {
   const state: TowerState = { windows: mesh, lit, off, blinkers, beacon, crane, outline, bossColour };
   root.userData.tower = state;
   root.userData.height = top + (crane ? 1.3 : 0.6);
+  root.userData.bodyTop = top;
   root.userData.width = WIDTH;
   return root;
 }

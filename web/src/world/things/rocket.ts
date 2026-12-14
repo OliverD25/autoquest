@@ -73,6 +73,7 @@ function build(input: ThingInput): Object3D {
 
   root.userData.rocket = { beacon, puffs } satisfies RocketState;
   root.userData.width = 2.6;
+  root.userData.bodyTop = PAD_HEIGHT + rocketHeight(input.level);
   root.userData.height = Math.max(PAD_HEIGHT + rocketHeight(input.level), PAD_HEIGHT + towerH + 0.5);
   return root;
 }
