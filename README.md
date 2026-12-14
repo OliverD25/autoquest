@@ -54,6 +54,7 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.
 - `audit list`: the newest audit lines, with `--limit`.
+- `quest next`: pick the best next quests for the minutes you have (`--minutes`, `--group`, `--limit`).
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
 
 ## Chat tools (MCP)
