@@ -1,0 +1,41 @@
+const DEFAULT_THEME = "cyberpunk";
+const STORAGE_KEY = "autoquest.theme";
+
+const themeFiles = import.meta.glob("./themes/*.css", { eager: true });
+
+export function availableThemes(): string[] {
+  return Object.keys(themeFiles).map((path) => path.replace(/^.*\/(.+)\.css$/, "$1"));
+}
+
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function pickTheme(search = location.search): string {
+  const known = availableThemes();
+  const asked = new URLSearchParams(search).get("theme");
+  const stored = readStored();
+  for (const id of [asked, stored]) if (id && known.includes(id)) return id;
+  return DEFAULT_THEME;
+}
+
+export function applyTheme(): string {
+  const id = pickTheme();
+  document.documentElement.dataset.theme = id;
+  if (new URLSearchParams(location.search).get("theme") === id) {
+    try {
+      localStorage.setItem(STORAGE_KEY, id);
+    } catch {
+      /* storage may be blocked; the theme still applies for this visit */
+    }
+  }
+  return id;
+}
+
+export function themeColor(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}

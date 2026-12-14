@@ -1,0 +1,28 @@
+[data-theme="cyberpunk"] {
+  --bg: #0a0e13;
+  --panel: #111922;
+  --line: #223244;
+  --track: #1b2733;
+  --text: #d9e6f2;
+  --muted: #8fa3b8;
+  --accent: #4fe3b0;
+  --pink: #ff6fae;
+  --blue: #7cc4ff;
+  --amber: #ffc857;
+  --violet: #b18cff;
+  --rust: #5b6672;
+  --group-1: var(--accent);
+  --group-2: var(--pink);
+  --group-3: var(--blue);
+  --group-4: var(--amber);
+  --group-5: var(--violet);
+  --font: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --radius: 6px;
+  --radius-small: 4px;
+  --radius-pill: 12px;
+  --shadow-glow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow-panel: 0 0 0 1px var(--line);
+  --scene-fog: var(--bg);
+  --scene-ground: var(--panel);
+  --scene-body: var(--bg);
+}

@@ -76,6 +76,18 @@ Then open `http://127.0.0.1:8090`. The screen only shows the game and changes no
 
 Press Ctrl+C to stop it.
 
+The screen has three views, chosen in the top bar (the address after `#` picks the view):
+
+- **Main** (`#/`): a 3D world panel, then your level, groups, project cards, bosses, tasks and the log.
+- **World** (`#/world`): the 3D world full size. Each group is a district, each project is a tower that grows a floor per level. Click a district or a tower to zoom in, press Esc to go back, drag to turn, use the wheel to zoom.
+- **Session** (`#/session`): tasks (Now, Next, Done today) and the next step of each project, for use while you talk with your agent.
+
+Add `?demo=1` to the address to see made-up demo data instead of your game. It is handy for screenshots and for trying the screen before you track anything.
+
+The look is a theme: one CSS file in `web/src/themes`. `?theme=<id>` picks one and the browser remembers it.
+
+To work on the screen itself, run `autoquest serve` in one terminal and `pnpm web:dev` in another, then open `http://127.0.0.1:8091`. The dev server reloads on every edit and forwards `/api` to port 8090. `pnpm build` builds the engine and the screen into `dist`.
+
 ## Chat tools (MCP)
 
 `autoquest-mcp` is a stdio MCP server. Every command of the CLI is one tool: the command id with the dot
