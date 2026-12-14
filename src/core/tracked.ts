@@ -1,6 +1,7 @@
 import { realpathSync, statSync } from "node:fs";
 import { z } from "zod";
 import { readJson, writeJsonAtomic } from "./data-home.js";
+import { growsId } from "./world.js";
 
 const FILE = "tracked.json";
 
@@ -19,6 +20,7 @@ const projectSchema = z.object({
   kind: z.enum(["code", "plain"]),
   path: z.string().optional(),
   group: z.string(),
+  grows: growsId.optional(),
   links: linksSchema,
   addedAt: z.string(),
 });

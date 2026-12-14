@@ -2,6 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 import { z } from "zod";
 import { defineAction } from "../action.js";
 import { RuleError } from "../result.js";
+import { growsId } from "../world.js";
 import { DEFAULT_GROUP_ID, loadGroups, requireGroup, saveGroups } from "../groups.js";
 import {
   isDirectory,
@@ -27,6 +28,7 @@ export const projectTrack = defineAction({
     name: z.string().min(1).describe("project name"),
     path: z.string().min(1).optional().describe("absolute path of the project folder (leave out for a plain project)"),
     group: z.string().min(1).optional().describe(`group id (default "${DEFAULT_GROUP_ID}")`),
+    grows: growsId.optional().describe("what this project grows on the screen (see world list); default follows its group"),
     ...linkInputs,
   }),
   risk: "low",
@@ -66,6 +68,7 @@ export const projectTrack = defineAction({
       kind: path === undefined ? "plain" : "code",
       ...(path === undefined ? {} : { path }),
       group,
+      ...(input.grows === undefined ? {} : { grows: input.grows }),
       links,
       addedAt: ctx.now.toISOString(),
     };

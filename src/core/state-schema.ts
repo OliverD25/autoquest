@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { growsId } from "./world.js";
 
 const effect = z.object({ id: z.string(), label: z.string(), detail: z.string() });
 
@@ -10,6 +11,14 @@ const stateTask = z.object({
   due: z.string().nullable(),
   minutes: z.number().nullable(),
   xp: z.number().nullable(),
+});
+
+const stageView = z.object({
+  id: z.string(),
+  name: z.string(),
+  goal: z.string(),
+  pointsMet: z.number(),
+  pointsTotal: z.number(),
 });
 
 export const stateSchema = z.object({
@@ -27,6 +36,7 @@ export const stateSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      grows: growsId,
       level: z.number(),
       xp: z.number(),
       momentum: z.number(),
@@ -41,21 +51,16 @@ export const stateSchema = z.object({
       name: z.string(),
       group: z.string(),
       kind: z.enum(["code", "plain"]),
+      grows: growsId,
+      growsFrom: z.enum(["project", "group"]),
       level: z.number(),
       xp: z.number(),
       momentum: z.number(),
       idleDays: z.number().nullable(),
       effects: z.array(effect),
       stats: z.object({ build: z.number(), plan: z.number(), ship: z.number(), tend: z.number() }).nullable(),
-      currentStage: z
-        .object({
-          id: z.string(),
-          name: z.string(),
-          goal: z.string(),
-          pointsMet: z.number(),
-          pointsTotal: z.number(),
-        })
-        .nullable(),
+      currentStage: stageView.nullable(),
+      currentStages: z.array(stageView),
       nextStep: z.object({ text: z.string(), reason: z.string() }).nullable(),
       links: z.object({
         roadmapBoard: z.string().optional(),

@@ -38,6 +38,7 @@ describe("audit log", () => {
     ["task.done", { id: "t1" }],
     ["task.add", { title: "B" }],
     ["task.drop", { id: "t2" }],
+    ["group.update", { id: "travel", grows: "tree" }],
     ["group.rename", { id: "travel", name: "Trips" }],
     ["win.log", { title: "Did a thing", minutes: 15 }],
     ["judge.apply", { day: "2026-12-13", recap: "A quiet day", questNames: [], bonus: { xp: 0, reason: "nothing to reward" }, farming: [] }],
@@ -127,7 +128,7 @@ describe("describe", () => {
     expect(d.inputs.name).toMatchObject({ type: "string", required: true });
     expect(d.inputs.path).toMatchObject({ required: false });
     expect(d.cli).toBe(
-      "autoquest project track --name <name> [--path <path>] [--group <group>] [--roadmap-board <roadmap-board>] [--notion-desk <notion-desk>] [--chat <chat>] [--repo <repo>] [--dry-run]",
+      "autoquest project track --name <name> [--path <path>] [--group <group>] [--grows <grows>] [--roadmap-board <roadmap-board>] [--notion-desk <notion-desk>] [--chat <chat>] [--repo <repo>] [--dry-run]",
     );
     const byOption = await cli(["describe", "--command", "task.add"]);
     expect(byOption.json.data.name).toBe("task add");

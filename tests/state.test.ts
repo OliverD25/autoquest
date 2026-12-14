@@ -106,6 +106,37 @@ describe("buildState", () => {
     expect(state.player.effects[0]).toMatchObject({ id: "in_the_zone", label: "In the Zone" });
   });
 
+  it("lists every current stage, and currentStage is the first", () => {
+    const roadmap = `Project: Demo Shop
+Current stage: T1: Track one, M1: Track two, 9: Gone
+
+## Stage T1: Track one
+
+Status: current
+Goal: First track.
+Done when:
+- ✅ A (met 2026-12-13: proof)
+- B
+
+## Stage M1: Track two
+
+Status: current
+Goal: Second track.
+Done when:
+- C
+`;
+    const two = buildState({ ...input(), snapshots: { "demo-shop": snapshot({ roadmap: parseRoadmap(roadmap) }), "old-app": null } }, NOW);
+    const shop = two.projects[0];
+    expect(shop?.currentStages).toEqual([
+      { id: "T1", name: "Track one", goal: "First track.", pointsMet: 1, pointsTotal: 2 },
+      { id: "M1", name: "Track two", goal: "Second track.", pointsMet: 0, pointsTotal: 1 },
+    ]);
+    expect(shop?.currentStage).toEqual(shop?.currentStages[0]);
+    expect(stateSchema.parse(two)).toEqual(two);
+    expect(state.projects[2]?.currentStages).toEqual([]);
+    expect(state.projects[1]?.currentStages).toEqual([]);
+  });
+
   it("gives plain projects no stats and no records", () => {
     const kitchen = state.projects[1];
     expect(kitchen).toMatchObject({ kind: "plain", stats: null, currentStage: null, effects: [] });

@@ -18,6 +18,7 @@ import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
+import { DEFAULT_GROWS } from "./world.js";
 import { farmingIds, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
@@ -38,15 +39,21 @@ type StateTask = GameState["tasks"]["now"][number];
 const byDueThenNumber = (a: Task, b: Task) =>
   (a.due ?? "9999").localeCompare(b.due ?? "9999") || Number(a.id.slice(1)) - Number(b.id.slice(1));
 
-function currentStage(snapshot: RecordsSnapshot | null) {
+function currentStages(snapshot: RecordsSnapshot | null) {
   const roadmap = snapshot?.roadmap;
-  if (!roadmap) return null;
-  for (const id of roadmap.currentStageIds) {
-    const stage = roadmap.stages.find((s) => s.id === id);
-    if (stage) return stage;
-  }
-  return null;
+  if (!roadmap) return [];
+  return roadmap.currentStageIds.flatMap((id) => roadmap.stages.find((s) => s.id === id) ?? []);
 }
+
+type RoadmapStageRef = ReturnType<typeof currentStages>[number];
+
+const stageView = (stage: RoadmapStageRef) => ({
+  id: stage.id,
+  name: stage.name,
+  goal: stage.goal,
+  pointsMet: stage.points.filter((pt) => pt.met).length,
+  pointsTotal: stage.points.length,
+});
 
 function activePlan(snapshot: RecordsSnapshot | null): GoalPlan | null {
   return snapshot?.goalPlans?.find((g) => g.status === "active") ?? null;
@@ -54,7 +61,7 @@ function activePlan(snapshot: RecordsSnapshot | null): GoalPlan | null {
 
 function nextStep(
   snapshot: RecordsSnapshot | null,
-  stage: ReturnType<typeof currentStage>,
+  stage: RoadmapStageRef | null,
   ownTasks: Task[],
 ): StateProject["nextStep"] {
   const plan = activePlan(snapshot);
@@ -90,12 +97,14 @@ export function buildState(input: StateInput, now: Date): GameState {
   const scoredById = new Map(scored.map((e) => [e.id, e]));
   const sum = (events: ScoredEvent[]) => events.reduce((s, e) => s + e.xp, 0);
 
+  const groupGrows = new Map(input.groups.map((g) => [g.id, g.grows ?? DEFAULT_GROWS]));
   const groups = input.groups.map((g) => {
     const events = scored.filter((e) => groupOfEvent(e, groupOfProject) === g.id);
     const xp = sum(events);
     return {
       id: g.id,
       name: g.name,
+      grows: g.grows ?? DEFAULT_GROWS,
       level: levelInfo(xp).level,
       xp,
       momentum: momentum(events, today),
@@ -110,7 +119,8 @@ export function buildState(input: StateInput, now: Date): GameState {
     const xp = sum(events);
     const idle = idleDays(events, today);
     const snapshot = input.snapshots[p.id] ?? null;
-    const stage = p.kind === "code" ? currentStage(snapshot) : null;
+    const stages = p.kind === "code" ? currentStages(snapshot) : [];
+    const stage = stages[0] ?? null;
     const last = events.reduce<ScoredEvent | null>((a, e) => (a === null || e.at >= a.at ? e : a), null);
     const links: StateProject["links"] = {};
     for (const key of ["roadmapBoard", "notionDesk", "chat", "repo"] as const) {
@@ -122,21 +132,16 @@ export function buildState(input: StateInput, now: Date): GameState {
       name: p.name,
       group: p.group,
       kind: p.kind,
+      grows: p.grows ?? groupGrows.get(p.group) ?? DEFAULT_GROWS,
+      growsFrom: p.grows ? "project" : "group",
       level: levelInfo(xp).level,
       xp,
       momentum: momentum(events, today),
       idleDays: idle,
       effects: projectEffects({ kind: p.kind, idle, addedDay: localDate(new Date(p.addedAt)), today }),
       stats: p.kind === "code" ? sumStats(events) : null,
-      currentStage: stage
-        ? {
-            id: stage.id,
-            name: stage.name,
-            goal: stage.goal,
-            pointsMet: stage.points.filter((pt) => pt.met).length,
-            pointsTotal: stage.points.length,
-          }
-        : null,
+      currentStage: stage ? stageView(stage) : null,
+      currentStages: stages.map(stageView),
       nextStep: nextStep(p.kind === "code" ? snapshot : null, stage, input.tasks.filter((t) => t.status === "open" && t.projectId === p.id)),
       links,
       lastEvent: last ? { title: last.title, at: last.at } : null,

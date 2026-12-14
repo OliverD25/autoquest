@@ -38,12 +38,49 @@ function addCommand(root: Command, entry: ActionEntry, io: Io, setExit: (n: numb
   });
 }
 
+/** `serve` is a long-running command, not a registry action: it changes nothing and has no JSON result. */
+function addServeCommand(root: Command, io: Io, setExit: (n: number) => void) {
+  root
+    .command("serve")
+    .description("Show the game on a web screen (read-only)")
+    .option("--port <number>", "port to listen on", "8090")
+    .option("--host <address>", "address to listen on; anything but 127.0.0.1 opens the game data to the network", "127.0.0.1")
+    .option("--web <dir>", "folder with the built screen (default: dist/web next to the CLI)")
+    .action(async (opts: { port: string; host: string; web?: string }) => {
+      const port = Number(opts.port);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) {
+        io.write(`Not a port number: ${opts.port}`);
+        return setExit(2);
+      }
+      const { startServer } = await import("./serve.js");
+      if (!["127.0.0.1", "localhost", "::1"].includes(opts.host)) {
+        io.write(`Warning: listening on ${opts.host}. Your game data becomes reachable from the network.`);
+      }
+      let running;
+      try {
+        running = await startServer({ port, host: opts.host, web: opts.web });
+      } catch (err) {
+        io.write(err instanceof Error ? err.message : String(err));
+        return setExit(2);
+      }
+      const shown = running.host.includes(":") ? `[${running.host}]` : running.host;
+      io.write(`AutoQuest screen: http://${shown}:${running.port}${running.web === null ? " (the screen is not built yet, showing a placeholder)" : ""}`);
+      io.write("Press Ctrl+C to stop.");
+      await new Promise<void>((done) => {
+        const stop = () => void running.close().then(done);
+        process.once("SIGINT", stop);
+        process.once("SIGTERM", stop);
+      });
+    });
+}
+
 export function buildProgram(io: Io, setExit: (n: number) => void, entries: ActionEntry[] = registry): Command {
   const program = new Command("autoquest")
     .description("A game layer over your real software projects")
     .exitOverride()
     .configureOutput({ writeOut: (s) => io.write(s.trimEnd()), writeErr: (s) => io.write(s.trimEnd()) });
   for (const entry of entries) addCommand(program, entry, io, setExit);
+  addServeCommand(program, io, setExit);
   return program;
 }
 

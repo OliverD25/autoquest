@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { readJson, writeJsonAtomic } from "./data-home.js";
 import { RuleError } from "./result.js";
+import { growsId } from "./world.js";
 
 const FILE = "groups.json";
 
-const groupSchema = z.object({ id: z.string(), name: z.string(), addedAt: z.string() });
+const groupSchema = z.object({ id: z.string(), name: z.string(), addedAt: z.string(), grows: growsId.optional() });
 const groupsSchema = z.object({ version: z.literal(1), groups: z.array(groupSchema) });
 
 export type Group = z.infer<typeof groupSchema>;
