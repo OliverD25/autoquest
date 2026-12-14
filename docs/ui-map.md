@@ -77,3 +77,7 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   as on Main.
 - Mouse: drag turns the scene, the wheel zooms.
 - A group whose projects are all idle is drawn dim.
+- What a tower shows (no text on it): one floor per level, lit windows follow
+  the stage points met, a pulsing light on the roof means high **Signal**, a
+  tower that is completely dark with grey edges is **Rusty** (idle 7 days or
+  more), and a turning crane with a dashed next floor means an active boss.
