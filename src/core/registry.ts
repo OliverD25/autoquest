@@ -6,6 +6,9 @@ import { groupList } from "./actions/group-list.js";
 import { groupRemove } from "./actions/group-remove.js";
 import { groupRename } from "./actions/group-rename.js";
 import { groupUpdate } from "./actions/group-update.js";
+import { characterChoose } from "./actions/character-choose.js";
+import { characterList } from "./actions/character-list.js";
+import { characterShow } from "./actions/character-show.js";
 import { worldList } from "./actions/world-list.js";
 import { stateShow } from "./actions/state-show.js";
 import { syncRun } from "./actions/sync-run.js";
@@ -48,6 +51,9 @@ export const registry: ActionEntry[] = [
   judgeList,
   judgeRun,
   worldList,
+  characterList,
+  characterShow,
+  characterChoose,
   winLog,
   auditList,
   createDescribe(() => registry),
