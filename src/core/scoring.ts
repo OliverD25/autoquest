@@ -16,6 +16,8 @@ export const COMMITS_PER_DAY_CAP = 10;
 export const TINY_COMMIT_LINES = 3;
 export const TINY_COMMIT_XP = 1;
 export const PROJECT_DAILY_XP_CAP = 300;
+/** Only activity is capped. A milestone (a stage point, a stage, a goal plan) is real progress and always pays in full. */
+const CAPPED_KINDS: ReadonlySet<string> = new Set(["commit", "merge"]);
 export const ZONE_STREAK_DAYS = 3;
 export const ZONE_BONUS = 0.1;
 export const RUSTY_DAYS = 7;
@@ -72,7 +74,7 @@ export function scoreEvents(events: GameEvent[]): ScoredEvent[] {
       commitsSeen.set(key, n);
       if (n > COMMITS_PER_DAY_CAP) baseXp = 0;
     }
-    if (event.projectId !== null && event.kind !== "task_done") {
+    if (event.projectId !== null && CAPPED_KINDS.has(event.kind)) {
       const key = `${event.projectId}|${day}`;
       const before = ruleXpSeen.get(key) ?? 0;
       ruleXpSeen.set(key, before + baseXp);
