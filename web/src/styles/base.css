@@ -178,3 +178,19 @@ h1, h2, h3 { margin: 0; }
   .world-side .panel { border-radius: var(--radius) var(--radius) 0 0; }
   .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
+
+.clickable { position: relative; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s; }
+.clickable:hover { border-color: var(--accent); box-shadow: var(--shadow-glow); background-color: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.clickable:focus-visible, .clickable:has(.stretch:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clickable.item { border: 1px solid transparent; border-radius: var(--radius-small); padding: 4px 6px; margin: -4px -6px; }
+.group-item.clickable.active { border-color: var(--accent); }
+.stretch { color: inherit; text-decoration: none; }
+.stretch:hover { color: inherit; }
+.stretch::after { content: ""; position: absolute; inset: 0; z-index: 0; }
+.stretch:focus-visible { outline: none; }
+.clickable a:not(.stretch), .clickable button { position: relative; z-index: 1; }
+
+@media (max-width: 600px) {
+  .clickable { min-height: 40px; }
+  .chip, .linkbtn { min-height: 40px; display: inline-flex; align-items: center; }
+}

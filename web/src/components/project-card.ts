@@ -1,4 +1,6 @@
 import { h } from "../dom.js";
+import { projectHref } from "../router.js";
+import { stretchLink } from "./click.js";
 import { growsLabel, IDLE_DAYS, percent, plural, safeHref } from "../format.js";
 import type { Project } from "../types.js";
 
@@ -35,7 +37,8 @@ function stageBlock(project: Project): HTMLElement[] {
   );
 }
 
-export function projectCard(project: Project, groupLabel: string): HTMLElement {
+/** With `opened` the whole card is one link to the project in the world (the side card in the world is not: it is already there). */
+export function projectCard(project: Project, groupLabel: string, opened = false): HTMLElement {
   const rusty = project.effects.some((e) => e.id === "rusty");
   const effects = project.effects.map((e) => h("div", { class: `tag ${e.id === "rusty" ? "rusty" : "zone"}`, title: e.detail }, e.label));
   const idle = project.idleDays;
@@ -47,12 +50,12 @@ export function projectCard(project: Project, groupLabel: string): HTMLElement {
         : h("span", { class: "muted" }, "No activity yet");
   return h(
     "article",
-    { class: `panel card${rusty ? " rusty" : ""}`, "data-project": project.id },
+    { class: `panel card${rusty ? " rusty" : ""}${opened ? " clickable" : ""}`, "data-project": project.id },
     h(
       "div",
       { class: "card-head" },
       h("div", { class: "badge" }, `L${project.level}`),
-      h("div", { class: "grow" }, h("div", { class: "name" }, project.name), h("div", { class: "muted" }, `Level ${project.level} · ${groupLabel} · ${project.xp} XP`), h("div", { class: "muted" }, `Grows as: ${growsLabel(project.grows)}`)),
+      h("div", { class: "grow" }, h("div", { class: "name" }, opened ? stretchLink(projectHref(project.id), project.name) : project.name), h("div", { class: "muted" }, `Level ${project.level} · ${groupLabel} · ${project.xp} XP`), h("div", { class: "muted" }, `Grows as: ${growsLabel(project.grows)}`)),
       effects,
     ),
     h("div", {}, h("div", { class: "row" }, h("span", { class: "muted" }, "Signal"), h("span", {}, `${project.momentum} / 100`)), bar(project.momentum, 100)),

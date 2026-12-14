@@ -20,10 +20,10 @@ export function mainView(ctx: ViewContext, worldSlot: HTMLElement): HTMLElement 
       h(
         "div",
         { class: "col-center" },
-        groupsStrip(state),
+        groupsStrip(state, filter, ctx.setFilter),
         h("div", { class: "section-title" }, "Projects"),
         filterChips(state, filter, ctx.setFilter),
-        h("div", { class: "cards" }, projects.map((p) => projectCard(p, groupName(state, p.group)))),
+        h("div", { class: "cards" }, projects.map((p) => projectCard(p, groupName(state, p.group), true))),
       ),
       h("div", { class: "col-right" }, bossesPanel(state, filter), tasksPanel(state, filter), logPanel(state)),
     ),
