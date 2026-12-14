@@ -5,6 +5,7 @@ import { groupHref, projectHref } from "../router.js";
 import { safeHref } from "../format.js";
 import { pressable, stretchLink } from "./click.js";
 import { bar } from "./project-card.js";
+import { characterTile } from "./character-tile.js";
 
 export function panel(title: string, className: string, ...body: Child[]): HTMLElement {
   return h("section", { class: `panel ${className}`.trim() }, h("h2", {}, title), body);
@@ -31,10 +32,17 @@ export function hudPanel(state: GameState): HTMLElement {
   return h(
     "section",
     { class: "panel hud clickable" },
+    characterTile(state),
     h(
       "div",
       { class: "xp" },
-      h("div", { class: "row" }, stretchLink("#/world", `Level ${player.level}`), h("span", {}, `${player.xpIntoLevel} / ${player.xpForNext} XP to level ${player.level + 1}`)),
+      h(
+        "div",
+        { class: "row" },
+        stretchLink("#/world", `Level ${player.level}`),
+        h("span", {}, `${player.xpIntoLevel} / ${player.xpForNext} XP to level ${player.level + 1}`),
+        h("span", { class: "pink" }, "next upgrade: ???"),
+      ),
       xpBar(player.xpIntoLevel, player.xpForNext),
     ),
     h("div", { class: "tag" }, `${player.streakDays}-day streak`),

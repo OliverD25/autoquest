@@ -13,7 +13,8 @@ development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
 
 - Title: the Skyline logo (three rising blocks) and **autoquest://hud**. The same logo is the browser tab icon.
 - Nav links (the address after `#` is the view): **Main** (`#/`),
-  **World** (`#/world`), **Session** (`#/session`). The open one is
+  **World** (`#/world`), **Session** (`#/session`), **Character**
+  (`#/character`). The open one is
   highlighted.
 - Connection mark on the right, one of: **live** (the screen follows the
   data), **reconnecting** (the server cannot be reached; it retries by
@@ -28,7 +29,8 @@ Panels from top to bottom:
 
 - The world panel at the top (about 420 px high): the same 3D world as on
   the World view, see below.
-- The player bar: **Level N**, the XP bar with **x / y XP to level N**, the
+- The player bar: the small figure tile (aria-label **Open the Character view**),
+  **Level N**, the XP bar with **x / y XP to level N**, **next upgrade: ???**, the
   streak tag **N-day streak**, and the count of groups and projects.
 - **Effects** (left): the player's effects, for example **In the Zone**, and
   one line per **Rusty** project.
@@ -106,6 +108,28 @@ What the other four things show (no text on them), by the same signals:
   points met, a slight bob with high **Signal**, grey with no light when
   **Rusty**, and a dock crane with a moving arm while a boss is active.
 
+## Character (`#/character`)
+
+Read-only. Nothing on it changes data. On a phone (about 600 px wide or less)
+the figure is on top and the panels are under it.
+
+- Left, the figure on its plate. Caption **Your character** and the figure's
+  name in capitals (for example **ENGINEER**), the hint **drag to turn**.
+  Drag turns the figure, the wheel zooms a little. It also turns slowly by
+  itself, unless reduced motion is on; it stops while you drag.
+- **Level**: **LVL n**, the XP bar and **x / y XP**.
+- **Upgrades by level**: a row of slots. A revealed slot shows **LVL n** and
+  the upgrade name. The next slot is pink with **???**. Three dim slots follow
+  with **???**. A slot for every fifth level is wider and reads **LVL n · BIG**.
+  Under the row: **Next upgrade at level N. Nobody tells you what it is. Every
+  fifth level changes the whole figure.**
+- **Items from how you work**: one row per line of the character: a dashed
+  **???** square, the line name (for example **Build**) and **grows with your
+  <name> work**.
+- Hint under the panels: **Nothing to click here. Change the figure in the
+  chat: "make my character a Robot". You keep your level and every item.**
+- Demo only: `?demo=1&figure=robot&flevel=2` shows another figure or level.
+
 ## When XP arrives
 
 Shown on every screen, only for an update that arrives while the page is
@@ -167,5 +191,7 @@ On a phone each one is at least 40 px high.
 - **Tasks** (Main and Session, all three sections): a task opens its project,
   or its group when it belongs only to a group.
 - **Main, player level strip** (**Level N**): opens the life map (`#/world`).
+- **Main, small figure tile** (left of the player bar): opens the Character
+  view (`#/character`). Enter or Space does the same.
 - **Session, Next step per project**: the project block and its name open the
   project in the world. The link chips inside keep their own addresses.
