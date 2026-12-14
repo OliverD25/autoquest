@@ -12,6 +12,8 @@ import type { ViewContext } from "./views/context.js";
 import { characterView } from "./views/character.js";
 import { mainView } from "./views/main.js";
 import { disposeCharacter } from "./character/slot.js";
+import { stopReveal } from "./character/reveal-play.js";
+import { DEV } from "./dev.js";
 import { sessionView } from "./views/session.js";
 import { pauseWorld, playWorld, setWorldFocus, worldFull, worldPanel } from "./world-slot.js";
 import { LIFE } from "./world/focus.js";
@@ -65,7 +67,10 @@ function render(): void {
   else if (route === "character") body = characterView(ctx.state);
   else if (route === "world") body = worldFull(ctx.state);
   else body = mainView(ctx, worldPanel(ctx.state));
-  if (route !== "character" || !ctx) disposeCharacter();
+  if (route !== "character" || !ctx) {
+    stopReveal();
+    disposeCharacter();
+  }
   if (!ctx || route === "session" || route === "character") pauseWorld();
   else zoomWorld(ctx.state, route);
   clear(root);
@@ -89,8 +94,14 @@ const handlers = {
   },
 };
 
-onRouteChange(render);
 const query = new URLSearchParams(location.search);
-if (query.get("demo") === "1") startDemoFeed(handlers, query.get("play") === "1");
-else startLiveFeed(handlers);
-render();
+// The contact sheets of the later levels exist only on the dev server, for the agent that checks them.
+if (DEV && query.get("spoil") === "sheet") {
+  void import("./character/secret/sheet.js").then((module) => module.showSheet(root, query.get("figure")));
+} else {
+  onRouteChange(render);
+  // The spoil view draws the made-up demo state, so it needs no server.
+  if (query.get("demo") === "1" || (DEV && query.get("spoil") === "1")) startDemoFeed(handlers, query.get("play") === "1");
+  else startLiveFeed(handlers);
+  render();
+}

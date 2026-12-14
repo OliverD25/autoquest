@@ -18,6 +18,33 @@
 .char-name { font-size: 24px; font-weight: 700; color: var(--text); }
 .char-drag { position: absolute; right: 14px; top: 12px; font-size: 11px; color: var(--muted); pointer-events: none; }
 
+/* The reveal: a line for the level that just arrived, a Skip button, and a flash over the stage for a big level. */
+.char-reveal {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100% - 100px);
+  padding: 6px 14px; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--accent); text-shadow: var(--text-glow);
+  font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.char-reveal.big { border-color: var(--pink); color: var(--pink); font-size: 18px; box-shadow: 0 0 18px color-mix(in srgb, var(--pink) 45%, transparent); }
+.char-reveal.play { animation: char-line-in 0.45s ease-out; }
+.char-reveal.big.play { animation: char-line-big 0.9s ease-out; }
+.char-reveal.done { opacity: 0.75; }
+.char-skip {
+  position: absolute; right: 12px; bottom: 20px; padding: 2px 8px; border: none; background: none; cursor: pointer;
+  color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline;
+}
+.char-skip:hover, .char-skip:focus-visible { color: var(--text); }
+.char-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%); }
+.char-flash.play { animation: char-flash 1.1s ease-out; }
+.upgrade-slot.flip { animation: char-flip 0.5s ease-out; }
+@keyframes char-line-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes char-line-big { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); } 40% { opacity: 1; transform: translate(-50%, 0) scale(1.12); } 100% { transform: translate(-50%, 0) scale(1); } }
+@keyframes char-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes char-flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .char-reveal.play, .char-reveal.big.play, .char-flash.play, .upgrade-slot.flip { animation: none; }
+}
+
 .char-panels { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 12px; }
 .char-level { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .char-level .bar { flex: 1; min-width: 120px; }
@@ -52,6 +79,11 @@
   border: 1px solid var(--accent); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-glow);
 }
 .char-tile-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.char-tile { position: relative; }
+.char-tile-new {
+  position: absolute; left: 2px; right: 2px; bottom: 2px; padding: 1px 0; border-radius: 3px; text-align: center;
+  background: var(--pink); color: var(--bg); font-size: 9px; font-weight: 700; line-height: 1.2; pointer-events: none;
+}
 .hud .row .pink { margin-left: auto; font-size: 12px; }
 
 @media (max-width: 900px) {

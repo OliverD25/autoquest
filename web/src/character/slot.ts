@@ -5,12 +5,37 @@ let scene: CharacterScene | null = null;
 let loading: Promise<void> | null = null;
 let host: HTMLElement | null = null;
 let want: { figure: FigureId; level: number } | null = null;
+let waiting: Array<() => void> = [];
 
 function attach(): void {
   if (!scene || !host || !want) return;
   if (scene.element.parentElement !== host) host.appendChild(scene.element);
   scene.setFigure(want.figure, want.level);
   scene.setRunning(!document.hidden);
+}
+
+function wake(): void {
+  const done = waiting;
+  waiting = [];
+  for (const resolve of done) resolve();
+}
+
+/** Resolves once the scene is on the page, or at once when it already is. Also resolves when loading failed, so a reveal still ends. */
+export function characterReady(): Promise<void> {
+  if (scene && host) return Promise.resolve();
+  return new Promise((resolve) => waiting.push(resolve));
+}
+
+/** Draws a level at once, with no animation. */
+export function showOnFigure(figure: FigureId, level: number): void {
+  want = { figure, level };
+  scene?.setFigure(figure, level);
+}
+
+/** Plays one level on the figure. Without a scene it only remembers the level, so the figure is right once the scene loads. */
+export function revealOnFigure(figure: FigureId, level: number, big: boolean, ms: number): void {
+  want = { figure, level };
+  if (scene && host) scene.revealLevel(figure, level, big, ms);
 }
 
 document.addEventListener("visibilitychange", () => scene?.setRunning(host !== null && !document.hidden));
@@ -22,15 +47,20 @@ document.addEventListener("visibilitychange", () => scene?.setRunning(host !== n
 export function mountCharacter(into: HTMLElement, figure: FigureId, level: number): void {
   host = into;
   want = { figure, level };
-  if (scene) return attach();
+  if (scene) {
+    attach();
+    return wake();
+  }
   loading ??= import("./scene.js")
     .then((module) => {
       if (!host) return;
       scene = new module.CharacterScene();
       attach();
+      wake();
     })
     .catch(() => {
       host?.setAttribute("data-failed", "");
+      wake();
     })
     .finally(() => {
       loading = null;
