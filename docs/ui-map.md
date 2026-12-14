@@ -30,7 +30,9 @@ Panels from top to bottom:
 - The world panel at the top (about 420 px high): the same 3D world as on
   the World view, see below.
 - The player bar: the small figure tile (aria-label **Open the Character view**),
-  **Level N**, the XP bar with **x / y XP to level N**, **next upgrade: ???**, the
+  drawn at the last revealed level. When the character has an upgrade this
+  browser has not revealed yet, a small pink mark **new upgrade** sits on the
+  tile (aria-label **Open the Character view, new upgrade**). **Level N**, the XP bar with **x / y XP to level N**, **next upgrade: ???**, the
   streak tag **N-day streak**, and the count of groups and projects.
 - **Effects** (left): the player's effects, for example **In the Zone**, and
   one line per **Rusty** project.
@@ -118,17 +120,30 @@ the figure is on top and the panels are under it.
   Drag turns the figure, the wheel zooms a little. It also turns slowly by
   itself, unless reduced motion is on; it stops while you drag.
 - **Level**: **LVL n**, the XP bar and **x / y XP**.
-- **Upgrades by level**: a row of slots. A revealed slot shows **LVL n** and
-  the upgrade name. The next slot is pink with **???**. Three dim slots follow
-  with **???**. A slot for every fifth level is wider and reads **LVL n · BIG**.
-  Under the row: **Next upgrade at level N. Nobody tells you what it is. Every
-  fifth level changes the whole figure.**
+- **Upgrades by level**: a row of slots: the last three revealed levels, each
+  with **LVL n** and the upgrade name, then the next slot, pink with **???**,
+  then three dim slots with **???**. A slot for every fifth level is wider and
+  reads **LVL n · BIG**. Under the row: **Next upgrade at level N. Nobody tells
+  you what it is. Every fifth level changes the whole figure.** When every
+  level that exists is revealed: **You have every upgrade that exists today.
+  More will come.**
+- The reveal: when the character's level is above what this browser has
+  revealed, opening the view plays the missing levels one after another. The
+  new part appears on the figure, its slot flips from **???** to its name, and
+  a line at the bottom of the figure shows **LVL n · <name>** (pink and larger
+  for a big level, which also flashes and turns the figure once). While it
+  plays, a small text button **Skip** (bottom right of the figure) jumps to the
+  end. Skip changes no game data, only what this browser shows. A reload does
+  not play it again. With reduced motion there is no animation: the view shows
+  the end at once. A level up that arrives while the view is open plays at
+  once.
 - **Items from how you work**: one row per line of the character: a dashed
   **???** square, the line name (for example **Build**) and **grows with your
   <name> work**.
 - Hint under the panels: **Nothing to click here. Change the figure in the
   chat: "make my character a Robot". You keep your level and every item.**
-- Demo only: `?demo=1&figure=robot&flevel=2` shows another figure or level.
+- Demo only: `?demo=1&figure=robot&flevel=2` shows another figure or level,
+  never above the approved levels 1 to 3.
 
 ## When XP arrives
 
@@ -193,5 +208,7 @@ On a phone each one is at least 40 px high.
 - **Main, player level strip** (**Level N**): opens the life map (`#/world`).
 - **Main, small figure tile** (left of the player bar): opens the Character
   view (`#/character`). Enter or Space does the same.
+- **Character, Skip** (bottom right of the figure, only while a reveal plays):
+  shows the end of the reveal at once.
 - **Session, Next step per project**: the project block and its name open the
   project in the world. The link chips inside keep their own addresses.
