@@ -1,5 +1,5 @@
 import { h } from "../dom.js";
-import { IDLE_DAYS, percent, plural, safeHref } from "../format.js";
+import { growsLabel, IDLE_DAYS, percent, plural, safeHref } from "../format.js";
 import type { Project } from "../types.js";
 
 const LINKS: Array<{ key: keyof Project["links"]; label: string }> = [
@@ -52,7 +52,7 @@ export function projectCard(project: Project, groupLabel: string): HTMLElement {
       "div",
       { class: "card-head" },
       h("div", { class: "badge" }, `L${project.level}`),
-      h("div", { class: "grow" }, h("div", { class: "name" }, project.name), h("div", { class: "muted" }, `Level ${project.level} · ${groupLabel} · ${project.xp} XP`)),
+      h("div", { class: "grow" }, h("div", { class: "name" }, project.name), h("div", { class: "muted" }, `Level ${project.level} · ${groupLabel} · ${project.xp} XP`), h("div", { class: "muted" }, `Grows as: ${growsLabel(project.grows)}`)),
       effects,
     ),
     h("div", {}, h("div", { class: "row" }, h("span", { class: "muted" }, "Signal"), h("span", {}, `${project.momentum} / 100`)), bar(project.momentum, 100)),

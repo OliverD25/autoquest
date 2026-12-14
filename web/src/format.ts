@@ -39,3 +39,9 @@ export function groupName(state: GameState, id: string): string {
 export function visibleProjects(state: GameState, filter: string | null) {
   return filter === null ? state.projects : state.projects.filter((p) => p.group === filter);
 }
+
+const GROWS_LABELS: Record<string, string> = { tower: "Tower", tree: "Tree", rocket: "Rocket", castle: "Castle", ship: "Ship" };
+
+export function growsLabel(grows: string): string {
+  return GROWS_LABELS[grows] ?? grows;
+}
