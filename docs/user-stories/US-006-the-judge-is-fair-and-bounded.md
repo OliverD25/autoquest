@@ -1,6 +1,6 @@
 # US-006: The judge scores a day fairly and inside fixed limits
 
-Status: draft
+Status: active
 Area: judge
 Source: the owner's words in the chat, 2026-12-14 (planning of roadmap stage 3)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-14 (planning of roadmap stage 3)
 ## History
 
 - 2026-12-14 — created as draft while planning stage 3 — approved by user: no
+- 2026-12-14 — set to active after the owner's yes ("Approve all") — approved by user: yes

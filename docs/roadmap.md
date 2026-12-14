@@ -30,7 +30,7 @@ Done when:
 - "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects
 - "Track this repo" and "stop tracking" work from the chat
 - A headless `claude -p` run scores a day of events without a person
-Links: plan in _io/stage-plans/3-judge-and-mcp.md (written 2026-12-14, waits for the owner's approval); story drafts US-004, US-005, US-006
+Links: plan in _io/stage-plans/3-judge-and-mcp.md (approved by the owner 2026-12-14); stories US-004, US-005, US-006 (active); queue tasks Q14, Q16 to Q23
 
 ## Stage 4: Web screen
 
