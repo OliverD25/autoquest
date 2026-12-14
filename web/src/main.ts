@@ -1,4 +1,5 @@
 import "./styles/base.css";
+import "./styles/character.css";
 import { startDemoFeed, startLiveFeed, type FeedStatus } from "./api.js";
 import { diffStates } from "./changes.js";
 import { showToast } from "./components/toast.js";
@@ -8,7 +9,9 @@ import { applyTheme } from "./theme.js";
 import { currentRoute, onRouteChange, parseWorldTarget, resolveFocus } from "./router.js";
 import type { GameState } from "./types.js";
 import type { ViewContext } from "./views/context.js";
+import { characterView } from "./views/character.js";
 import { mainView } from "./views/main.js";
+import { disposeCharacter } from "./character/slot.js";
 import { sessionView } from "./views/session.js";
 import { pauseWorld, playWorld, setWorldFocus, worldFull, worldPanel } from "./world-slot.js";
 import { LIFE } from "./world/focus.js";
@@ -59,9 +62,11 @@ function render(): void {
   let body: HTMLElement;
   if (!ctx) body = emptyHint();
   else if (route === "session") body = sessionView(ctx);
+  else if (route === "character") body = characterView(ctx.state);
   else if (route === "world") body = worldFull(ctx.state);
   else body = mainView(ctx, worldPanel(ctx.state));
-  if (!ctx || route === "session") pauseWorld();
+  if (route !== "character" || !ctx) disposeCharacter();
+  if (!ctx || route === "session" || route === "character") pauseWorld();
   else zoomWorld(ctx.state, route);
   clear(root);
   root.appendChild(h("div", { class: "shell" }, header(route, status), body));
