@@ -18,6 +18,7 @@ import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
+import { farmingIds, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
 
@@ -28,6 +29,7 @@ export type StateInput = {
   tasks: Task[];
   snapshots: Record<string, RecordsSnapshot | null>;
   fairRulesFrom?: string;
+  judgements?: JudgementsFile;
 };
 
 type StateProject = GameState["projects"][number];
@@ -74,10 +76,14 @@ function nextStep(
 
 export function buildState(input: StateInput, now: Date): GameState {
   const today = localDate(now);
-  const scored = scoreEvents(input.events, { fairRulesFrom: input.fairRulesFrom });
+  const judged = input.judgements ?? { version: 1 as const, days: {} };
+  const scored = scoreEvents(input.events, { fairRulesFrom: input.fairRulesFrom, farming: farmingIds(judged) });
   const days = activeDays(input.events);
   const streak = streakDays(days, today);
-  const total = totalXp(scored);
+  const judgedDays = Object.keys(judged.days).sort().reverse();
+  // The judge's bonus is player XP of its day: no project, no group, no streak bonus.
+  const total = totalXp(scored) + judgedDays.reduce((sum, d) => sum + (judged.days[d]?.bonus.xp ?? 0), 0);
+  const questNames = new Map(Object.values(judged.days).flatMap((j) => j.questNames.map((q) => [q.eventId, q.name] as const)));
   const info = levelInfo(total);
 
   const groupOfProject = new Map(input.projects.map((p) => [p.id, p.group]));
@@ -152,7 +158,15 @@ export function buildState(input: StateInput, now: Date): GameState {
     .filter((e) => e.xp > 0)
     .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id))
     .slice(0, 20)
-    .map((e) => ({ at: e.at, projectId: e.projectId, title: e.title, xp: e.xp }));
+    .map((e) => ({
+      at: e.at,
+      projectId: e.projectId,
+      title: e.title,
+      xp: e.xp,
+      ...(questNames.has(e.id) ? { questName: questNames.get(e.id) } : {}),
+    }));
+  const recaps = judgedDays.slice(0, 7).map((day) => ({ day, recap: judged.days[day]!.recap, bonus: judged.days[day]!.bonus.xp }));
+  const newest = recaps[0];
 
   return {
     schemaVersion: 1,
@@ -192,5 +206,6 @@ export function buildState(input: StateInput, now: Date): GameState {
       ];
     }),
     log,
+    ...(newest ? { judge: { lastDay: newest.day, recap: newest.recap, bonus: newest.bonus }, recaps } : {}),
   };
 }

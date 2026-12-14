@@ -79,7 +79,17 @@ export const stateSchema = z.object({
       tasksTotal: z.number(),
     }),
   ),
-  log: z.array(z.object({ at: z.string(), projectId: z.string().nullable(), title: z.string(), xp: z.number() })),
+  log: z.array(
+    z.object({
+      at: z.string(),
+      projectId: z.string().nullable(),
+      title: z.string(),
+      xp: z.number(),
+      questName: z.string().optional(),
+    }),
+  ),
+  judge: z.object({ lastDay: z.string(), recap: z.string(), bonus: z.number() }).optional(),
+  recaps: z.array(z.object({ day: z.string(), recap: z.string(), bonus: z.number() })).optional(),
 });
 
 export type GameState = z.infer<typeof stateSchema>;

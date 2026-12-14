@@ -40,6 +40,7 @@ describe("audit log", () => {
     ["task.drop", { id: "t2" }],
     ["group.rename", { id: "travel", name: "Trips" }],
     ["win.log", { title: "Did a thing", minutes: 15 }],
+    ["judge.apply", { day: "2026-12-13", recap: "A quiet day", questNames: [], bonus: { xp: 0, reason: "nothing to reward" }, farming: [] }],
     ["sync.run", {}],
     ["project.untrack", { id: "kitchen" }],
     ["group.remove", { id: "travel" }],

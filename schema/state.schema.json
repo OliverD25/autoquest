@@ -542,6 +542,9 @@
           },
           "xp": {
             "type": "number"
+          },
+          "questName": {
+            "type": "string"
           }
         },
         "required": [
@@ -549,6 +552,49 @@
           "projectId",
           "title",
           "xp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "judge": {
+      "type": "object",
+      "properties": {
+        "lastDay": {
+          "type": "string"
+        },
+        "recap": {
+          "type": "string"
+        },
+        "bonus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "lastDay",
+        "recap",
+        "bonus"
+      ],
+      "additionalProperties": false
+    },
+    "recaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "recap": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "recap",
+          "bonus"
         ],
         "additionalProperties": false
       }
