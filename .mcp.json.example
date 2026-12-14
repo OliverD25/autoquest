@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "autoquest": {
+      "command": "npx",
+      "args": ["tsx", "<path to autoquest>/src/doors/mcp.ts"],
+      "env": { "AUTOQUEST_HOME": "<your data folder>" }
+    }
+  }
+}

@@ -13,6 +13,11 @@ export const XP_TABLE = {
 } as const;
 
 export const COMMITS_PER_DAY_CAP = 10;
+export const TINY_COMMIT_LINES = 3;
+export const TINY_COMMIT_XP = 1;
+export const PROJECT_DAILY_XP_CAP = 300;
+/** Only activity is capped. A milestone (a stage point, a stage, a goal plan) is real progress and always pays in full. */
+const CAPPED_KINDS: ReadonlySet<string> = new Set(["commit", "merge"]);
 export const ZONE_STREAK_DAYS = 3;
 export const ZONE_BONUS = 0.1;
 export const RUSTY_DAYS = 7;
@@ -20,7 +25,7 @@ export const MOMENTUM_DAYS = 14;
 
 export type ScoredEvent = GameEvent & { day: string; xp: number; baseXp: number; bonus: number };
 
-export type Stat = "build" | "ship" | "tend";
+export type Stat = "build" | "plan" | "ship" | "tend";
 export type Stats = Record<Stat, number>;
 
 export type Effect = { id: string; label: string; detail: string };
@@ -33,6 +38,9 @@ export function taskXp(data: Record<string, unknown>): number {
 
 function baseXpOf(event: GameEvent): number {
   if (event.kind === "task_done") return taskXp(event.data);
+  if (event.kind === "commit" && typeof event.data.changedLines === "number" && event.data.changedLines < TINY_COMMIT_LINES) {
+    return TINY_COMMIT_XP;
+  }
   return (XP_TABLE as Record<string, number>)[event.kind] ?? 0;
 }
 
@@ -56,6 +64,7 @@ export function scoreEvents(events: GameEvent[]): ScoredEvent[] {
   const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
   const days = activeDays(ordered);
   const commitsSeen = new Map<string, number>();
+  const ruleXpSeen = new Map<string, number>();
   return ordered.map((event) => {
     const day = localDate(new Date(event.at));
     let baseXp = baseXpOf(event);
@@ -64,6 +73,13 @@ export function scoreEvents(events: GameEvent[]): ScoredEvent[] {
       const n = (commitsSeen.get(key) ?? 0) + 1;
       commitsSeen.set(key, n);
       if (n > COMMITS_PER_DAY_CAP) baseXp = 0;
+    }
+    if (event.projectId !== null && CAPPED_KINDS.has(event.kind)) {
+      const key = `${event.projectId}|${day}`;
+      const before = ruleXpSeen.get(key) ?? 0;
+      ruleXpSeen.set(key, before + baseXp);
+      const full = Math.max(0, Math.min(baseXp, PROJECT_DAILY_XP_CAP - before));
+      baseXp = full + Math.floor((baseXp - full) / 2);
     }
     const bonus = streakEndingOn(days, day) >= ZONE_STREAK_DAYS ? Math.round(baseXp * ZONE_BONUS) : 0;
     return { ...event, day, baseXp, bonus, xp: baseXp + bonus };
@@ -87,7 +103,7 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
   if (event.baseXp === 0) return null;
   switch (event.kind) {
     case "commit":
-      return { stat: "build", points: 1 };
+      return { stat: event.data.planOnly === true ? "plan" : "build", points: 1 };
     case "merge":
       return { stat: "build", points: 3 };
     case "stage_point_ticked":
@@ -110,7 +126,7 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
 }
 
 export function sumStats(events: ScoredEvent[]): Stats {
-  const stats: Stats = { build: 0, ship: 0, tend: 0 };
+  const stats: Stats = { build: 0, plan: 0, ship: 0, tend: 0 };
   for (const e of events) {
     const p = statPoints(e);
     if (p) stats[p.stat] += p.points;

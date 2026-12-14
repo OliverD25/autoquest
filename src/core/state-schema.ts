@@ -46,7 +46,7 @@ export const stateSchema = z.object({
       momentum: z.number(),
       idleDays: z.number().nullable(),
       effects: z.array(effect),
-      stats: z.object({ build: z.number(), ship: z.number(), tend: z.number() }).nullable(),
+      stats: z.object({ build: z.number(), plan: z.number(), ship: z.number(), tend: z.number() }).nullable(),
       currentStage: z
         .object({
           id: z.string(),

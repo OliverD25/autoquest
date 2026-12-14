@@ -92,7 +92,7 @@ describe("buildState", () => {
     expect(shop).toMatchObject({
       id: "demo-shop",
       kind: "code",
-      stats: { build: 2, ship: 5, tend: 0 },
+      stats: { build: 2, plan: 0, ship: 5, tend: 0 },
       currentStage: { id: "2", name: "Engine core", goal: "Build the core.", pointsMet: 1, pointsTotal: 3 },
       nextStep: { text: "Second point", reason: "stage point 2 of 3" },
       links: { chat: "c1", repo: "r1" },

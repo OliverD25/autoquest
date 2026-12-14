@@ -1,5 +1,6 @@
 import { ZodError } from "zod";
 import { appendAudit } from "./audit.js";
+import { withDataLock } from "./lock.js";
 import type { ActionEntry } from "./action.js";
 import {
   EXIT_DONE,
@@ -17,6 +18,17 @@ export async function runAction(
 ): Promise<{ result: ActionResult; exitCode: number }> {
   const now = options.now ?? new Date();
   const dryRun = entry.changesData && options.dryRun;
+  if (entry.changesData && !dryRun) return withDataLock(() => execute(entry, rawInput, options, now, dryRun));
+  return execute(entry, rawInput, options, now, dryRun);
+}
+
+async function execute(
+  entry: ActionEntry,
+  rawInput: unknown,
+  options: { door: string },
+  now: Date,
+  dryRun: boolean,
+): Promise<{ result: ActionResult; exitCode: number }> {
   try {
     const input = entry.input.parse(rawInput);
     const outcome = await entry.handler(input, { now });
