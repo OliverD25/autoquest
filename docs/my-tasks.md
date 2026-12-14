@@ -8,22 +8,6 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 ## Open
 
-### 8. Approve the plan of roadmap stage 4 'Web screen'
-
-- **State:** Ready
-- **Kind:** decision · **Added:** 2026-12-14
-- **Why:** the build of the screen and the 3D growing things starts only after your yes.
-
-**Options**
-
-1. "Approve all": the plan, the three user story drafts (US-007, US-008, US-009) and the Notion desk cards. The build starts.
-2. "Approve the plan only": the build starts; the stories stay drafts and no cards are made.
-3. Say what to change.
-
-The plan in short: the choice of what grows, a local screen on port 8090 that updates by itself, the two approved Cyberpunk screens from the real state, a 3D scene with three zoom levels, five growing things (tower, tree, rocket, castle, ship), a build animation on new XP, phone width, a second theme. About 48 hours of agent work in 4 pull requests.
-
-**Done when:** you answered in the AutoQuest chat.
-
 ### 6. Run the judge once from a plain terminal
 
 - **State:** Ready to test

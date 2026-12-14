@@ -1,6 +1,6 @@
 # US-009: My progress grows in a 3D scene I can turn and zoom
 
-Status: draft
+Status: active
 Area: world
 Source: the owner's words in the chat, 2026-12-14 (planning of roadmap stage 4)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-14 (planning of roadmap stage 4)
 ## History
 
 - 2026-12-14 — created as draft while planning stage 4 — approved by user: no
+- 2026-12-14 — set to active after the owner's yes ("Approve all") — approved by user: yes
