@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { describeChange, toastLines } from "../web/src/changes.js";
 import { EXTRA_LEVELS, nextExtraLevel, nextExtraLine, pendingExtras, popScale, unlockedExtras } from "../web/src/world/extras-levels.js";
