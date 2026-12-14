@@ -32,25 +32,6 @@ Done when:
 - A headless `claude -p` run scores a day of events without a person
 Links: plan in _io/stage-plans/3-judge-and-mcp.md (approved by the owner 2026-12-14); stories US-004, US-005, US-006 (active); queue tasks Q14, Q16 to Q23
 
-## Stage 4: Web screen
-
-Status: draft
-Size: M
-Goal: The owner works in the chat and sees the changes on a themed screen in the browser, with a picture that grows with progress.
-Scope:
-- The approved screens, reading only the game state file
-- The approved themes as swappable packs
-- Projects and tasks shown by group, with the neglected group visible
-- Links from each quest that open the work (Claude Code, the repo, the Notion card)
-- A growing picture drawn by code from the game state, as a live 3D scene: a scene for each project, a scene for each group, and one map that connects them all
-- A library of growing things (first: neon tower, tree, rocket, castle, ship). A group picks its default; a project may pick its own
-Done when:
-- The screen shows the real state of the four tracked projects
-- New XP changes the picture: a project's building grows with its level, and the map shows every group and project in one view
-- Switching the theme needs no engine change
-- The screen works at phone width
-Links:
-
 ## Stage 5: More sources and nudges
 
 Status: draft
@@ -87,6 +68,16 @@ Links:
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 4: Web screen
+
+Status: done, 2026-12-14
+Delivered: `autoquest serve` shows the game in the browser: the views Main, World and Session, a live 3D world with a plate per group and a growing thing per project (tower, tree, rocket, castle, ship), updates by itself when XP arrives, two themes (Cyberpunk, Minimal), phone width. Pull requests #8 to #12.
+Done when:
+- ✅ The screen shows the real state of the four tracked projects (met 2026-12-14: the built screen on the real data folder shows the four projects, their levels, stages, next steps and links)
+- ✅ New XP changes the picture: a project's building grows with its level, and the map shows every group and project in one view (met 2026-12-14: live test, an open page went from a level 0 foundation to a level 3 tower with no reload; height tests in `tests/web-fit.test.ts`)
+- ✅ Switching the theme needs no engine change (met 2026-12-14: the Minimal theme commit changes no file under `src/`; `tests/web-theme.test.ts`)
+- ✅ The screen works at phone width (met 2026-12-14: Main, World and Session at 375 px, page width equals screen width)
 
 ## Stage 2: Engine core
 

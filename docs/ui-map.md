@@ -5,7 +5,7 @@ Before telling the user where to click, find the label here. A label that
 is missing here: grep the code, then add it here in the same commit.
 
 The screen is read-only. It has no button that writes data. Start it with
-`autoquest serve`, then open `http://127.0.0.1:8090`. Add `?demo=1` to the
+`autoquest serve`, then open the address it prints (`http://127.0.0.1:8090`, or the next free port up to 8099). Add `?demo=1` to the
 address to see made-up demo data instead of the real game. During
 development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
 
