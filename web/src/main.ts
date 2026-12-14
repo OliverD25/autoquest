@@ -1,5 +1,7 @@
 import "./styles/base.css";
 import { startDemoFeed, startLiveFeed, type FeedStatus } from "./api.js";
+import { diffStates } from "./changes.js";
+import { showToast } from "./components/toast.js";
 import { header } from "./components/header.js";
 import { clear, h } from "./dom.js";
 import { applyTheme } from "./theme.js";
@@ -8,7 +10,7 @@ import type { GameState } from "./types.js";
 import type { ViewContext } from "./views/context.js";
 import { mainView } from "./views/main.js";
 import { sessionView } from "./views/session.js";
-import { pauseWorld, worldFull, worldPanel } from "./world-slot.js";
+import { pauseWorld, playWorld, worldFull, worldPanel } from "./world-slot.js";
 
 applyTheme();
 
@@ -49,9 +51,14 @@ function render(): void {
 
 const handlers = {
   onState: (next: GameState) => {
+    const changes = diffStates(state, next);
     state = next;
     if (filter !== null && !next.groups.some((g) => g.id === filter)) filter = null;
     render();
+    if (changes.length > 0) {
+      showToast(changes);
+      playWorld(changes);
+    }
   },
   onStatus: (next: FeedStatus) => {
     status = next;
@@ -60,6 +67,7 @@ const handlers = {
 };
 
 onRouteChange(render);
-if (new URLSearchParams(location.search).get("demo") === "1") startDemoFeed(handlers);
+const query = new URLSearchParams(location.search);
+if (query.get("demo") === "1") startDemoFeed(handlers, query.get("play") === "1");
 else startLiveFeed(handlers);
 render();

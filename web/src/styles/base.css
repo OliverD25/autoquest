@@ -129,3 +129,23 @@ h1, h2, h3 { margin: 0; }
 .world-stage { position: absolute; inset: 0; }
 .world-stage[data-crowd="yes"][data-level="life"] .world-label.project { display: none; }
 .world-side[hidden] { display: none; }
+
+.bar.big > span { transition: width 0.8s ease-out; }
+
+.toast {
+  position: fixed; right: 16px; bottom: 16px; z-index: 20; max-width: 340px;
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 14px;
+  font-family: var(--font); font-size: 12px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow-glow);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s;
+}
+.toast.show { opacity: 1; transform: none; }
+
+.world-xp { pointer-events: none; font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+.world-xp > span { display: block; animation: xp-float 1.5s ease-out forwards; }
+@keyframes xp-float { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-44px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar.big > span, .toast { transition: none; }
+  .world-xp > span { animation: none; }
+}

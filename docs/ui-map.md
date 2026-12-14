@@ -39,7 +39,7 @@ Panels from top to bottom:
     Click a chip to show only that group, in the project cards, the
     bosses and the tasks. Click **All N** to clear it.
   - Card: the badge **L<level>**, the name, **Level N · <group> · N XP**,
-    effect tags (**In the Zone**, **Rusty**), **Signal** with a bar, one
+    **Grows as: <thing>** (Tower, Tree, Rocket, Castle or Ship), effect tags (**In the Zone**, **Rusty**), **Signal** with a bar, one
     block per current stage (**Stage**, **Stage points** with **N of M
     done**), **Next step**, and the foot line (**Idle for N days** or
     **Last: <event>**).
@@ -82,3 +82,42 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   the stage points met, a pulsing light on the roof means high **Signal**, a
   tower that is completely dark with grey edges is **Rusty** (idle 7 days or
   more), and a turning crane with a dashed next floor means an active boss.
+
+What the other four things show (no text on them), by the same signals:
+
+- **Tree**: a taller trunk with every level, one more ring of branches every
+  4 levels, pink fruit for the stage points met, a slow sway with high
+  **Signal**, bare grey branches when **Rusty**, and an amber bud on top while
+  a boss is active.
+- **Rocket on a launch pad**: one more stage every 4 levels, a higher launch
+  tower with every level, lights on the launch tower for the stage points
+  met, an amber beacon on the tower, all dark with no beacon when **Rusty**,
+  steam at the pad while a boss is active.
+- **Castle**: a tent up to level 7, a keep from level 8, one more corner
+  tower every 4 levels (up to four), flags on the towers for the stage points
+  met, grey with no flags when **Rusty**, and a dashed next tower floor while
+  a boss is active.
+- **Ship in a dock**: one more container with the level (two layers at most),
+  one more bridge deck every 5 levels, coloured containers for the stage
+  points met, a slight bob with high **Signal**, grey with no light when
+  **Rusty**, and a dock crane with a moving arm while a boss is active.
+
+## When XP arrives
+
+Shown on every screen, only for an update that arrives while the page is
+open. The first state after a page load never animates.
+
+- **Toast** in the bottom right corner for about 6 seconds, one line per
+  change, at most 4 lines and then **and N more**. Wording:
+  **<project>: +N XP**, **<project> reached level N**, **Stage point met:
+  <project>**, **N stage points met: <project>**, **<project> is now
+  <effect>** (for example **Rusty**), **<project> is no longer <effect>**,
+  **New project: <project>**, **Project removed: <project>**.
+- **+N XP** floats up from the project's thing in the world and fades after
+  about 1.5 seconds.
+- A level up rebuilds the thing at the new level: it rises into place for
+  about 1.2 seconds with a brief glow.
+- On Main, the XP bar of the player (**Level N**) grows to its new value.
+- With reduced motion on in the system, only the toast shows.
+- Demo only: open `/?demo=1&play=1` and the screen replays an XP gain, a
+  level up and a stage point every few seconds.

@@ -1,3 +1,4 @@
+import type { Change } from "./changes.js";
 import { h } from "./dom.js";
 import type { GameState } from "./types.js";
 import type { WorldHandle } from "./world/component.js";
@@ -25,6 +26,10 @@ export function mountWorld(into: HTMLElement, state: GameState): void {
     handle = module.createWorld();
     attach();
   });
+}
+
+export function playWorld(changes: Change[]): void {
+  handle?.play(changes);
 }
 
 export function pauseWorld(): void {

@@ -82,7 +82,7 @@ The screen has three views, chosen in the top bar (the address after `#` picks t
 - **World** (`#/world`): the 3D world full size. Each group is a district, each project is a tower that grows a floor per level. Click a district or a tower to zoom in, press Esc to go back, drag to turn, use the wheel to zoom.
 - **Session** (`#/session`): tasks (Now, Next, Done today) and the next step of each project, for use while you talk with your agent.
 
-Add `?demo=1` to the address to see made-up demo data instead of your game. It is handy for screenshots and for trying the screen before you track anything.
+Add `?demo=1` to the address to see made-up demo data instead of your game. It is handy for screenshots and for trying the screen before you track anything. Add `&play=1` (`?demo=1&play=1`) to replay a short scripted sequence every few seconds: XP gained, a level up, a stage point. It shows the animation and the corner toast without a server.
 
 The look is a theme: one CSS file in `web/src/themes`. `?theme=<id>` picks one and the browser remembers it.
 

@@ -22,5 +22,7 @@ export type GrowThing = {
   /** Side of the square the thing needs on the ground, in scene units. */
   footprint: number;
   build: (input: ThingInput) => Object3D;
+  /** Optional nicer build animation after a level up. `progress` runs 0 to 1, already eased. Without it the scene scales the object. */
+  animateGrow?: (object: Object3D, progress: number) => void;
   update?: (object: Object3D, input: ThingInput, timeSeconds: number) => void;
 };

@@ -1,10 +1,26 @@
 import { h, type Child } from "../dom.js";
-import { IDLE_DAYS, formatTime, groupName, plural, projectName } from "../format.js";
+import { IDLE_DAYS, formatTime, groupName, percent, plural, projectName } from "../format.js";
 import type { Boss, GameState, Group, StateTask } from "../types.js";
 import { bar } from "./project-card.js";
 
 export function panel(title: string, className: string, ...body: Child[]): HTMLElement {
   return h("section", { class: `panel ${className}`.trim() }, h("h2", {}, title), body);
+}
+
+let shownXpPercent: number | null = null;
+
+/** The XP bar grows from where it was to where it is now. The screen is redrawn on every update, so the old width is kept here. */
+function xpBar(xp: number, needed: number): HTMLElement {
+  const node = bar(xp, needed, "big");
+  const fill = node.firstElementChild as HTMLElement | null;
+  const target = percent(xp, needed);
+  const from = shownXpPercent;
+  shownXpPercent = target;
+  if (fill && from !== null && from < target) {
+    fill.style.width = `${from}%`;
+    requestAnimationFrame(() => requestAnimationFrame(() => (fill.style.width = `${target}%`)));
+  }
+  return node;
 }
 
 export function hudPanel(state: GameState): HTMLElement {
@@ -16,7 +32,7 @@ export function hudPanel(state: GameState): HTMLElement {
       "div",
       { class: "xp" },
       h("div", { class: "row" }, h("span", {}, `Level ${player.level}`), h("span", {}, `${player.xpIntoLevel} / ${player.xpForNext} XP to level ${player.level + 1}`)),
-      bar(player.xpIntoLevel, player.xpForNext, "big"),
+      xpBar(player.xpIntoLevel, player.xpForNext),
     ),
     h("div", { class: "tag" }, `${player.streakDays}-day streak`),
     h("div", { class: "muted" }, `${plural(state.groups.length, "group")} · ${plural(state.projects.length, "project")}`),

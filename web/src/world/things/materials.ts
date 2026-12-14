@@ -47,3 +47,8 @@ export function shareGeometry<T extends BufferGeometry>(geometry: T): T {
   geometry.userData.shared = true;
   return geometry;
 }
+
+/** A colour between two theme colours, as a hex text, so parts can be tinted without a colour literal. */
+export function tint(base: string, over: string, amount: number): string {
+  return `#${new Color(base).lerp(new Color(over), amount).getHexString()}`;
+}
