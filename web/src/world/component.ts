@@ -31,8 +31,8 @@ export function createWorld(): WorldHandle {
   const go = (next: Focus) => {
     if (sameFocus(next, focus)) return;
     focus = next;
-    scene.focusOn(focus);
     renderChrome();
+    scene.focusOn(focus);
   };
 
   const scene = new WorldScene(stage, {
@@ -58,6 +58,7 @@ export function createWorld(): WorldHandle {
       crumbBar.appendChild(h("button", { type: "button", "aria-current": last ? "true" : null, onclick: () => go(part.focus) }, part.label));
     });
     if (project) side.appendChild(projectCard(project, group));
+    scene.setBottomInset(project && matchMedia("(max-width: 600px)").matches ? side.offsetHeight : 0);
   }
 
   const onKey = (event: KeyboardEvent) => {

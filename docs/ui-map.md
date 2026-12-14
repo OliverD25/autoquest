@@ -113,6 +113,9 @@ open. The first state after a page load never animates.
   <project>**, **N stage points met: <project>**, **<project> is now
   <effect>** (for example **Rusty**), **<project> is no longer <effect>**,
   **New project: <project>**, **Project removed: <project>**.
+  XP that belongs to a group and to no project shows as **<group>: +N XP**;
+  XP with no group (for example a judge bonus) as **+N XP**. A player level
+  up shows first as **You reached level N**.
 - **+N XP** floats up from the project's thing in the world and fades after
   about 1.5 seconds.
 - A level up rebuilds the thing at the new level: it rises into place for
@@ -121,3 +124,13 @@ open. The first state after a page load never animates.
 - With reduced motion on in the system, only the toast shows.
 - Demo only: open `/?demo=1&play=1` and the screen replays an XP gain, a
   level up and a stage point every few seconds.
+
+## Theme switch
+
+- Header, between the menu and the status: **Theme** with a list of the looks:
+  **Cyberpunk** and **Minimal**. Picking one reloads the page with that look.
+  The choice is saved in this browser. `?theme=minimal` in the address does the
+  same. It is a display setting only and changes no game data.
+- On a phone (about 600 px wide or less): the menu is one full-width row of
+  three buttons under the brand; the world on Main is about 300 px high; at the
+  project level the project card is a sheet at the bottom of the world.

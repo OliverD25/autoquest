@@ -1,0 +1,33 @@
+[data-theme="minimal"] {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --line: #e1e4ea;
+  --track: #e9ecf1;
+  --text: #1a2130;
+  --muted: #586273;
+  --accent: #2450d6;
+  --pink: #b3372c;
+  --blue: #3a74c9;
+  --amber: #a36a00;
+  --violet: #6b4bb8;
+  --rust: #9aa3af;
+  --rust-line: #7d8796;
+  --rust-fill: #dde1e8;
+  --leaf: #1f7a4d;
+  --group-1: var(--accent);
+  --group-2: var(--pink);
+  --group-3: #1f7a4d;
+  --group-4: var(--amber);
+  --group-5: var(--violet);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 6px;
+  --radius-small: 4px;
+  --radius-pill: 12px;
+  --shadow-glow: none;
+  --shadow-panel: 0 0 0 1px var(--line);
+  --text-glow: none;
+  --scene-fog: var(--bg);
+  --scene-ground: var(--panel);
+  --scene-body: #ffffff;
+  --scene-light: #ffffff;
+}

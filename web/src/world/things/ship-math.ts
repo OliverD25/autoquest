@@ -7,6 +7,7 @@ export const DECK_HEIGHT = 0.28;
 
 /** One bridge deck at the start and one more every 5 levels. Above level 20 the count bends toward a ceiling. */
 export function deckCount(level: number): number {
+  if (level < 1) return 0;
   return 1 + Math.floor(compressed(Math.max(0, level)) / 5);
 }
 

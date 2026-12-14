@@ -70,7 +70,7 @@ autoquest serve
 
 Then open `http://127.0.0.1:8090`. The screen only shows the game and changes nothing: every route is read-only, and it updates by itself when `state.json` changes (run `autoquest sync run` to refresh the data).
 
-- `--port <number>`: default 8090. Port 8080 is refused.
+- `--port <number>`: without it the screen uses 8090, or the next free port up to 8099 when 8090 is busy or not allowed, and prints the address it uses. With `--port` it fails with a message when that port is busy. Port 8080 is never used.
 - `--host <address>`: default `127.0.0.1`, which only this computer can reach. Any other address makes your game data reachable from the network, and the command warns you.
 - `--web <dir>`: the folder with the built screen. Default: `dist/web` next to the CLI. When it does not exist, a small placeholder page shows your level and XP.
 

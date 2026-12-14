@@ -43,27 +43,29 @@ function addServeCommand(root: Command, io: Io, setExit: (n: number) => void) {
   root
     .command("serve")
     .description("Show the game on a web screen (read-only)")
-    .option("--port <number>", "port to listen on", "8090")
+    .option("--port <number>", "port to listen on (default: the first free one from 8090 to 8099)")
     .option("--host <address>", "address to listen on; anything but 127.0.0.1 opens the game data to the network", "127.0.0.1")
     .option("--web <dir>", "folder with the built screen (default: dist/web next to the CLI)")
-    .action(async (opts: { port: string; host: string; web?: string }) => {
-      const port = Number(opts.port);
+    .action(async (opts: { port?: string; host: string; web?: string }) => {
+      const explicit = opts.port !== undefined;
+      const port = explicit ? Number(opts.port) : 8090;
       if (!Number.isInteger(port) || port < 0 || port > 65535) {
         io.write(`Not a port number: ${opts.port}`);
         return setExit(2);
       }
-      const { startServer } = await import("./serve.js");
+      const { startServer, LAST_DEFAULT_PORT } = await import("./serve.js");
       if (!["127.0.0.1", "localhost", "::1"].includes(opts.host)) {
         io.write(`Warning: listening on ${opts.host}. Your game data becomes reachable from the network.`);
       }
       let running;
       try {
-        running = await startServer({ port, host: opts.host, web: opts.web });
+        running = await startServer({ port, host: opts.host, web: opts.web, searchUpTo: explicit ? undefined : LAST_DEFAULT_PORT });
       } catch (err) {
         io.write(err instanceof Error ? err.message : String(err));
         return setExit(2);
       }
       const shown = running.host.includes(":") ? `[${running.host}]` : running.host;
+      if (!explicit && running.port !== port) io.write(`Port ${port} is busy, so the screen uses port ${running.port}.`);
       io.write(`AutoQuest screen: http://${shown}:${running.port}${running.web === null ? " (the screen is not built yet, showing a placeholder)" : ""}`);
       io.write("Press Ctrl+C to stop.");
       await new Promise<void>((done) => {

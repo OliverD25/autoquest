@@ -5,6 +5,9 @@ export type Change =
   | { kind: "level"; projectId: string; name: string; level: number }
   | { kind: "point"; projectId: string; name: string; count: number }
   | { kind: "effect"; projectId: string; name: string; label: string; appeared: boolean }
+  | { kind: "group-xp"; groupId: string; name: string; amount: number }
+  | { kind: "other-xp"; amount: number }
+  | { kind: "player-level"; level: number }
   | { kind: "new-project"; projectId: string; name: string }
   | { kind: "removed-project"; projectId: string; name: string };
 
@@ -38,7 +41,35 @@ export function diffStates(previous: GameState | null, next: GameState): Change[
     for (const e of old.effects) if (!newEffects.has(e.id)) changes.push({ kind: "effect", projectId, name, label: e.label, appeared: false });
   }
   for (const old of previous.projects) if (!after.has(old.id)) changes.push({ kind: "removed-project", projectId: old.id, name: old.name });
-  return changes;
+  return [...playerChanges(previous, next), ...changes, ...xpWithoutProject(previous, next)];
+}
+
+function playerChanges(previous: GameState, next: GameState): Change[] {
+  return next.player.level > previous.player.level ? [{ kind: "player-level", level: next.player.level }] : [];
+}
+
+/**
+ * XP that no project explains. A group's own XP is what its group total gained beyond its projects.
+ * Whatever the player total gained beyond projects and groups (a judge bonus, for example) is plain XP.
+ */
+function xpWithoutProject(previous: GameState, next: GameState): Change[] {
+  const before = new Map(previous.projects.map((p) => [p.id, p.xp]));
+  const projectDelta = new Map<string, number>();
+  for (const p of next.projects) projectDelta.set(p.group, (projectDelta.get(p.group) ?? 0) + Math.max(0, p.xp - (before.get(p.id) ?? p.xp)));
+  const out: Change[] = [];
+  let explained = 0;
+  for (const old of previous.groups) {
+    const group = next.groups.find((g) => g.id === old.id);
+    if (!group) continue;
+    const own = group.xp - old.xp - (projectDelta.get(group.id) ?? 0);
+    if (own > 0) out.push({ kind: "group-xp", groupId: group.id, name: group.name, amount: own });
+    explained += Math.max(0, own);
+  }
+  let byProjects = 0;
+  for (const value of projectDelta.values()) byProjects += value;
+  const rest = next.player.xp - previous.player.xp - byProjects - explained;
+  if (rest > 0) out.push({ kind: "other-xp", amount: rest });
+  return out;
 }
 
 export function describeChange(change: Change): string {
@@ -51,6 +82,12 @@ export function describeChange(change: Change): string {
       return change.count === 1 ? `Stage point met: ${change.name}` : `${change.count} stage points met: ${change.name}`;
     case "effect":
       return change.appeared ? `${change.name} is now ${change.label}` : `${change.name} is no longer ${change.label}`;
+    case "group-xp":
+      return `${change.name}: +${change.amount} XP`;
+    case "other-xp":
+      return `+${change.amount} XP`;
+    case "player-level":
+      return `You reached level ${change.level}`;
     case "new-project":
       return `New project: ${change.name}`;
     case "removed-project":

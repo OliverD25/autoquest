@@ -59,6 +59,33 @@ describe("diffStates", () => {
     expect(diffStates(base, removed)).toEqual([{ kind: "removed-project", projectId: "tiny-tool", name: "Tiny Tool" }]);
   });
 
+  it("explains XP that belongs to a group but to no project", () => {
+    const next = edited((s) => {
+      const group = s.groups.find((g) => g.id === "health");
+      if (group) group.xp += 90;
+      s.player.xp += 90;
+    });
+    expect(diffStates(base, next)).toEqual([{ kind: "group-xp", groupId: "health", name: "Health", amount: 90 }]);
+  });
+
+  it("does not count project XP twice, and shows the rest of the player XP as plain XP", () => {
+    const next = edited((s) => {
+      project(s, "demo-shop").xp += 40;
+      const group = s.groups.find((g) => g.id === "software");
+      if (group) group.xp += 40;
+      s.player.xp += 40 + 25;
+    });
+    expect(diffStates(base, next)).toEqual([
+      { kind: "xp", projectId: "demo-shop", name: "Demo Shop", amount: 40 },
+      { kind: "other-xp", amount: 25 },
+    ]);
+  });
+
+  it("announces a player level up first", () => {
+    const next = edited((s) => (s.player.level += 1));
+    expect(diffStates(base, next)).toEqual([{ kind: "player-level", level: base.player.level + 1 }]);
+  });
+
   it("ignores things that went down", () => {
     const next = edited((s) => (project(s, "demo-shop").xp -= 40));
     expect(diffStates(base, next)).toEqual([]);
@@ -73,6 +100,14 @@ describe("toastLines", () => {
       "Demo Shop: +40 XP",
       "Night Bot reached level 13",
       "Stage point met: Demo Shop",
+    ]);
+  });
+
+  it("words XP without a project and a player level up", () => {
+    expect(toastLines([{ kind: "player-level", level: 2 }, { kind: "group-xp", groupId: "h", name: "Health", amount: 90 }, { kind: "other-xp", amount: 25 }])).toEqual([
+      "You reached level 2",
+      "Health: +90 XP",
+      "+25 XP",
     ]);
   });
 

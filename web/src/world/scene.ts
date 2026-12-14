@@ -21,8 +21,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { themeColor } from "../theme.js";
 import { endGrow, growFrom, reducedMotion, startGrow, stepGrow, xpPop, type Grow } from "./animations.js";
+import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
-import type { District, Road } from "./layout.js";
+import { FOOTPRINT, type District, type Road } from "./layout.js";
 import { groupColour } from "./palette.js";
 import type { ProjectModel, WorldModel } from "./model.js";
 import type { GrowThing, ThingInput } from "./things/contract.js";
@@ -35,7 +36,7 @@ const CAMERA_OFFSET = new Vector3(1, 0.8, 1).normalize().multiplyScalar(90);
 const CLICK_DISTANCE = 5;
 const LABEL_ROOM = 1.2;
 const LABEL_HALF = 2.2;
-const FOOT_HALF = 1.5;
+const FOOT_HALF = FOOTPRINT / 2;
 const LABEL_GAP = 2;
 const TRAFFIC_PER_ROAD = 3;
 
@@ -86,6 +87,7 @@ export class WorldScene {
   private frame = 0;
   private running = false;
   private down: { x: number; y: number } | null = null;
+  private inset = 0;
   private readonly observer: ResizeObserver;
 
   constructor(
@@ -93,8 +95,8 @@ export class WorldScene {
     private readonly events: SceneEvents,
   ) {
     this.scene.background = new Color(themeColor("--bg"));
-    this.scene.add(new AmbientLight(new Color(themeColor("--text")), 0.9), this.districtsGroup, this.thingsGroup);
-    const sun = new DirectionalLight(new Color(themeColor("--text")), 1.1);
+    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup);
+    const sun = new DirectionalLight(new Color(themeColor("--scene-light")), 1.1);
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
 
@@ -140,6 +142,14 @@ export class WorldScene {
     this.applyLimits();
     const valid = this.validFocus(this.focus);
     if (layoutChanged || valid !== this.focus) this.focusOn(valid, false);
+  }
+
+  /** Height at the bottom that something else covers (the phone's project sheet): the picture is framed in what is left. */
+  setBottomInset(pixels: number): void {
+    const next = Math.max(0, Math.round(pixels));
+    if (next === this.inset) return;
+    this.inset = next;
+    this.resize();
   }
 
   /** A "+N XP" label floats up from the project's thing. Nothing happens while the screen is hidden or motion is reduced. */
@@ -201,7 +211,8 @@ export class WorldScene {
     }
     if (points.length === 0) return { target: origin.clone(), zoom: 1 };
     const target = origin.clone().addScaledVector(right, (minX + maxX) / 2).addScaledVector(up, (minY + maxY) / 2);
-    return { target, zoom: fitExtents((maxX - minX) / 2, (maxY - minY) / 2, this.aspect(), FRUSTUM) };
+    const usable = this.stage.clientHeight > 0 ? Math.max(0.3, (this.stage.clientHeight - this.inset) / this.stage.clientHeight) : 1;
+    return { target, zoom: fitExtents((maxX - minX) / 2, (maxY - minY) / 2 / usable, this.aspect(), FRUSTUM) };
   }
 
   private focusPoints(focus: Focus): Vector3[] {
@@ -266,6 +277,8 @@ export class WorldScene {
     this.camera.right = (FRUSTUM / 2) * aspect;
     this.camera.top = FRUSTUM / 2;
     this.camera.bottom = -FRUSTUM / 2;
+    if (this.inset > 0) this.camera.setViewOffset(w, h, 0, this.inset / 2, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.labels.setSize(w, h);
@@ -460,9 +473,14 @@ export class WorldScene {
 
   private buildPlaced(project: ProjectModel, thing: GrowThing, input: ThingInput, key: string): Placed {
     const object = thing.build(input);
-    const height = (object.userData.height as number | undefined) ?? 4;
+    const naturalHeight = (object.userData.height as number | undefined) ?? 4;
+    const fit = fitScale(input.level, (object.userData.width as number | undefined) ?? thing.footprint, naturalHeight, thing.heightShare, thing.widthShare);
+    const height = naturalHeight * fit.up;
     const holder = new Group();
-    holder.add(object);
+    const fitted = new Group();
+    fitted.scale.set(fit.across, fit.up, fit.across);
+    fitted.add(object);
+    holder.add(fitted);
     const proxy = new Mesh(unitBox, proxyMaterial);
     proxy.scale.set(thing.footprint, height, thing.footprint);
     proxy.position.y = height / 2;

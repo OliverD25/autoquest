@@ -10,6 +10,7 @@ import { WORLD } from "../core/world.js";
 const STATE_FILE = "state.json";
 export const DEFAULT_PORT = 8090;
 export const RESERVED_PORT = 8080;
+export const LAST_DEFAULT_PORT = 8099;
 const HEARTBEAT_MS = 25_000;
 const POLL_MS = 2_000;
 const DEBOUNCE_MS = 100;
@@ -32,6 +33,8 @@ const TYPES: Record<string, string> = {
 
 export type ServeOptions = {
   port?: number;
+  /** When the port is in use or not allowed, try the next ports up to this one. Without it the first failure ends the start. */
+  searchUpTo?: number;
   host?: string;
   /** The built web folder. Default: `web` next to the compiled doors folder. */
   web?: string;
@@ -252,13 +255,30 @@ export async function startServer(options: ServeOptions = {}): Promise<RunningSe
     });
   });
 
-  await new Promise<void>((done, fail) => {
-    server.once("error", fail);
-    server.listen(port, host, () => {
-      server.off("error", fail);
-      done();
+  const listenOn = (at: number) =>
+    new Promise<void>((done, fail) => {
+      server.once("error", fail);
+      server.listen(at, host, () => {
+        server.off("error", fail);
+        done();
+      });
     });
-  });
+  const last = Math.max(port, options.searchUpTo ?? port);
+  for (let at = port; ; at++) {
+    if (at === RESERVED_PORT) continue;
+    try {
+      await listenOn(at);
+      break;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      const busy = code === "EADDRINUSE" || code === "EACCES";
+      if (busy && at < last) continue;
+      watcher.close();
+      if (!busy) throw err;
+      const why = code === "EACCES" ? "is not allowed here" : "is already in use";
+      throw new Error(last > port ? `No free port from ${port} to ${last}. Pick one with --port.` : `Port ${port} ${why}. Pick another with --port.`, { cause: err });
+    }
+  }
   const actual = (server.address() as AddressInfo).port;
   return {
     server,

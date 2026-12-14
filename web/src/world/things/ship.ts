@@ -1,14 +1,14 @@
 import { Group, type Object3D } from "three";
+import { FOOTPRINT } from "../layout.js";
 import type { GrowThing, ThingInput } from "./contract.js";
 import { basicMaterial, sceneColor, tint } from "./materials.js";
 import { colouredCount, colouredSet, containerCount, containerSlot, DECK_HEIGHT, deckCount, shipHeight } from "./ship-math.js";
 import { ballMesh, part } from "./shapes.js";
 import { beaconOn, isRusty } from "./tower-math.js";
 
-const FOOTPRINT = 3;
 const HULL_Y = 0.12;
 const HULL_HEIGHT = 0.4;
-const DECK_TOP = HULL_Y + HULL_HEIGHT;
+const KEEL_HEIGHT = 0.2;
 const HULL_FROM = -1.3;
 const HULL_LENGTH = 1.9;
 const BEAM = 0.8;
@@ -25,24 +25,26 @@ type ShipState = { vessel: Group; bob: boolean; arm: Object3D | null };
 function build(input: ThingInput): Object3D {
   const rusty = isRusty(input.rusty, input.idleDays);
   const body = sceneColor("--scene-body");
-  const edge = rusty ? sceneColor("--rust") : input.colour;
-  const hullFill = tint(body, edge, rusty ? 0.15 : 0.18);
-  const water = rusty ? sceneColor("--rust") : sceneColor("--blue");
+  const edge = rusty ? sceneColor("--rust-line") : input.colour;
+  const hullFill = rusty ? sceneColor("--rust-fill") : tint(body, edge, 0.18);
+  const water = rusty ? sceneColor("--rust-line") : sceneColor("--blue");
   const root = new Group();
+  const hullHeight = input.level < 1 ? KEEL_HEIGHT : HULL_HEIGHT;
+  const deckTop = HULL_Y + hullHeight;
 
   root.add(part("box", [2.9, 0.1, 2.2], [0, 0, -0.2], tint(body, water, rusty ? 0.1 : 0.28), water));
-  root.add(part("box", [2.9, 0.3, 0.5], [0, 0, QUAY_Z], tint(body, sceneColor("--muted"), 0.2), rusty ? sceneColor("--rust") : sceneColor("--muted")));
+  root.add(part("box", [2.9, 0.3, 0.5], [0, 0, QUAY_Z], tint(body, sceneColor("--muted"), 0.2), rusty ? sceneColor("--rust-line") : sceneColor("--muted")));
 
   const vessel = new Group();
-  vessel.add(part("box", [HULL_LENGTH, HULL_HEIGHT, BEAM], [HULL_FROM + HULL_LENGTH / 2, HULL_Y, 0], hullFill, edge));
-  vessel.add(part("wedge", [BOW_LENGTH, HULL_HEIGHT, BEAM], [HULL_FROM + HULL_LENGTH, HULL_Y, 0], hullFill, edge));
+  vessel.add(part("box", [HULL_LENGTH, hullHeight, BEAM], [HULL_FROM + HULL_LENGTH / 2, HULL_Y, 0], hullFill, edge));
+  vessel.add(part("wedge", [BOW_LENGTH, hullHeight, BEAM], [HULL_FROM + HULL_LENGTH, HULL_Y, 0], hullFill, edge));
 
   const decks = deckCount(input.level);
   for (let i = 0; i < decks; i++) {
     const shrink = i * 0.04;
-    vessel.add(part("box", [0.5 - shrink, DECK_HEIGHT, 0.6 - shrink], [HULL_FROM + 0.4, DECK_TOP + i * DECK_HEIGHT, 0], hullFill, edge));
+    vessel.add(part("box", [0.5 - shrink, DECK_HEIGHT, 0.6 - shrink], [HULL_FROM + 0.4, deckTop + i * DECK_HEIGHT, 0], hullFill, edge));
   }
-  if (!rusty) vessel.add(ballMesh(0.14, [HULL_FROM + 0.4, DECK_TOP + decks * DECK_HEIGHT + 0.1, 0], basicMaterial(sceneColor("--accent"))));
+  if (!rusty) vessel.add(ballMesh(0.14, [HULL_FROM + 0.4, deckTop + decks * DECK_HEIGHT + 0.1, 0], basicMaterial(sceneColor("--accent"))));
 
   const crates = containerCount(input.level);
   const coloured = colouredSet(crates, colouredCount(crates, input.pointsMet, input.pointsTotal, rusty), input.seed);
@@ -50,9 +52,9 @@ function build(input: ThingInput): Object3D {
   const plain = sceneColor("--line");
   for (let i = 0; i < crates; i++) {
     const { layer, column, row } = containerSlot(i);
-    const colour = rusty ? sceneColor("--rust") : coloured.has(i) ? (palette[i % palette.length] ?? plain) : sceneColor("--muted");
+    const colour = rusty ? sceneColor("--rust-line") : coloured.has(i) ? (palette[i % palette.length] ?? plain) : sceneColor("--muted");
     const fill = coloured.has(i) && !rusty ? tint(body, colour, 0.55) : tint(body, colour, 0.2);
-    vessel.add(part("box", [CRATE.x, CRATE.y, CRATE.z], [CRATES_FROM + CRATE.x / 2 + column * (CRATE.x + 0.03), DECK_TOP + layer * CRATE.y, (row - 0.5) * (CRATE.z + 0.04)], fill, colour));
+    vessel.add(part("box", [CRATE.x, CRATE.y, CRATE.z], [CRATES_FROM + CRATE.x / 2 + column * (CRATE.x + 0.03), deckTop + layer * CRATE.y, (row - 0.5) * (CRATE.z + 0.04)], fill, colour));
   }
   root.add(vessel);
 
@@ -70,6 +72,7 @@ function build(input: ThingInput): Object3D {
 
   const state: ShipState = { vessel, bob: beaconOn(input.momentum, rusty), arm };
   root.userData.ship = state;
+  root.userData.width = 2.9;
   root.userData.height = Math.max(shipHeight(input.level, crates), arm ? CRANE_HEIGHT + 0.5 : 0);
   return root;
 }
@@ -84,4 +87,4 @@ function update(object: Object3D, _input: ThingInput, t: number): void {
   if (state.arm) state.arm.rotation.y = Math.sin(t * 0.35) * 0.55;
 }
 
-export const ship: GrowThing = { id: "ship", footprint: FOOTPRINT, build, update };
+export const ship: GrowThing = { id: "ship", footprint: FOOTPRINT, heightShare: 0.45, build, update };
