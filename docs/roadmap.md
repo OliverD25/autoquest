@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 5: More sources and nudges
+Current stage: 7: Character
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
 Updated: 2026-12-14
@@ -15,9 +15,43 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 5: More sources and nudges
+## Stage 7: Character
 
 Status: current
+Size: M
+Goal: The owner has a character of their own that grows with their level and their habits, and each next upgrade is a surprise.
+Scope:
+- A view "Character": the big figure, its items, and a dark outline with "???" for the next upgrade
+- A library of starting figures (first: Engineer, Netrunner, Explorer, Robot), drawn by code in the 3D style of the world, in every theme
+- Upgrades by the player's level, and parts that come from how the owner works (shipping, planning, health work)
+- Secret upgrades: the owner approves the style and the first levels; later upgrades are not shown or described before they are reached, for the character and for project things
+- A reveal animation at a level up, and a small figure on Main next to the level bar
+Done when:
+- The Character view shows the owner's real level and a figure chosen from the library
+- A level up reveals an upgrade that was hidden before, and the next one shows only as "???"
+- The owner changes the figure in the chat and loses nothing
+Links:
+
+## Stage 8: Shared tools
+
+Status: draft
+Size: M
+Goal: Things built once and used in many projects are visible and rewarded: each is an item of the character, with links in the world.
+Scope:
+- A register of shared tools kept through the chat: where a tool was born and which projects use it
+- A proof check against the records of the tracked projects, where a record exists
+- Each shared tool as an item the character carries, with its own level
+- A glowing line in the 3D world from a tool's home project to each project that uses it, and a list with "born in" and "used by"
+- Reward: the item gains a level and the home project gets XP once for each new project that uses it, with proof in the records
+Done when:
+- Three of the owner's real shared tools show as items and as lines in the world
+- A new use of a tool gives its item a level and its home project XP, once
+- A use that has no proof in the records gives no XP
+Links:
+
+## Stage 5: More sources and nudges
+
+Status: draft
 Size: M
 Goal: The game sees Notion desks and GitHub pull requests and reminds the owner about idle projects.
 Scope:

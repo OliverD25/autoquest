@@ -1,6 +1,6 @@
 # AutoQuest constitution
 
-Version 1, 2026-12-14. Decided by the owner in a Q&A on that day.
+Version 2, 2026-12-14. Decided by the owner in the chat on that day.
 
 These are the rules that do not change from stage to stage. Every agent and
 every contributor reads them before a decision the plan does not cover. When
@@ -77,8 +77,12 @@ A feature that is fun but makes progress harder to see does not belong.
 
 - There is no default look. The owner picks the theme and what each group or
   project grows as. An agent never picks silently.
-- The design comes first: a new screen or picture is approved on the design
-  board before it is built.
+- The design comes first: a new screen is approved on the design board
+  before it is built.
+- **Upgrades are a surprise.** For a character or a growing thing, the owner
+  approves the style and the first levels. Later upgrades stay secret, also
+  from the owner: no agent shows or describes them before they are reached.
+  The agent that makes them checks their quality itself.
 - A theme is a pack of values. A new theme never needs a change of the
   engine.
 - The picture is drawn by code from the game state, so it is always true.
@@ -117,3 +121,6 @@ raises the version and adds one line below.
 - v1, 2026-12-14: first version, from the owner's decisions of 2026-12-13 and
   2026-12-14 and a Q&A (purpose: see progress; nothing earned is taken away;
   the owner first; records first, the owner's word for life tasks).
+- v2, 2026-12-14: rule 7, upgrades are a surprise: the owner approves the style
+  and the first levels; later upgrades stay secret also from the owner
+  (the owner's "Yes to all three").

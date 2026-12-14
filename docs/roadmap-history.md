@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v7 — 2026-12-14
+Decided by: the owner, in the chat ("Yes to all three", after a Q&A on the character and the shared tools)
+Changed: two new stages, 7 'Character' and 8 'Shared tools', placed before stage 5; stage 7 is current and stage 5 is a draft again.
+Why: the owner wants a character of their own with secret upgrades, and wants tools that are built once and reused in many projects to be visible and rewarded.
+Stages: 1 Design done · 2 Engine core done · 3 Judge and MCP tools done · 4 Web screen done · 7 Character current · 8 Shared tools next · 5 More sources and nudges later · 6 Public release later
+
 ## v6 — 2026-12-14
 Decided by: the owner, in the chat ("I would like to have library of such growing things so user could choose", answers "Tree, Rocket, Castle, Ship" and "Group default, project override")
 Changed: stage 4 holds a library of growing things (neon tower, tree, rocket, castle, ship) in place of one world; a group picks its default and a project may pick its own; the picture is a live 3D scene.
