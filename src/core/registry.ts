@@ -15,6 +15,7 @@ import { taskUpdate } from "./actions/task-update.js";
 import { winLog } from "./actions/win-log.js";
 import { judgeApply } from "./actions/judge-apply.js";
 import { judgeList } from "./actions/judge-list.js";
+import { judgeRun } from "./actions/judge-run.js";
 import { judgePrepare } from "./actions/judge-prepare.js";
 import { questNext } from "./actions/quest-next.js";
 import { projectList } from "./actions/project-list.js";
@@ -42,6 +43,7 @@ export const registry: ActionEntry[] = [
   judgePrepare,
   judgeApply,
   judgeList,
+  judgeRun,
   winLog,
   auditList,
   createDescribe(() => registry),

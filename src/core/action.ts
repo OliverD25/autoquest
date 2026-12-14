@@ -13,6 +13,8 @@ export type Outcome = {
 export type ActionContext = {
   /** The current time. Actions never read the clock themselves, so tests can fix it. */
   now: Date;
+  /** True when the runner will not save: the handler must not start slow or outside work. */
+  dryRun: boolean;
 };
 
 export type ActionEntry = {
@@ -21,6 +23,8 @@ export type ActionEntry = {
   input: z.ZodObject;
   risk: Risk;
   changesData: boolean;
+  /** The handler takes long (it starts a program): the runner holds the data lock only while saving. */
+  slow?: boolean;
   /** Makes this the command that runs when its group is named alone, for example `autoquest sync`. */
   isDefault?: boolean;
   /** CLI words when they differ from the name, for example "describe" for app.describe. */
@@ -38,6 +42,7 @@ export function defineAction<S extends z.ZodObject>(def: {
   input: S;
   risk: Risk;
   changesData: boolean;
+  slow?: boolean;
   isDefault?: boolean;
   cliPath?: string;
   positional?: string;

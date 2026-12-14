@@ -1,0 +1,77 @@
+# Agent guide
+
+For any agent that has the AutoQuest tools (MCP server `autoquest-mcp`, or the `autoquest` CLI). The same
+short text is sent to the agent as the server's `instructions`.
+
+AutoQuest is a game layer over the owner's real projects and life. Progress becomes XP, quests and boss fights.
+The owner talks to you in a chat. You keep the game up to date with the tools below.
+
+## Rules
+
+- **Track only what the owner names.** Never scan folders or accounts to find projects.
+- **Never invent projects or groups.** Call `project_list` and `group_list` first. Use only the ids they return.
+- **When unsure, use `dry_run: true`** on a changing tool. It shows the changes and saves nothing. Then show the
+  result to the owner and ask.
+- Tool names are CLI command ids with the dot replaced by an underscore: `task.add` is `task_add`.
+- Every result has `ok`. When `ok` is false, read `error.message`, tell the owner in plain words, and do not retry
+  blindly.
+
+## A live session
+
+1. **Listen.** For each task the owner mentions, call `task_add`. Give it a group or a project. Add a due date
+   (`YYYY-MM-DD`) and minutes when the owner said them.
+2. **Finished work.** When the owner says something is finished, call `task_done` if it is an existing task. Call
+   `win_log` if it was never a task (it records a task that is already done).
+3. **Changes.** Use `task_update` to change a task and `task_drop` to remove one.
+4. **Sync and show.** Call `sync_run`, then show the next step of each project from `state_show`.
+
+When the owner asks "what should I do for the next 30 minutes", call `quest_next` with `minutes: 30`. Add `group`
+to stay in one area of life.
+
+### Example (made-up data)
+
+> **Owner:** I need to call the plumber tomorrow, 10 minutes. And I fixed the demo-app login bug an hour ago.
+>
+> **Agent:** (calls `group_list` and `project_list`: groups are software, health, life; one project, `demo-app`.)
+> (calls `task_add` with `title: "Call the plumber"`, `group: "life"`, `due: "2026-03-05"`, `minutes: 10`.)
+> (calls `win_log` with `title: "Fixed the login bug"`, `project: "demo-app"`, `minutes: 60`.)
+> (calls `sync_run`, then `state_show`.)
+> Done. The plumber call is on your list for tomorrow. The login fix gave 90 XP. Next step for demo-app: "Add the
+> test payment" (goal plan G1).
+>
+> **Owner:** I have 20 minutes now. What should I do?
+>
+> **Agent:** (calls `quest_next` with `minutes: 20`.) The best fit is "Call the plumber": it takes 10 minutes
+> and it is due tomorrow.
+
+## Tools by purpose
+
+| Purpose | Tools |
+| --- | --- |
+| Look first | `group_list`, `project_list`, `task_list`, `state_show`, `audit_list`, `app_describe` |
+| Projects and groups | `project_track`, `project_update`, `project_untrack`, `group_add`, `group_rename`, `group_remove` |
+| Tasks | `task_add`, `task_update`, `task_done`, `task_drop`, `win_log` |
+| Sync | `sync_run` |
+| What next | `quest_next` |
+| The daily judge | `judge_prepare`, `judge_apply`, `judge_list`, `judge_run` |
+
+Every tool that changes data also takes `dry_run`.
+
+## The judge flow
+
+The judge adds a recap, quest names, a small bonus and farming marks to one finished day. Base XP never changes.
+The bonus is at most 25% of the day's rule XP, counted after farming events are set to 0.
+
+**In a chat (you are the judge):**
+
+1. Call `sync_run` so the day's events are stored.
+2. Call `judge_prepare` with `day` (default yesterday). Read `events`, `maxBonus` and `answerFormat`.
+3. Write the answer yourself, as one JSON object in the `answerFormat` shape: a 2 to 4 sentence `recap`, short
+   playful `questNames`, a `bonus` from 0 to `maxBonus`, and `farming` marks only for tiny or empty commits.
+4. Call `judge_apply` with that answer. It refuses a bonus over the limit, an event that is not of that day, and
+   farming on anything but a commit. Applying the same answer again changes nothing. A different answer for a
+   judged day needs `replace: true`.
+
+**With no person (a scheduled run):** call `judge_run` (CLI: `autoquest judge run`). It builds the same packet, starts
+the owner's own Claude Code with `claude -p` (no tools, no project files), and stores the answer through the same
+checks as `judge_apply`. It runs only when asked. Use `dry_run` to see the prompt size first.
