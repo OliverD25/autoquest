@@ -95,8 +95,9 @@ const handlers = {
 };
 
 const query = new URLSearchParams(location.search);
-// The contact sheets of the later levels exist only on the dev server, for the agent that checks them.
-if (DEV && query.get("spoil") === "sheet") {
+// The contact sheets of the later levels exist only on the dev server, for the agent that checks them. The flag is read
+// here directly, not through dev.ts, so the production build drops the sheet chunk (scripts/check-web-build.ts).
+if (import.meta.env.DEV && query.get("spoil") === "sheet") {
   void import("./character/secret/sheet.js").then((module) => module.showSheet(root, query.get("figure")));
 } else {
   onRouteChange(render);
