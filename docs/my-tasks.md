@@ -3,24 +3,26 @@
 Updated: 2026-12-14. Kept by the my-tasks skill. `/my-tasks` shows this
 list; say "done 2" to close task 2. Secret values never go here, only names.
 
-Next number: 8
+Next number: 9
 Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 ## Open
 
-### 7. Review the growing city board in the design artifact
+### 8. Approve the plan of roadmap stage 4 'Web screen'
 
 - **State:** Ready
 - **Kind:** decision · **Added:** 2026-12-14
-- **Why:** roadmap stage 4 'Web screen' is planned and built only after you approve how the growing picture looks (your rule "design first").
+- **Why:** the build of the screen and the 3D growing things starts only after your yes.
 
-**Steps**
+**Options**
 
-1. Open the design artifact "AutoQuest Design" (the link is in docs/roadmap.md, under stage 1). Find the board "Cyberpunk terminal: growing world, Neon city (3D, animated)", at the bottom right of the canvas.
-2. Look at the three scenes: the life map, the group scene and the project scene. Windows blink, the crane moves and dots drive on the roads.
-3. Say in the AutoQuest chat "city approved, plan stage 4", or say what to change.
+1. "Approve all": the plan, the three user story drafts (US-007, US-008, US-009) and the Notion desk cards. The build starts.
+2. "Approve the plan only": the build starts; the stories stay drafts and no cards are made.
+3. Say what to change.
 
-**Done when:** you approved the board or named the changes.
+The plan in short: the choice of what grows, a local screen on port 8090 that updates by itself, the two approved Cyberpunk screens from the real state, a 3D scene with three zoom levels, five growing things (tower, tree, rocket, castle, ship), a build animation on new XP, phone width, a second theme. About 48 hours of agent work in 4 pull requests.
+
+**Done when:** you answered in the AutoQuest chat.
 
 ### 6. Run the judge once from a plain terminal
 

@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v6 — 2026-12-14
+Decided by: the owner, in the chat ("I would like to have library of such growing things so user could choose", answers "Tree, Rocket, Castle, Ship" and "Group default, project override")
+Changed: stage 4 holds a library of growing things (neon tower, tree, rocket, castle, ship) in place of one world; a group picks its default and a project may pick its own; the picture is a live 3D scene.
+Why: the owner wants to choose what grows for each project or group, and wants it to move.
+Stages: 1 Design done · 2 Engine core done · 3 Judge and MCP tools current · 4 Web screen next · 5 More sources and nudges later · 6 Public release later
+
 ## v5 — 2026-12-14
 Decided by: the owner, in the chat (answers "Neon city", "one scene per project and one scene per group and connected scenes", "Design first, then plan")
 Changed: stage 4 also holds a growing picture drawn from the game state (a scene per project, a scene per group, one connected map; the first world is a neon city; worlds are swappable packs). Stage 4 got a fourth done-when point for it. Stage 2 is done and stage 3 is current since v4.

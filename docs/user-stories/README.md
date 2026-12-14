@@ -8,3 +8,6 @@
 | [US-004](US-004-ask-what-to-do-next.md) | I ask the chat what to do next and get real quests | active | quests |
 | [US-005](US-005-run-the-game-from-the-chat.md) | Everything I can do in the CLI, I can do from the chat | active | chat tools |
 | [US-006](US-006-the-judge-is-fair-and-bounded.md) | The judge scores a day fairly and inside fixed limits | active | judge |
+| [US-007](US-007-screen-shows-the-real-game.md) | The screen shows my real game and updates by itself | draft | screen |
+| [US-008](US-008-choose-what-grows.md) | I choose what grows for a group or a project | draft | world |
+| [US-009](US-009-progress-grows-in-3d.md) | My progress grows in a 3D scene I can turn and zoom | draft | world |
