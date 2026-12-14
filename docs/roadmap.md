@@ -27,8 +27,8 @@ Scope:
 - An audit log of every change to the game state
 - Live sessions: the agent adds, changes and closes tasks while the owner talks
 Done when:
-- "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects
-- "Track this repo" and "stop tracking" work from the chat
+- ✅ "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects (met 2026-12-14: `quest next --minutes 45` run from the owner's AutoQuest chat on the real data returned three quests; PR #6)
+- ✅ "Track this repo" and "stop tracking" work from the chat (met 2026-12-14: a test folder tracked and untracked through the MCP tools on the real data, 4 to 5 to 4 projects; PR #5)
 - A headless `claude -p` run scores a day of events without a person
 Links: plan in _io/stage-plans/3-judge-and-mcp.md (approved by the owner 2026-12-14); stories US-004, US-005, US-006 (active); queue tasks Q14, Q16 to Q23
 
