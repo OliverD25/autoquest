@@ -49,7 +49,8 @@ Your data stays in the private folder: the tracked list, your tasks, the event l
 Every command accepts `--json`. Every command that changes data accepts `--dry-run`, which shows the result and saves nothing. Exit codes: 0 done, 1 failed, 2 refused by a rule.
 
 - `project track`, `project untrack`, `project list`, `project update`: the projects on your tracked list.
-- `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life.
+- `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life. `group update` chooses what a group grows on the screen.
+- `world list`: the library of growing things (tower, tree, rocket, castle, ship) and what every group and project grows. A group without a choice grows a tower; a project follows its group until `project update --grows <thing>` gives it its own (`--grows default` goes back to the group).
 - `task add`, `task list`, `task update`, `task done`, `task drop`: your own tasks.
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.
@@ -58,7 +59,22 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `win log`: write down something you already did, as a finished task that earns XP on the next sync.
 - `judge run`: run the judge for a day with your own Claude Code.
 - `judge prepare`, `judge apply`, `judge list`: the data side of the daily judge. `prepare` gives one finished day as a packet. `apply` stores the judge's answer (recap, quest names, a bonus of at most 25% of the day's rule XP, farming marks). `list` shows the judged days.
+- `serve`: show the game on a web screen (see below). It is not a data command and is not an MCP tool.
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
+
+## The screen
+
+```
+autoquest serve
+```
+
+Then open `http://127.0.0.1:8090`. The screen only shows the game and changes nothing: every route is read-only, and it updates by itself when `state.json` changes (run `autoquest sync run` to refresh the data).
+
+- `--port <number>`: default 8090. Port 8080 is refused.
+- `--host <address>`: default `127.0.0.1`, which only this computer can reach. Any other address makes your game data reachable from the network, and the command warns you.
+- `--web <dir>`: the folder with the built screen. Default: `dist/web` next to the CLI. When it does not exist, a small placeholder page shows your level and XP.
+
+Press Ctrl+C to stop it.
 
 ## Chat tools (MCP)
 
