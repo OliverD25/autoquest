@@ -27,6 +27,7 @@ export type StateInput = {
   events: GameEvent[];
   tasks: Task[];
   snapshots: Record<string, RecordsSnapshot | null>;
+  fairRulesFrom?: string;
 };
 
 type StateProject = GameState["projects"][number];
@@ -73,7 +74,7 @@ function nextStep(
 
 export function buildState(input: StateInput, now: Date): GameState {
   const today = localDate(now);
-  const scored = scoreEvents(input.events);
+  const scored = scoreEvents(input.events, { fairRulesFrom: input.fairRulesFrom });
   const days = activeDays(input.events);
   const streak = streakDays(days, today);
   const total = totalXp(scored);

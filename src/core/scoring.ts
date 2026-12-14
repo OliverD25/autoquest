@@ -36,9 +36,9 @@ export function taskXp(data: Record<string, unknown>): number {
   return base + (data.onTime === true ? 10 : 0);
 }
 
-function baseXpOf(event: GameEvent): number {
+function baseXpOf(event: GameEvent, fair: boolean): number {
   if (event.kind === "task_done") return taskXp(event.data);
-  if (event.kind === "commit" && typeof event.data.changedLines === "number" && event.data.changedLines < TINY_COMMIT_LINES) {
+  if (fair && event.kind === "commit" && typeof event.data.changedLines === "number" && event.data.changedLines < TINY_COMMIT_LINES) {
     return TINY_COMMIT_XP;
   }
   return (XP_TABLE as Record<string, number>)[event.kind] ?? 0;
@@ -60,21 +60,30 @@ export function streakDays(days: Set<string>, asOfDay: string): number {
   return days.has(asOfDay) ? streakEndingOn(days, asOfDay) : streakEndingOn(days, addDays(asOfDay, -1));
 }
 
-export function scoreEvents(events: GameEvent[]): ScoredEvent[] {
+export type ScoringOptions = {
+  /** The first day the tiny-commit and daily-cap rules apply. Earlier days score as before. Unset: every day. */
+  fairRulesFrom?: string;
+  /** Ids of events the judge found to be farming: they score nothing. */
+  farming?: ReadonlySet<string>;
+};
+
+export function scoreEvents(events: GameEvent[], options: ScoringOptions = {}): ScoredEvent[] {
   const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
   const days = activeDays(ordered);
   const commitsSeen = new Map<string, number>();
   const ruleXpSeen = new Map<string, number>();
   return ordered.map((event) => {
     const day = localDate(new Date(event.at));
-    let baseXp = baseXpOf(event);
+    if (options.farming?.has(event.id)) return { ...event, day, baseXp: 0, bonus: 0, xp: 0 };
+    const fair = options.fairRulesFrom === undefined || day >= options.fairRulesFrom;
+    let baseXp = baseXpOf(event, fair);
     if (event.kind === "commit") {
       const key = `${event.projectId ?? ""}|${day}`;
       const n = (commitsSeen.get(key) ?? 0) + 1;
       commitsSeen.set(key, n);
       if (n > COMMITS_PER_DAY_CAP) baseXp = 0;
     }
-    if (event.projectId !== null && CAPPED_KINDS.has(event.kind)) {
+    if (fair && event.projectId !== null && CAPPED_KINDS.has(event.kind)) {
       const key = `${event.projectId}|${day}`;
       const before = ruleXpSeen.get(key) ?? 0;
       ruleXpSeen.set(key, before + baseXp);
