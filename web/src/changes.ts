@@ -9,7 +9,9 @@ export type Change =
   | { kind: "other-xp"; amount: number }
   | { kind: "player-level"; level: number }
   | { kind: "new-project"; projectId: string; name: string }
-  | { kind: "removed-project"; projectId: string; name: string };
+  | { kind: "removed-project"; projectId: string; name: string }
+  /** Not from a state diff: the world raises it when a hidden extra is revealed. */
+  | { kind: "extra"; projectId: string; name: string };
 
 function pointsMet(project: Project): number {
   return project.currentStages.reduce((sum, s) => sum + s.pointsMet, 0);
@@ -92,6 +94,8 @@ export function describeChange(change: Change): string {
       return `New project: ${change.name}`;
     case "removed-project":
       return `Project removed: ${change.name}`;
+    case "extra":
+      return `${change.name}: a new extra appeared`;
   }
 }
 

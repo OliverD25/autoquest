@@ -91,6 +91,7 @@ function build(input: ThingInput): Object3D {
   root.userData.tree = state;
   root.userData.height = treeHeight(input.level) + (state.bud ? 0.5 : 0.2);
   root.userData.width = widest * 2;
+  root.userData.bodyTop = treeHeight(input.level);
   return root;
 }
 
