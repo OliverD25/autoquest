@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="AutoQuest logo" width="96" height="96">
+
 # AutoQuest
 
 A game layer over your real projects. AutoQuest reads the records your
