@@ -16,7 +16,14 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 **Steps**
 
-1. Open a PowerShell window and run the judge command for yesterday. The exact command, with your private paths, is in the AutoQuest chat of 2026-12-14 (it is not written here, because this repo is public). It takes up to 5 minutes. You should see `"ok":true`, a recap text and a bonus inside the limit.
-2. Tell the AutoQuest chat what you saw, or paste an error.
+1. Open a PowerShell window in this repo folder: in File Explorer open the repo folder, click the address bar, type `powershell` and press Enter.
+2. Paste this line and press Enter. It starts the ready-made command file in the private `_io` folder next to the repo; it judges yesterday and takes up to 5 minutes:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File ..\_io\run-judge.ps1
+   ```
+
+3. You should see `"ok":true`, a short recap text, a bonus inside the limit, and the line "Exit code: 0".
+4. Tell the AutoQuest chat "judge ok", or paste the error.
 
 **Done when:** the run gave `"ok":true` and the session ticked the stage point.
