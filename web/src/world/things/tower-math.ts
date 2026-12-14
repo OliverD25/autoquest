@@ -11,14 +11,18 @@ export function floorCount(level: number): number {
   return Math.max(1, Math.floor(level));
 }
 
+/** A count of units that keeps its steps up to COMPRESS_FROM, then bends smoothly toward a ceiling. */
+export function compressed(units: number): number {
+  if (units <= COMPRESS_FROM) return units;
+  return COMPRESS_FROM + COMPRESS_SPAN * (1 - Math.exp(-(units - COMPRESS_FROM) / COMPRESS_SPAN));
+}
+
 /**
  * Height of the tower at a floor boundary. Up to COMPRESS_FROM floors each floor is FLOOR_HEIGHT high.
  * Above it every floor is lower than the one before, so the height grows toward a ceiling and stays smooth.
  */
 export function towerHeight(floors: number): number {
-  if (floors <= COMPRESS_FROM) return floors * FLOOR_HEIGHT;
-  const extra = floors - COMPRESS_FROM;
-  return FLOOR_HEIGHT * (COMPRESS_FROM + COMPRESS_SPAN * (1 - Math.exp(-extra / COMPRESS_SPAN)));
+  return FLOOR_HEIGHT * compressed(floors);
 }
 
 export function isRusty(rusty: boolean, idleDays: number): boolean {
