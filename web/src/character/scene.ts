@@ -1,11 +1,27 @@
-import { AmbientLight, Color, DirectionalLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
+import { type AmbientLight, BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { FigureId } from "../../../src/core/character.js";
 import { themeColor } from "../theme.js";
 import { reducedMotion } from "../world/animations.js";
 import { tint } from "../world/things/materials.js";
-import { type Built, buildFigure } from "./build.js";
+import { AMBIENT_INTENSITY, addFigureLights, type Built, buildFigure } from "./build.js";
 import { cameraDistance, cameraOffset, FOV, TARGET } from "./framing.js";
+import { easeInOut, easeOutBack, flashCurve } from "./reveal.js";
+
+type Entering = { mesh: Mesh; y: number; scale: Vector3; own: MeshStandardMaterial; shared: MeshStandardMaterial; glow: number; delay: number };
+type Leaving = { mesh: Mesh; scale: Vector3 };
+
+/** One level appearing on the figure: new parts drop in and flash, parts a big level replaces shrink away. */
+type Reveal = { start: number; ms: number; big: boolean; entering: Entering[]; leaving: Leaving[]; old: Built | null; ring: Group | null };
+
+/** Turns a figure around the middle of its feet (three x 1, z 0.5), not around the corner of the design's origin. */
+function turnAround(group: Group, angle: number): void {
+  const [px, pz] = [TARGET[0], TARGET[2]];
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  group.rotation.set(0, angle, 0);
+  group.position.set(px - (px * cos + pz * sin), 0, pz - (-px * sin + pz * cos));
+}
 
 /** The big figure on its plate. The person turns it by dragging; it also turns slowly by itself unless motion is reduced. */
 export class CharacterScene {
@@ -14,7 +30,9 @@ export class CharacterScene {
   private readonly camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
   private readonly controls: OrbitControls;
   private readonly observer: ResizeObserver;
+  private readonly ambient: AmbientLight;
   private built: Built | null = null;
+  private reveal: Reveal | null = null;
   private key = "";
   private frame = 0;
   private running = false;
@@ -25,10 +43,7 @@ export class CharacterScene {
   private readonly stage = this.element;
 
   constructor() {
-    const light = new Color(themeColor("--scene-light"));
-    const sun = new DirectionalLight(light, 1.1);
-    sun.position.set(4, 10, 6);
-    this.scene.add(new AmbientLight(light, 0.9), sun);
+    this.ambient = addFigureLights(this.scene);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(0x000000, 0);
     this.stage.appendChild(this.renderer.domElement);
@@ -49,27 +64,153 @@ export class CharacterScene {
     this.resize();
   }
 
+  private build(figure: FigureId, level: number): Built {
+    const ground = themeColor("--scene-ground");
+    return buildFigure(figure, level, { plate: tint(ground, themeColor("--text"), 0.1), edge: themeColor("--accent") });
+  }
+
   setFigure(figure: FigureId, level: number): void {
     const key = `${figure}|${level}`;
     if (key === this.key) return;
+    this.finishReveal();
     this.key = key;
     this.built?.group.removeFromParent();
     this.built?.dispose();
-    const ground = themeColor("--scene-ground");
-    this.built = buildFigure(figure, level, { plate: tint(ground, themeColor("--text"), 0.1), edge: themeColor("--accent") });
+    this.built = this.build(figure, level);
     this.scene.add(this.built.group);
     this.draw();
+  }
+
+  /** Shows the figure at a new level with the parts that level brings dropping in. A big level flashes and turns the figure once. */
+  revealLevel(figure: FigureId, level: number, big: boolean, ms: number): void {
+    const key = `${figure}|${level}`;
+    if (key === this.key) return;
+    this.finishReveal();
+    const old = this.built;
+    const next = this.build(figure, level);
+    const oldKeys = new Set(old?.meshes.map((m) => m.key) ?? []);
+    const newKeys = new Set(next.meshes.map((m) => m.key));
+    const flash = new Color(themeColor("--accent") || "#ffffff");
+    const fresh = next.meshes.filter((m) => !oldKeys.has(m.key));
+    const entering: Entering[] = fresh.map(({ mesh, material }, i) => {
+      const own = material.clone();
+      if (material.emissiveIntensity === 0 || material.emissive.getHex() === 0) {
+        own.emissive = flash.clone();
+        own.emissiveIntensity = 0;
+      }
+      mesh.material = own;
+      // On a big level the parts come one after another, so the change reads as a wave, not a jump.
+      const delay = big ? (i / Math.max(1, fresh.length - 1)) * 0.3 : 0;
+      return { mesh, y: mesh.position.y, scale: mesh.scale.clone(), own, shared: material, glow: own.emissiveIntensity, delay };
+    });
+    const leaving: Leaving[] = [];
+    for (const m of old?.meshes ?? []) {
+      if (newKeys.has(m.key)) m.mesh.visible = false;
+      else leaving.push({ mesh: m.mesh, scale: m.mesh.scale.clone() });
+    }
+    this.key = key;
+    this.built = next;
+    this.scene.add(next.group);
+    const ring = big ? this.makeRing(flash) : null;
+    this.reveal = { start: performance.now(), ms, big, entering, leaving, old, ring };
+    this.step(performance.now());
+    if (!this.running) this.finishReveal();
+    this.draw();
+  }
+
+  /** A thin square of light on the plate that grows and fades: the mark of a big level. */
+  private makeRing(color: Color): Group {
+    const ring = new Group();
+    const material = new MeshBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false });
+    const geometry = new BoxGeometry(1, 1, 1);
+    for (const [x, z, w, d] of [
+      [0, -1.6, 3.2, 0.06],
+      [0, 1.6, 3.2, 0.06],
+      [-1.6, 0, 0.06, 3.2],
+      [1.6, 0, 0.06, 3.2],
+    ] as const) {
+      const bar = new Mesh(geometry, material);
+      bar.scale.set(w, 0.04, d);
+      bar.position.set(x, 0.03, z);
+      ring.add(bar);
+    }
+    ring.position.set(1, 0, 0.5);
+    this.scene.add(ring);
+    return ring;
+  }
+
+  private step(now: number): void {
+    const r = this.reveal;
+    if (!r) return;
+    const t = Math.min(1, Math.max(0, (now - r.start) / r.ms));
+    const drop = r.big ? 2.2 : 1.3;
+    const peak = r.big ? 2.4 : 1.4;
+    const fall = r.big ? 0.45 : 0.6;
+    for (const e of r.entering) {
+      const k = Math.min(1, Math.max(0, (t - e.delay) / fall));
+      const s = 0.35 + 0.65 * easeOutBack(k);
+      e.mesh.scale.set(e.scale.x * s, e.scale.y * s, e.scale.z * s);
+      e.mesh.position.y = e.y + (1 - easeOutBack(k)) * drop;
+      e.mesh.visible = k > 0;
+      e.own.emissiveIntensity = e.glow + peak * flashCurve(t, e.delay);
+    }
+    const shrink = Math.min(1, t / 0.35);
+    for (const l of r.leaving) {
+      const s = 1 - shrink;
+      l.mesh.scale.set(l.scale.x * s, l.scale.y * s, l.scale.z * s);
+      l.mesh.visible = s > 0.01;
+    }
+    if (r.big) {
+      const turn = easeInOut(t) * Math.PI * 2;
+      if (this.built) turnAround(this.built.group, turn);
+      if (r.old) turnAround(r.old.group, turn);
+      this.ambient.intensity = AMBIENT_INTENSITY * (1 + 0.9 * Math.pow(1 - t, 3));
+      if (r.ring) {
+        const grow = 1 + 1.6 * easeInOut(t);
+        r.ring.scale.set(grow, 1, grow);
+        ((r.ring.children[0] as Mesh).material as MeshBasicMaterial).opacity = 1 - t;
+      }
+    }
+    if (t >= 1) this.finishReveal();
+  }
+
+  /** Puts every part where it belongs and frees what the animation borrowed. Safe to call when nothing is playing. */
+  private finishReveal(): void {
+    const r = this.reveal;
+    if (!r) return;
+    this.reveal = null;
+    for (const e of r.entering) {
+      e.mesh.material = e.shared;
+      e.mesh.position.y = e.y;
+      e.mesh.scale.copy(e.scale);
+      e.mesh.visible = true;
+      e.own.dispose();
+    }
+    r.old?.group.removeFromParent();
+    r.old?.dispose();
+    if (this.built) turnAround(this.built.group, 0);
+    this.ambient.intensity = AMBIENT_INTENSITY;
+    if (r.ring) {
+      r.ring.removeFromParent();
+      const first = r.ring.children[0] as Mesh | undefined;
+      first?.geometry.dispose();
+      (first?.material as MeshBasicMaterial | undefined)?.dispose();
+    }
   }
 
   setRunning(on: boolean): void {
     if (on === this.running) return;
     this.running = on;
     if (on) this.frame = requestAnimationFrame(this.tick);
-    else cancelAnimationFrame(this.frame);
+    else {
+      cancelAnimationFrame(this.frame);
+      this.finishReveal();
+    }
   }
 
   dispose(): void {
     this.setRunning(false);
+    this.finishReveal();
     this.observer.disconnect();
     this.controls.dispose();
     this.built?.group.removeFromParent();
@@ -79,8 +220,9 @@ export class CharacterScene {
     this.renderer.domElement.remove();
   }
 
-  private readonly tick = (): void => {
+  private readonly tick = (now: number): void => {
     if (!this.running) return;
+    this.step(now);
     this.controls.update();
     this.draw();
     this.frame = requestAnimationFrame(this.tick);
