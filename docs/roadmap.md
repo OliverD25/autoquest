@@ -30,7 +30,7 @@ Done when:
 - The Character view shows the owner's real level and a figure chosen from the library
 - A level up reveals an upgrade that was hidden before, and the next one shows only as "???"
 - The owner changes the figure in the chat and loses nothing
-Links:
+Links: stories US-010, US-011, US-012 (active); plan in _io/stage-plans/7-character.md; tasks Q35 to Q41 in the private task queue
 
 ## Stage 8: Shared tools
 
