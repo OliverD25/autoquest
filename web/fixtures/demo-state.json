@@ -425,6 +425,18 @@
       "xp": 50
     }
   ],
+  "character": {
+    "figure": "engineer",
+    "chosen": true,
+    "level": 12,
+    "lines": [
+      { "id": "build", "name": "Build", "source": "stat", "level": 3 },
+      { "id": "ship", "name": "Ship", "source": "stat", "level": 2 },
+      { "id": "plan", "name": "Plan", "source": "stat", "level": 2 },
+      { "id": "tend", "name": "Tend", "source": "stat", "level": 1 },
+      { "id": "health", "name": "Health", "source": "group", "level": 2 }
+    ]
+  },
   "judge": {
     "lastDay": "2026-12-13",
     "recap": "A calm day: one task closed in Night Bot and a morning run.",
