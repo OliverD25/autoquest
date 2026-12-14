@@ -42,7 +42,12 @@ function place(mesh: Mesh, box: Box): void {
 export type FigureColours = { plate: string; edge: string } | null;
 
 /** The blocks as one group, flat-shaded, with the plate under them when colours are given. It owns its geometry and materials. */
-export function buildFigure(figure: FigureId, level: number, plate: FigureColours): Built {
+export function buildFigure(figure: FigureId, level: number, plate: FigureColours, items: readonly Box[] = []): Built {
+  return buildBoxes([...(plate ? plateBoxes(plate.plate, plate.edge) : []), ...figureBoxes(figure, level), ...items]);
+}
+
+/** Any list of blocks as one group. It owns its geometry and materials. */
+export function buildBoxes(boxes: readonly Box[]): Built {
   const geometry = new BoxGeometry(1, 1, 1);
   const materials = new Map<string, MeshStandardMaterial>();
   const material = (box: Box): MeshStandardMaterial => {
@@ -66,7 +71,6 @@ export function buildFigure(figure: FigureId, level: number, plate: FigureColour
   };
   const group = new Group();
   const meshes: Built["meshes"] = [];
-  const boxes = [...(plate ? plateBoxes(plate.plate, plate.edge) : []), ...figureBoxes(figure, level)];
   for (const box of boxes) {
     const m = material(box);
     const mesh = new Mesh(geometry, m);

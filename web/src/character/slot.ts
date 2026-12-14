@@ -1,16 +1,17 @@
 import type { FigureId } from "../../../src/core/character.js";
+import type { Box } from "./figures.js";
 import type { CharacterScene } from "./scene.js";
 
 let scene: CharacterScene | null = null;
 let loading: Promise<void> | null = null;
 let host: HTMLElement | null = null;
-let want: { figure: FigureId; level: number } | null = null;
+let want: { figure: FigureId; level: number; items: readonly Box[] } | null = null;
 let waiting: Array<() => void> = [];
 
 function attach(): void {
   if (!scene || !host || !want) return;
   if (scene.element.parentElement !== host) host.appendChild(scene.element);
-  scene.setFigure(want.figure, want.level);
+  scene.setFigure(want.figure, want.level, want.items);
   scene.setRunning(!document.hidden);
 }
 
@@ -26,16 +27,16 @@ export function characterReady(): Promise<void> {
   return new Promise((resolve) => waiting.push(resolve));
 }
 
-/** Draws a level at once, with no animation. */
-export function showOnFigure(figure: FigureId, level: number): void {
-  want = { figure, level };
-  scene?.setFigure(figure, level);
+/** Draws a level, with the items on the plate, at once and with no animation. */
+export function showOnFigure(figure: FigureId, level: number, items: readonly Box[] = []): void {
+  want = { figure, level, items };
+  scene?.setFigure(figure, level, items);
 }
 
-/** Plays one level on the figure. Without a scene it only remembers the level, so the figure is right once the scene loads. */
-export function revealOnFigure(figure: FigureId, level: number, big: boolean, ms: number): void {
-  want = { figure, level };
-  if (scene && host) scene.revealLevel(figure, level, big, ms);
+/** Plays one level, or one new item, on the figure. Without a scene it only remembers it, so the figure is right once the scene loads. */
+export function revealOnFigure(figure: FigureId, level: number, big: boolean, ms: number, items: readonly Box[] = []): void {
+  want = { figure, level, items };
+  if (scene && host) scene.revealLevel(figure, level, big, ms, items);
 }
 
 document.addEventListener("visibilitychange", () => scene?.setRunning(host !== null && !document.hidden));
@@ -44,9 +45,9 @@ document.addEventListener("visibilitychange", () => scene?.setRunning(host !== n
  * The scene is loaded on first use and kept while the Character view is open: the screen is redrawn on every update, and the
  * figure the person turned must stay turned. A new figure or level only swaps the blocks.
  */
-export function mountCharacter(into: HTMLElement, figure: FigureId, level: number): void {
+export function mountCharacter(into: HTMLElement, figure: FigureId, level: number, items: readonly Box[] = []): void {
   host = into;
-  want = { figure, level };
+  want = { figure, level, items };
   if (scene) {
     attach();
     return wake();

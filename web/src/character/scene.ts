@@ -4,7 +4,8 @@ import type { FigureId } from "../../../src/core/character.js";
 import { themeColor } from "../theme.js";
 import { reducedMotion } from "../world/animations.js";
 import { tint } from "../world/things/materials.js";
-import { AMBIENT_INTENSITY, addFigureLights, type Built, buildFigure } from "./build.js";
+import { AMBIENT_INTENSITY, addFigureLights, type Built, boxKey, buildFigure } from "./build.js";
+import type { Box } from "./figures.js";
 import { cameraDistance, cameraOffset, FOV, TARGET } from "./framing.js";
 import { easeInOut, easeOutBack, flashCurve } from "./reveal.js";
 
@@ -13,6 +14,13 @@ type Leaving = { mesh: Mesh; scale: Vector3 };
 
 /** One level appearing on the figure: new parts drop in and flash, parts a big level replaces shrink away. */
 type Reveal = { start: number; ms: number; big: boolean; entering: Entering[]; leaving: Leaving[]; old: Built | null; ring: Group | null };
+
+/** What makes one drawing different from another: the figure, its level and the items on the plate. */
+function sceneKey(figure: FigureId, level: number, items: readonly Box[]): string {
+  let hash = 5381;
+  for (const ch of items.map(boxKey).join("|")) hash = (hash * 33 + ch.charCodeAt(0)) | 0;
+  return `${figure}|${level}|${items.length}|${hash}`;
+}
 
 /** Turns a figure around the middle of its feet (three x 1, z 0.5), not around the corner of the design's origin. */
 function turnAround(group: Group, angle: number): void {
@@ -64,30 +72,30 @@ export class CharacterScene {
     this.resize();
   }
 
-  private build(figure: FigureId, level: number): Built {
+  private build(figure: FigureId, level: number, items: readonly Box[]): Built {
     const ground = themeColor("--scene-ground");
-    return buildFigure(figure, level, { plate: tint(ground, themeColor("--text"), 0.1), edge: themeColor("--accent") });
+    return buildFigure(figure, level, { plate: tint(ground, themeColor("--text"), 0.1), edge: themeColor("--accent") }, items);
   }
 
-  setFigure(figure: FigureId, level: number): void {
-    const key = `${figure}|${level}`;
+  setFigure(figure: FigureId, level: number, items: readonly Box[] = []): void {
+    const key = sceneKey(figure, level, items);
     if (key === this.key) return;
     this.finishReveal();
     this.key = key;
     this.built?.group.removeFromParent();
     this.built?.dispose();
-    this.built = this.build(figure, level);
+    this.built = this.build(figure, level, items);
     this.scene.add(this.built.group);
     this.draw();
   }
 
-  /** Shows the figure at a new level with the parts that level brings dropping in. A big level flashes and turns the figure once. */
-  revealLevel(figure: FigureId, level: number, big: boolean, ms: number): void {
-    const key = `${figure}|${level}`;
+  /** Shows the figure at a new level, or with a new item, with the new parts dropping in. A big level flashes and turns the figure once. */
+  revealLevel(figure: FigureId, level: number, big: boolean, ms: number, items: readonly Box[] = []): void {
+    const key = sceneKey(figure, level, items);
     if (key === this.key) return;
     this.finishReveal();
     const old = this.built;
-    const next = this.build(figure, level);
+    const next = this.build(figure, level, items);
     const oldKeys = new Set(old?.meshes.map((m) => m.key) ?? []);
     const newKeys = new Set(next.meshes.map((m) => m.key));
     const flash = new Color(themeColor("--accent") || "#ffffff");

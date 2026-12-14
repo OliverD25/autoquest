@@ -30,7 +30,7 @@ Panels from top to bottom:
 - The world panel at the top (about 420 px high): the same 3D world as on
   the World view, see below.
 - The player bar: the small figure tile (aria-label **Open the Character view**),
-  drawn at the last revealed level. When the character has an upgrade this
+  drawn at the last revealed level. When the character has an upgrade or an item this
   browser has not revealed yet, a small pink mark **new upgrade** sits on the
   tile (aria-label **Open the Character view, new upgrade**). **Level N**, the XP bar with **x / y XP to level N**, **next upgrade: ???**, the
   streak tag **N-day streak**, and the count of groups and projects.
@@ -139,13 +139,17 @@ the figure is on top and the panels are under it.
   not play it again. With reduced motion there is no animation: the view shows
   the end at once. A level up that arrives while the view is open plays at
   once.
-- **Items from how you work**: one row per line of the character: a dashed
-  **???** square, the line name (for example **Build**) and **grows with your
-  <name> work**.
+- **Items from how you work**: one row per line of the character. A line
+  with a revealed item shows a small picture of it, the item name, and
+  **<Line> · item N** (for example **Build · item 2**). Under it, **next: ???
+  at <Line> level N**, or **every item found** when nothing is left. A line
+  with no item yet shows a dashed **???** square, the line name and **first
+  item at <Line> level 1**. The panel never says how many items exist.
 - Hint under the panels: **Nothing to click here. Change the figure in the
   chat: "make my character a Robot". You keep your level and every item.**
 - Demo only: `?demo=1&figure=robot&flevel=2` shows another figure or level,
-  never above the approved levels 1 to 3.
+  never above the approved levels 1 to 3. Demo shows no items: every line shows
+  a dashed **???** square, its name and **grows with your <name> work**.
 
 ## When XP arrives
 

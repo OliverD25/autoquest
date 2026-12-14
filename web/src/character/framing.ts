@@ -4,7 +4,7 @@ import type { Box } from "./figures.js";
 export const FOV = 24;
 /** What must stay in view: half the height and half the width of the figure on its plate, in blocks. */
 const HALF_HEIGHT = 4.6;
-const HALF_WIDTH = 4.3;
+const HALF_WIDTH = 4.7;
 /** The point the camera looks at: the middle of the figure on its plate (three axes: x, up, depth). */
 export const TARGET: [number, number, number] = [1, 2.6, 0.5];
 /** The camera looks from the +x +y corner of the design, 30 degrees above the ground, as the design draws it. */
@@ -35,7 +35,7 @@ const TILE_REGION = { lo: [-1.2, 0, -1.2], hi: [3.4, 7.2, 2.0] };
  * Where a picture without the plate looks and from how far, so the whole figure fits however big it grows. The figure is
  * held by the sphere around its blocks; small figures keep the closer approved distance.
  */
-export function tileFraming(boxes: readonly Box[]): { centre: [number, number, number]; distance: number } {
+export function tileFraming(boxes: readonly Box[], floor = TILE_DISTANCE): { centre: [number, number, number]; distance: number } {
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
   for (const b of boxes) {
@@ -54,5 +54,5 @@ export function tileFraming(boxes: readonly Box[]): { centre: [number, number, n
   if (!Number.isFinite(lo[0]!)) return { centre: [TARGET[0], 3.3, TARGET[2]], distance: TILE_DISTANCE };
   const centre: [number, number, number] = [(lo[0]! + hi[0]!) / 2, (lo[1]! + hi[1]!) / 2, (lo[2]! + hi[2]!) / 2];
   const radius = Math.hypot(hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!) / 2;
-  return { centre, distance: Math.max(TILE_DISTANCE, (radius / Math.sin((FOV * Math.PI) / 360)) * 1.02) };
+  return { centre, distance: Math.max(floor, (radius / Math.sin((FOV * Math.PI) / 360)) * 1.02) };
 }

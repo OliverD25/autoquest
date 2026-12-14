@@ -72,6 +72,8 @@
   border: 1px dashed var(--line); border-radius: var(--radius); background: var(--bg);
   color: color-mix(in srgb, var(--muted) 45%, var(--bg)); font-size: 13px;
 }
+.item-box.filled { border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); overflow: hidden; }
+.item-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .item-name { color: var(--text); }
 
 .char-tile {
