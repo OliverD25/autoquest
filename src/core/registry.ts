@@ -12,6 +12,11 @@ import { taskDone } from "./actions/task-done.js";
 import { taskDrop } from "./actions/task-drop.js";
 import { taskList } from "./actions/task-list.js";
 import { taskUpdate } from "./actions/task-update.js";
+import { winLog } from "./actions/win-log.js";
+import { judgeApply } from "./actions/judge-apply.js";
+import { judgeList } from "./actions/judge-list.js";
+import { judgePrepare } from "./actions/judge-prepare.js";
+import { questNext } from "./actions/quest-next.js";
 import { projectList } from "./actions/project-list.js";
 import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
@@ -33,6 +38,11 @@ export const registry: ActionEntry[] = [
   taskDrop,
   syncRun,
   stateShow,
+  questNext,
+  judgePrepare,
+  judgeApply,
+  judgeList,
+  winLog,
   auditList,
   createDescribe(() => registry),
 ];

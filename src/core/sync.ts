@@ -2,6 +2,8 @@ import { loadEvents, onlyNewEvents, appendEvents, sortEvents } from "./event-log
 import type { GameEvent } from "./events.js";
 import { loadGroups } from "./groups.js";
 import { readJson, readText, writeJsonAtomic, writeTextAtomic } from "./data-home.js";
+import { farmingIds, loadJudgements } from "../judge/store.js";
+import { loadFairRulesFrom } from "./rules.js";
 import { scoreEvents, totalXp } from "./scoring.js";
 import { loadSnapshot, saveSnapshot } from "./snapshot-store.js";
 import { buildState } from "./state.js";
@@ -73,9 +75,12 @@ export async function planSync(now: Date): Promise<SyncPlan> {
   const existing = await loadEvents();
   const newEvents = onlyNewEvents(existing, sortEvents(found));
   const all = sortEvents([...existing, ...newEvents]);
-  const xpGained = totalXp(scoreEvents(all)) - totalXp(scoreEvents(existing));
+  const fairRulesFrom = await loadFairRulesFrom(now);
+  const judgements = await loadJudgements();
+  const options = { fairRulesFrom, farming: farmingIds(judgements) };
+  const xpGained = totalXp(scoreEvents(all, options)) - totalXp(scoreEvents(existing, options));
 
-  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots }, now);
+  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements }, now);
   const text = stateText(state);
   const onDisk = await readText(STATE_FILE);
   const stateChanged = (onDisk ?? "").replace(/\r\n/g, "\n") !== text;

@@ -54,6 +54,9 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.
 - `audit list`: the newest audit lines, with `--limit`.
+- `quest next`: pick the best next quests for the minutes you have (`--minutes`, `--group`, `--limit`).
+- `win log`: write down something you already did, as a finished task that earns XP on the next sync.
+- `judge prepare`, `judge apply`, `judge list`: the data side of the daily judge. `prepare` gives one finished day as a packet. `apply` stores the judge's answer (recap, quest names, a bonus of at most 25% of the day's rule XP, farming marks). `list` shows the judged days.
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
 
 ## Chat tools (MCP)
