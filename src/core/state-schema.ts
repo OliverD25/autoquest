@@ -13,6 +13,14 @@ const stateTask = z.object({
   xp: z.number().nullable(),
 });
 
+const stageView = z.object({
+  id: z.string(),
+  name: z.string(),
+  goal: z.string(),
+  pointsMet: z.number(),
+  pointsTotal: z.number(),
+});
+
 export const stateSchema = z.object({
   schemaVersion: z.literal(1),
   asOf: z.string(),
@@ -51,15 +59,8 @@ export const stateSchema = z.object({
       idleDays: z.number().nullable(),
       effects: z.array(effect),
       stats: z.object({ build: z.number(), plan: z.number(), ship: z.number(), tend: z.number() }).nullable(),
-      currentStage: z
-        .object({
-          id: z.string(),
-          name: z.string(),
-          goal: z.string(),
-          pointsMet: z.number(),
-          pointsTotal: z.number(),
-        })
-        .nullable(),
+      currentStage: stageView.nullable(),
+      currentStages: z.array(stageView),
       nextStep: z.object({ text: z.string(), reason: z.string() }).nullable(),
       links: z.object({
         roadmapBoard: z.string().optional(),

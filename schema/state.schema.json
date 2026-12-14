@@ -260,6 +260,37 @@
               }
             ]
           },
+          "currentStages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "goal": {
+                  "type": "string"
+                },
+                "pointsMet": {
+                  "type": "number"
+                },
+                "pointsTotal": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "goal",
+                "pointsMet",
+                "pointsTotal"
+              ],
+              "additionalProperties": false
+            }
+          },
           "nextStep": {
             "anyOf": [
               {
@@ -339,6 +370,7 @@
           "effects",
           "stats",
           "currentStage",
+          "currentStages",
           "nextStep",
           "links",
           "lastEvent"
