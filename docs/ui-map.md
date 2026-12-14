@@ -26,7 +26,8 @@ development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
 
 Panels from top to bottom:
 
-- **World**: the 3D world panel.
+- The world panel at the top (about 420 px high): the same 3D world as on
+  the World view, see below.
 - The player bar: **Level N**, the XP bar with **x / y XP to level N**, the
   streak tag **N-day streak**, and the count of groups and projects.
 - **Effects** (left): the player's effects, for example **In the Zone**, and
@@ -59,3 +60,20 @@ Panels from top to bottom:
 - **Tasks**: sections **Now**, **Next**, **Done today** (with **+N XP**).
 - **Next step per project**: per group, one block per project with its next
   step, its stage point count and the same jump links.
+
+## World (`#/world`)
+
+The 3D world fills the screen. The same world also sits at the top of Main.
+
+- Breadcrumb at the top left, each part is a button: **Life map** (everything),
+  then the group name (for example **Software**), then the project name.
+  The last part is the level you are on. Press Esc to go one level up.
+- District label over each group plate: **<GROUP> · LEVEL N**, for example
+  **SOFTWARE · LEVEL 9**. Click it, or click the plate, to go to that group.
+- Label over each project: **<name> L<level>**, for example
+  **Demo Shop L17**. Click it, or click the thing, to go to that project.
+  With more than 12 projects the project labels are hidden on the life map.
+- Side panel at the project level (right side): the project card, the same
+  as on Main.
+- Mouse: drag turns the scene, the wheel zooms.
+- A group whose projects are all idle is drawn dim.

@@ -8,7 +8,7 @@ import type { GameState } from "./types.js";
 import type { ViewContext } from "./views/context.js";
 import { mainView } from "./views/main.js";
 import { sessionView } from "./views/session.js";
-import { worldSlot } from "./world-slot.js";
+import { pauseWorld, worldFull, worldPanel } from "./world-slot.js";
 
 applyTheme();
 
@@ -40,7 +40,9 @@ function render(): void {
   let body: HTMLElement;
   if (!ctx) body = emptyHint();
   else if (route === "session") body = sessionView(ctx);
-  else body = mainView(ctx, worldSlot());
+  else if (route === "world") body = worldFull(ctx.state);
+  else body = mainView(ctx, worldPanel(ctx.state));
+  if (!ctx || route === "session") pauseWorld();
   clear(root);
   root.appendChild(h("div", { class: "shell" }, header(route, status), body));
 }

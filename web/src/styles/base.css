@@ -125,3 +125,7 @@ h1, h2, h3 { margin: 0; }
 
 .session-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: flex-start; }
 @media (max-width: 900px) { .session-grid { grid-template-columns: minmax(0, 1fr); } .col-side, .col-right { width: 100%; } }
+
+.world-stage { position: absolute; inset: 0; }
+.world-stage[data-crowd="yes"][data-level="life"] .world-label.project { display: none; }
+.world-side[hidden] { display: none; }

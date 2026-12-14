@@ -1,0 +1,26 @@
+import type { Object3D } from "three";
+
+export type BossInput = { pointsMet: number; pointsTotal: number; tasksDone: number; tasksTotal: number };
+
+export type ThingInput = {
+  level: number;
+  /** Stage points met and total, summed over the project's current stages. */
+  pointsMet: number;
+  pointsTotal: number;
+  /** 0 to 100. */
+  momentum: number;
+  idleDays: number;
+  rusty: boolean;
+  boss: BossInput | null;
+  colour: string;
+  /** Stable number from the project id: the same project always looks the same. */
+  seed: number;
+};
+
+export type GrowThing = {
+  id: string;
+  /** Side of the square the thing needs on the ground, in scene units. */
+  footprint: number;
+  build: (input: ThingInput) => Object3D;
+  update?: (object: Object3D, input: ThingInput, timeSeconds: number) => void;
+};
