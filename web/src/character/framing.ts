@@ -4,7 +4,7 @@ import type { Box } from "./figures.js";
 export const FOV = 24;
 /** What must stay in view: half the height and half the width of the figure on its plate, in blocks. */
 const HALF_HEIGHT = 4.6;
-const HALF_WIDTH = 4.3;
+const HALF_WIDTH = 4.7;
 /** The point the camera looks at: the middle of the figure on its plate (three axes: x, up, depth). */
 export const TARGET: [number, number, number] = [1, 2.6, 0.5];
 /** The camera looks from the +x +y corner of the design, 30 degrees above the ground, as the design draws it. */

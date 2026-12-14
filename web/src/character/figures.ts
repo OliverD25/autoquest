@@ -132,12 +132,12 @@ export function figureBoxes(kind: FigureId, level: number): Box[] {
   return boxes;
 }
 
-/** The base plate. Its colours come from the theme, so the caller passes them; the shadow under the feet is fixed. */
+/** The base plate, big enough for the six item spots around the figure (see items.ts). Its colours come from the theme, so the caller passes them; the shadow under the feet is fixed. */
 export function plateBoxes(plate: string, edge: string): Box[] {
   return [
-    B(-1.5, -2.0, -0.3, 5.0, 5.0, 0.3, plate),
-    B(-1.5, 3.0, -0.3, 5.0, 0.03, 0.08, edge, GLOW),
-    B(3.5, -2.0, -0.3, 0.03, 5.0, 0.08, edge, GLOW),
+    B(-2.5, -2.5, -0.3, 7.0, 6.0, 0.3, plate),
+    B(-2.5, 3.5, -0.3, 7.0, 0.03, 0.08, edge, GLOW),
+    B(4.5, -2.5, -0.3, 0.03, 6.0, 0.08, edge, GLOW),
     B(-0.3, -0.25, 0, 2.6, 1.6, 0.02, "#000000", { o: 0.28 }),
   ];
 }
