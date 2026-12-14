@@ -383,6 +383,8 @@ export class WorldScene {
 
   private removePlaced(p: Placed): void {
     if (p.grow) endGrow(p.grow);
+    // Removing a parent does not fire "removed" on its children, so the label's element would stay on the page.
+    p.tag.element.remove();
     p.holder.removeFromParent();
     this.pickables = this.pickables.filter((o) => o !== p.proxy);
     p.holder.traverse((o) => {
@@ -397,6 +399,7 @@ export class WorldScene {
       child.traverse((o) => {
         const mesh = o as Mesh;
         if (mesh.geometry && !mesh.geometry.userData.shared) mesh.geometry.dispose();
+        if (o instanceof CSS2DObject) o.element.remove();
       });
       child.removeFromParent();
     }
