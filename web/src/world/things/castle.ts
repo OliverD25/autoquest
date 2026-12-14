@@ -72,6 +72,7 @@ function build(input: ThingInput): Object3D {
 
   root.userData.castle = state;
   root.userData.width = HALF * 2 + TOWER_SIZE;
+  root.userData.bodyTop = castleHeight(level);
   root.userData.height = castleHeight(level) + (state.flags.length > 0 ? POLE_HEIGHT : 0);
   return root;
 }

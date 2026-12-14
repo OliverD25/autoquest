@@ -43,7 +43,9 @@ Panels from top to bottom:
     Click a chip to show only that group, in the project cards, the
     bosses and the tasks. Click **All N** to clear it.
   - Card: the badge **L<level>**, the name, **Level N · <group> · N XP**,
-    **Grows as: <thing>** (Tower, Tree, Rocket, Castle or Ship), effect tags (**In the Zone**, **Rusty**), **Signal** with a bar, one
+    **Grows as: <thing>** (Tower, Tree, Rocket, Castle or Ship), in the world's side card one more line under it:
+    **Next extra: ??? at level N** (N is the next extra level above the project's level), **Every extra found** when none is left,
+    or **Next extra: ???** in demo mode (`?demo=1`), effect tags (**In the Zone**, **Rusty**), **Signal** with a bar, one
     block per current stage (**Stage**, **Stage points** with **N of M
     done**), **Next step**, and the foot line (**Idle for N days** or
     **Last: <event>**).
@@ -155,7 +157,8 @@ open. The first state after a page load never animates.
   **<project>: +N XP**, **<project> reached level N**, **Stage point met:
   <project>**, **N stage points met: <project>**, **<project> is now
   <effect>** (for example **Rusty**), **<project> is no longer <effect>**,
-  **New project: <project>**, **Project removed: <project>**.
+  **New project: <project>**, **Project removed: <project>**,
+  **<project>: a new extra appeared** (when the world shows a hidden extra for the first time; several in a row give one line).
   XP that belongs to a group and to no project shows as **<group>: +N XP**;
   XP with no group (for example a judge bonus) as **+N XP**. A player level
   up shows first as **You reached level N**.

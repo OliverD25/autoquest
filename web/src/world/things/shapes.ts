@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, ConeGeometry, CylinderGeometry, EdgesGeometry, Group, LineSegments, type Material, Mesh, SphereGeometry } from "three";
-import { dashedMaterial, lineMaterial, shareGeometry, solidMaterial } from "./materials.js";
+import { basicMaterial, dashedMaterial, lineMaterial, shareGeometry, solidMaterial } from "./materials.js";
 
 export type ShapeName = "box" | "pyramid" | "cone" | "cylinder" | "wedge" | "ball";
 export type Vec3 = [number, number, number];
@@ -62,4 +62,12 @@ export function ballMesh(size: number, position: Vec3, material: Material): Mesh
   ball.scale.setScalar(size);
   ball.position.set(...position);
   return ball;
+}
+
+/** A shape in one flat colour that light does not change, so it reads as glowing in the dark. A ball is centred on `position`. */
+export function glowPart(shape: ShapeName, size: Vec3, position: Vec3, colour: string): Mesh {
+  const mesh = new Mesh(GEOMETRIES[shape], basicMaterial(colour));
+  mesh.scale.set(...size);
+  mesh.position.set(...position);
+  return mesh;
 }
