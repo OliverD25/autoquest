@@ -3,8 +3,8 @@
 Project: AutoQuest
 Current stage: 3: Judge and MCP tools
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
-Board: none
-Updated: 2026-12-13
+Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
+Updated: 2026-12-14
 
 Stages are rough drafts: no tasks, no cards. A stage is planned in detail only
 when the user says "plan stage N". See the projects-roadmap skill.
@@ -30,7 +30,7 @@ Done when:
 - "What should I do for the next 45 minutes?" in the chat returns real quests from the tracked projects
 - "Track this repo" and "stop tracking" work from the chat
 - A headless `claude -p` run scores a day of events without a person
-Links:
+Links: plan in _io/stage-plans/3-judge-and-mcp.md (written 2026-12-14, waits for the owner's approval); story drafts US-004, US-005, US-006
 
 ## Stage 4: Web screen
 
