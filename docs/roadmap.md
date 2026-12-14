@@ -27,7 +27,7 @@ Scope:
 - Secret upgrades: the owner approves the style and the first levels; later upgrades are not shown or described before they are reached, for the character and for project things
 - A reveal animation at a level up, and a small figure on Main next to the level bar
 Done when:
-- The Character view shows the owner's real level and a figure chosen from the library
+- ✅ The Character view shows the owner's real level and a figure chosen from the library (met 2026-12-14: PR #16 and PR #17; the running screen shows the chosen figure with the owner's real level)
 - A level up reveals an upgrade that was hidden before, and the next one shows only as "???"
 - The owner changes the figure in the chat and loses nothing
 Links: stories US-010, US-011, US-012 (active); plan in _io/stage-plans/7-character.md; tasks Q35 to Q41 in the private task queue
