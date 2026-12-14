@@ -3,6 +3,7 @@ import { projectCard } from "../components/project-card.js";
 import { clear, h } from "../dom.js";
 import { groupName } from "../format.js";
 import type { GameState } from "../types.js";
+import { focusHash } from "../router.js";
 import { crumbs, focusUp, LIFE, sameFocus, type Focus } from "./focus.js";
 import { buildModel } from "./model.js";
 import { WorldScene } from "./scene.js";
@@ -10,6 +11,8 @@ import { WorldScene } from "./scene.js";
 export type WorldHandle = {
   element: HTMLElement;
   update: (state: GameState) => void;
+  /** Zoom to a level as the address or a Main pane asks. It does not change the address. */
+  setFocus: (focus: Focus) => void;
   /** Show what changed with the last update. A level up animates by itself when the thing is rebuilt. */
   play: (changes: Change[]) => void;
   /** Tell the world whether its screen is the one showing. It draws only while it is on screen. */
@@ -28,11 +31,16 @@ export function createWorld(): WorldHandle {
   let active = false;
   let visible = true;
 
-  const go = (next: Focus) => {
+  /** On the World screen the address follows every zoom, so Back goes one level up. */
+  const go = (next: Focus, fromAddress = false) => {
     if (sameFocus(next, focus)) return;
     focus = next;
     renderChrome();
     scene.focusOn(focus);
+    if (!fromAddress && location.hash.startsWith("#/world")) {
+      const hash = focusHash(next);
+      if (location.hash !== hash) location.hash = hash;
+    }
   };
 
   const scene = new WorldScene(stage, {
@@ -84,6 +92,7 @@ export function createWorld(): WorldHandle {
       if (current.level !== "life" && !next.groups.some((g) => g.id === current.groupId)) focus = LIFE;
       renderChrome();
     },
+    setFocus: (next) => go(next, true),
     play: (changes) => {
       for (const change of changes) if (change.kind === "xp") scene.popXp(change.projectId, change.amount);
     },

@@ -1,8 +1,10 @@
+import { stretchLink } from "../components/click.js";
 import { filterChips } from "../components/filter.js";
 import { filterTasks, panel, taskSection } from "../components/panels.js";
 import { jumpLinks } from "../components/project-card.js";
 import { h } from "../dom.js";
 import { groupName, visibleProjects } from "../format.js";
+import { projectHref } from "../router.js";
 import type { ViewContext } from "./context.js";
 
 export function sessionView(ctx: ViewContext): HTMLElement {
@@ -14,7 +16,7 @@ export function sessionView(ctx: ViewContext): HTMLElement {
   return h(
     "div",
     { class: "stack" },
-    h("div", { class: "hint" }, "Nothing to click here. Tell your agent in the chat and it appears on this screen."),
+    h("div", { class: "hint" }, "Nothing to type here. Tell your agent in the chat and it appears on this screen."),
     filterChips(state, filter, ctx.setFilter),
     h(
       "div",
@@ -34,8 +36,8 @@ export function sessionView(ctx: ViewContext): HTMLElement {
               .map((p) =>
                 h(
                   "div",
-                  { class: "stack", "data-project": p.id },
-                  h("div", {}, h("strong", {}, p.name)),
+                  { class: "stack clickable item", "data-project": p.id },
+                  h("div", {}, h("strong", {}, stretchLink(projectHref(p.id), p.name))),
                   h("div", {}, p.nextStep ? p.nextStep.text : "No next step yet"),
                   p.currentStage ? h("div", { class: "muted" }, `stage point ${p.currentStage.pointsMet} of ${p.currentStage.pointsTotal}`) : null,
                   jumpLinks(p),

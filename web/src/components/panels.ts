@@ -1,6 +1,8 @@
 import { h, type Child } from "../dom.js";
 import { IDLE_DAYS, formatTime, groupName, percent, plural, projectName } from "../format.js";
 import type { Boss, GameState, Group, StateTask } from "../types.js";
+import { groupHref, projectHref } from "../router.js";
+import { pressable, stretchLink } from "./click.js";
 import { bar } from "./project-card.js";
 
 export function panel(title: string, className: string, ...body: Child[]): HTMLElement {
@@ -27,11 +29,11 @@ export function hudPanel(state: GameState): HTMLElement {
   const { player } = state;
   return h(
     "section",
-    { class: "panel hud" },
+    { class: "panel hud clickable" },
     h(
       "div",
       { class: "xp" },
-      h("div", { class: "row" }, h("span", {}, `Level ${player.level}`), h("span", {}, `${player.xpIntoLevel} / ${player.xpForNext} XP to level ${player.level + 1}`)),
+      h("div", { class: "row" }, stretchLink("#/world", `Level ${player.level}`), h("span", {}, `${player.xpIntoLevel} / ${player.xpForNext} XP to level ${player.level + 1}`)),
       xpBar(player.xpIntoLevel, player.xpForNext),
     ),
     h("div", { class: "tag" }, `${player.streakDays}-day streak`),
@@ -40,40 +42,45 @@ export function hudPanel(state: GameState): HTMLElement {
 }
 
 export function effectsPanel(state: GameState): HTMLElement {
-  const rusty = state.projects.flatMap((p) => p.effects.filter((e) => e.id === "rusty").map((e) => ({ ...e, label: `${e.label}: ${p.name}` })));
-  const all = [...state.player.effects, ...rusty];
+  const rusty = state.projects.flatMap((p) => p.effects.filter((e) => e.id === "rusty").map((e) => ({ ...e, label: `${e.label}: ${p.name}`, projectId: p.id as string | null })));
+  const all = [...state.player.effects.map((e) => ({ ...e, projectId: null as string | null })), ...rusty];
   return panel(
     "Effects",
     "",
     ...(all.length === 0
       ? [h("div", { class: "muted" }, "No effects right now")]
-      : all.map((e) => h("div", {}, h("span", { class: e.id === "rusty" ? "pink" : "accent" }, e.label), h("div", { class: "muted" }, e.detail)))),
+      : all.map((e) => {
+          const label = h("span", { class: e.id === "rusty" ? "pink" : "accent" }, e.label);
+          return h("div", { class: e.projectId ? "clickable item" : "" }, e.projectId ? stretchLink(projectHref(e.projectId), label) : label, h("div", { class: "muted" }, e.detail));
+        })),
   );
 }
 
-function groupItem(group: Group): HTMLElement {
+function groupItem(group: Group, active: boolean, onPick: (id: string | null) => void): HTMLElement {
   const idle = group.idleDays !== null && group.idleDays >= IDLE_DAYS;
-  return h(
+  const tile = h(
     "div",
-    { class: `group-item${idle ? " idle" : ""}`, "data-group": group.id },
+    { class: `group-item${idle ? " idle" : ""}${active ? " active" : ""}`, "data-group": group.id },
     h("div", { class: "row" }, h("strong", {}, group.name), h("span", { class: "muted" }, `Level ${group.level}`)),
     h("div", { class: "muted" }, `${plural(group.projectCount, "project")} · Signal ${group.momentum}`),
     idle ? h("div", { class: "pink" }, `Idle for ${plural(group.idleDays ?? 0, "day")}`) : null,
   );
+  return pressable(tile, () => onPick(active ? null : group.id), active);
 }
 
-export function groupsStrip(state: GameState): HTMLElement {
-  return h("div", { class: "stack" }, h("div", { class: "section-title" }, "Groups"), h("div", { class: "groups-strip" }, state.groups.map(groupItem)));
+export function groupsStrip(state: GameState, filter: string | null, onPick: (id: string | null) => void): HTMLElement {
+  return h("div", { class: "stack" }, h("div", { class: "section-title" }, "Groups"), h("div", { class: "groups-strip" }, state.groups.map((g) => groupItem(g, g.id === filter, onPick))));
 }
 
 function taskLine(state: GameState, task: StateTask): HTMLElement {
   const parts = [task.projectId ? projectName(state, task.projectId) : groupName(state, task.group)];
   if (task.minutes !== null) parts.push(`${task.minutes} min`);
   if (task.due !== null) parts.push(`due ${task.due}`);
+  const href = task.projectId ? projectHref(task.projectId) : groupHref(task.group);
   return h(
     "div",
-    { class: "list-item" },
-    h("div", {}, h("div", {}, task.title), h("div", { class: "muted" }, parts.filter(Boolean).join(" · "))),
+    { class: "list-item clickable item" },
+    h("div", {}, h("div", {}, stretchLink(href, task.title)), h("div", { class: "muted" }, parts.filter(Boolean).join(" · "))),
     task.xp !== null ? h("span", { class: "xp" }, `+${task.xp}`) : null,
   );
 }
@@ -102,8 +109,8 @@ export function tasksPanel(state: GameState, filter: string | null): HTMLElement
 function bossBlock(state: GameState, boss: Boss): HTMLElement {
   return h(
     "div",
-    { class: "stack" },
-    h("div", { class: "muted" }, projectName(state, boss.projectId)),
+    { class: "stack clickable item" },
+    h("div", { class: "muted" }, stretchLink(projectHref(boss.projectId), projectName(state, boss.projectId))),
     h("div", {}, h("strong", {}, boss.name)),
     h("div", { class: "muted" }, boss.goal),
     bar(boss.pointsMet, boss.pointsTotal, "pink big"),
@@ -127,11 +134,11 @@ export function logPanel(state: GameState): HTMLElement {
       : entries.map((e) =>
           h(
             "div",
-            { class: "list-item" },
+            { class: `list-item${e.projectId ? " clickable item" : ""}` },
             h(
               "div",
               {},
-              h("div", {}, h("span", { class: "muted" }, projectName(state, e.projectId)), " ", e.questName ?? e.title),
+              h("div", {}, e.projectId ? stretchLink(projectHref(e.projectId), projectName(state, e.projectId)) : h("span", { class: "muted" }, projectName(state, e.projectId)), " ", e.questName ?? e.title),
               h("div", { class: "muted" }, e.questName ? `${e.title} · ${formatTime(e.at)}` : formatTime(e.at)),
             ),
             h("span", { class: "xp" }, `+${e.xp} XP`),

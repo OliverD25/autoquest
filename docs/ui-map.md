@@ -55,7 +55,7 @@ Panels from top to bottom:
 
 ## Session (`#/session`)
 
-- Hint line: **Nothing to click here. Tell your agent in the chat and it appears on this screen.**
+- Hint line: **Nothing to type here. Tell your agent in the chat and it appears on this screen.**
 - The group filter chips (**All N**, **Software 4**, ...), same as on Main.
 - **Tasks**: sections **Now**, **Next**, **Done today** (with **+N XP**).
 - **Next step per project**: per group, one block per project with its next
@@ -134,3 +134,34 @@ open. The first state after a page load never animates.
 - On a phone (about 600 px wide or less): the menu is one full-width row of
   three buttons under the brand; the world on Main is about 300 px high; at the
   project level the project card is a sheet at the bottom of the world.
+
+## What a click does
+
+A click only moves around or filters. It never writes game data. Every pane
+that goes somewhere is a real link (middle click and "open in new tab" work)
+or, for the group tile, a button you can press with Enter or Space. Tab
+reaches each one; it gets an accent border on hover and an outline on focus.
+On a phone each one is at least 40 px high.
+
+- **World addresses**: `#/world` is the life map, `#/world/group/<id>` zooms
+  to a group, `#/world/project/<id>` zooms to a project and shows its card.
+  An id that does not exist opens the life map. On the World screen the
+  address follows every zoom (breadcrumb, a click in the scene, Esc), so the
+  browser Back button goes one level up.
+- **Main, project card**: a click anywhere on it opens that project in the
+  world. The link chips inside it (**Roadmap board**, **Notion desk**,
+  **Chat**, **Repo**) open their own address as before.
+- **Main, group tile** (under **Groups**): a click filters the project list to
+  that group, like its chip, and zooms the world at the top to that group. A
+  second click on the active tile (accent border) shows all again and zooms
+  the world back to the life map. Enter or Space does the same.
+- **Main, Bosses**: a click on a boss block opens its project in the world.
+- **Main, Effects**: a line that names a project (**Rusty: <project>**) opens
+  that project. Effects of the player are not links.
+- **Main, Log**: an entry that has a project opens it. An entry with no
+  project is not a link.
+- **Tasks** (Main and Session, all three sections): a task opens its project,
+  or its group when it belongs only to a group.
+- **Main, player level strip** (**Level N**): opens the life map (`#/world`).
+- **Session, Next step per project**: the project block and its name open the
+  project in the world. The link chips inside keep their own addresses.

@@ -5,12 +5,13 @@ import { showToast } from "./components/toast.js";
 import { header } from "./components/header.js";
 import { clear, h } from "./dom.js";
 import { applyTheme } from "./theme.js";
-import { currentRoute, onRouteChange } from "./router.js";
+import { currentRoute, onRouteChange, parseWorldTarget, resolveFocus } from "./router.js";
 import type { GameState } from "./types.js";
 import type { ViewContext } from "./views/context.js";
 import { mainView } from "./views/main.js";
 import { sessionView } from "./views/session.js";
-import { pauseWorld, playWorld, worldFull, worldPanel } from "./world-slot.js";
+import { pauseWorld, playWorld, setWorldFocus, worldFull, worldPanel } from "./world-slot.js";
+import { LIFE } from "./world/focus.js";
 
 applyTheme();
 
@@ -20,12 +21,28 @@ if (!root) throw new Error("the page has no #app element");
 let state: GameState | null = null;
 let status: FeedStatus = "connecting";
 let filter: string | null = null;
+let zoomKey = "";
 
 function emptyHint(): HTMLElement {
   if (status === "missing") {
     return h("section", { class: "panel" }, h("h2", {}, "No game data yet"), h("div", {}, "Run ", h("code", {}, "autoquest sync run"), " in a terminal. This screen fills in by itself."));
   }
   return h("section", { class: "panel" }, h("div", { class: "muted" }, status === "reconnecting" ? "Waiting for the server..." : "Loading..."));
+}
+
+/**
+ * The address sets the zoom on the World screen and the group filter sets it on Main. It is set once per change of those,
+ * not on every update, so a zoom the person made with the mouse stays.
+ */
+function zoomWorld(current: GameState, route: "main" | "world"): void {
+  const key = route === "world" ? `world|${location.hash}` : `main|${filter ?? ""}`;
+  if (key === zoomKey) return;
+  zoomKey = key;
+  if (route === "world") {
+    setWorldFocus(resolveFocus(parseWorldTarget(location.hash), current.groups, current.projects));
+  } else {
+    setWorldFocus(filter !== null && current.groups.some((g) => g.id === filter) ? { level: "group", groupId: filter } : LIFE);
+  }
 }
 
 function render(): void {
@@ -45,6 +62,7 @@ function render(): void {
   else if (route === "world") body = worldFull(ctx.state);
   else body = mainView(ctx, worldPanel(ctx.state));
   if (!ctx || route === "session") pauseWorld();
+  else zoomWorld(ctx.state, route);
   clear(root);
   root.appendChild(h("div", { class: "shell" }, header(route, status), body));
 }
