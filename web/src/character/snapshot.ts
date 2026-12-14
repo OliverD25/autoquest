@@ -3,7 +3,7 @@ import type { FigureId } from "../../../src/core/character.js";
 import { addFigureLights, type Built, buildBoxes, buildFigure } from "./build.js";
 import { figureBoxes, type Box } from "./figures.js";
 import { AZIMUTH, cameraDistance, cameraOffset, FOV, TARGET, tileFraming } from "./framing.js";
-import { itemLocalBoxes } from "./items.js";
+import { itemLocalBoxes, MAX_TIER } from "./items.js";
 
 const SIZE = 160;
 
@@ -42,14 +42,14 @@ export function figureImage(figure: FigureId, level: number, size = SIZE, azimut
   return shoot(buildFigure(figure, level, null), centre, distance, size, azimuth);
 }
 
-/** One picture of an item tier alone, at the middle of its own frame (no plate, no figure). */
+/** One picture of an item tier alone (no plate, no figure). Every tier of a line is framed like its biggest one, so growth shows. */
 export function itemImage(lineId: string, tier: number, size = SIZE, azimuth = AZIMUTH): string | null {
   const boxes = itemLocalBoxes(lineId, tier);
-  const { centre, distance } = tileFraming(boxes);
-  return shoot(buildBoxes(boxes), centre, distance * 0.85, size, azimuth);
+  const { centre, distance } = tileFraming(itemLocalBoxes(lineId, MAX_TIER), 0);
+  return shoot(buildBoxes(boxes), centre, distance, size, azimuth);
 }
 
 /** The whole scene as the Character view draws it: the figure on its plate with the given items. For the agent's contact sheets. */
 export function sceneImage(figure: FigureId, level: number, items: readonly Box[], size = 400, plate = { plate: "#2a3340", edge: "#4fe3b0" }): string | null {
-  return shoot(buildFigure(figure, level, plate, items), TARGET, cameraDistance(1), size, AZIMUTH);
+  return shoot(buildFigure(figure, level, plate, items), TARGET, cameraDistance(0.86), size, AZIMUTH);
 }

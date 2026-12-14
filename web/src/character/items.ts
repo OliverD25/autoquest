@@ -15,8 +15,8 @@ export const SPOTS: ReadonlyArray<{ x: number; y: number }> = [
   { x: 2.7, y: 1.9 },
 ];
 
-/** The part of the plate under the figure at its first levels. The spots stay out of it. */
-export const FIGURE_BASE = { x0: -0.8, x1: 2.8, y0: -1.0, y1: 1.6 };
+/** The part of the plate under the figure's feet at its first levels (the arms and pauldrons reach a little past it, high up). The spots stay out of it. */
+export const FIGURE_BASE = { x0: -0.7, x1: 2.7, y0: -1.0, y1: 1.6 };
 
 /** The highest tier a line level has earned: 0 below the first level. */
 export function tierForLevel(level: number): number {
