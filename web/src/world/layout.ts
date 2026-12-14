@@ -1,9 +1,12 @@
-export const SLOT = 4;
-export const DISTRICT_PADDING = 1.5;
+/** Footprint of one thing. Neighbours keep a clear gap of one footprint, and so does the plate edge. */
+export const FOOTPRINT = 3;
+export const SLOT = FOOTPRINT * 2;
+export const DISTRICT_PADDING = FOOTPRINT;
+export const EMPTY_SIZE = SLOT;
 export const DISTRICT_GAP = 6;
 
 export type LayoutGroup = { id: string; name: string; level: number };
-export type LayoutProject = { id: string; group: string };
+export type LayoutProject = { id: string; group: string; level?: number };
 
 export type District = {
   id: string;
@@ -16,6 +19,7 @@ export type District = {
   width: number;
   depth: number;
   projectIds: string[];
+  empty: boolean;
 };
 
 export type Slot = { projectId: string; groupId: string; x: number; z: number };
@@ -55,6 +59,7 @@ export function spiralCells(count: number): Array<[number, number]> {
 }
 
 function districtSize(projectCount: number): { cols: number; width: number; depth: number } {
+  if (projectCount === 0) return { cols: 1, width: EMPTY_SIZE, depth: EMPTY_SIZE };
   const cols = Math.max(1, Math.ceil(Math.sqrt(projectCount)));
   const rows = Math.max(1, Math.ceil(projectCount / cols));
   return { cols, width: cols * SLOT + DISTRICT_PADDING * 2, depth: rows * SLOT + DISTRICT_PADDING * 2 };
@@ -66,7 +71,9 @@ export function computeLayout(groups: LayoutGroup[], projects: LayoutProject[]):
   const ordered = [...groups].sort(byId);
   const members = new Map<string, string[]>();
   for (const g of ordered) members.set(g.id, []);
-  for (const p of [...projects].sort(byId)) if (known.has(p.group)) members.get(p.group)?.push(p.id);
+  // Taller towers first: they take the back of the view (the low x and z corner), so they do not hide short ones.
+  const taller = (a: LayoutProject, b: LayoutProject) => (b.level ?? 0) - (a.level ?? 0) || byId(a, b);
+  for (const p of [...projects].sort(taller)) if (known.has(p.group)) members.get(p.group)?.push(p.id);
 
   const sizes = ordered.map((g) => districtSize(members.get(g.id)?.length ?? 0));
   const longest = Math.max(0, ...sizes.map((s) => Math.max(s.width, s.depth)));
@@ -90,6 +97,7 @@ export function computeLayout(groups: LayoutGroup[], projects: LayoutProject[]):
       width: size.width,
       depth: size.depth,
       projectIds: ids,
+      empty: ids.length === 0,
     };
     districts.push(district);
     ids.forEach((projectId, j) => {

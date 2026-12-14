@@ -25,10 +25,14 @@ export function crumbs(focus: Focus, groupName: string, projectName: string): Cr
   return list;
 }
 
-/** Camera zoom that shows a ground circle of this radius with some margin, whatever the window shape. */
-export function fitZoom(radius: number, aspect: number, frustumHeight: number, margin = 1.35): number {
-  const need = Math.max(radius, 0.1) * margin;
-  return Math.min(frustumHeight / 2 / need, (frustumHeight / 2) * Math.max(aspect, 0.2) / need);
+/**
+ * Camera zoom that frames a box of this half width and half height (in view units at zoom 1 the view is
+ * frustumHeight high), with a margin of 8%, whatever the window shape.
+ */
+export function fitExtents(halfWidth: number, halfHeight: number, aspect: number, frustumHeight: number, margin = 1.08): number {
+  const x = (frustumHeight / 2) * Math.max(aspect, 0.2) / (Math.max(halfWidth, 0.1) * margin);
+  const y = frustumHeight / 2 / (Math.max(halfHeight, 0.1) * margin);
+  return Math.min(x, y);
 }
 
 export function easeInOut(t: number): number {

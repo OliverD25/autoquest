@@ -39,7 +39,7 @@ export function thingBase(project: Project, state: GameState): ThingBase {
 export function buildModel(state: GameState): WorldModel {
   const layout = computeLayout(
     state.groups.map((g) => ({ id: g.id, name: g.name, level: g.level })),
-    state.projects.map((p) => ({ id: p.id, group: p.group })),
+    state.projects.map((p) => ({ id: p.id, group: p.group, level: p.level })),
   );
   const projects = new Map<string, ProjectModel>();
   for (const p of state.projects) {

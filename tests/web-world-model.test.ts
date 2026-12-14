@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stateSchema } from "../src/core/state-schema.js";
-import { crumbs, easeInOut, fitZoom, focusUp } from "../web/src/world/focus.js";
+import { crumbs, easeInOut, fitExtents, focusUp } from "../web/src/world/focus.js";
 import { buildModel } from "../web/src/world/model.js";
 
 const state = stateSchema.parse(JSON.parse(readFileSync(new URL("../web/fixtures/demo-state.json", import.meta.url), "utf8")));
@@ -16,8 +16,10 @@ describe("focus helpers", () => {
   });
 
   it("zooms in for small circles, fits wide and narrow windows, and eases between 0 and 1", () => {
-    expect(fitZoom(5, 1.5, 40)).toBeGreaterThan(fitZoom(20, 1.5, 40));
-    expect(fitZoom(10, 0.5, 40)).toBeLessThan(fitZoom(10, 2, 40));
+    expect(fitExtents(5, 5, 1.5, 40)).toBeGreaterThan(fitExtents(20, 20, 1.5, 40));
+    expect(fitExtents(10, 4, 0.5, 40)).toBeLessThan(fitExtents(10, 4, 2, 40));
+    const zoom = fitExtents(30, 10, 2, 40);
+    expect((40 / 2) * 2 / zoom).toBeCloseTo(30 * 1.08);
     expect(easeInOut(0)).toBe(0);
     expect(easeInOut(1)).toBe(1);
     expect(easeInOut(0.5)).toBeCloseTo(0.5);

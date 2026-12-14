@@ -70,6 +70,7 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   The last part is the level you are on. Press Esc to go one level up.
 - District label over each group plate: **<GROUP> · LEVEL N**, for example
   **SOFTWARE · LEVEL 9**. Click it, or click the plate, to go to that group.
+  A group with no projects has a small plate and the label **<GROUP> · LEVEL N · empty**.
 - Label over each project: **<name> L<level>**, for example
   **Demo Shop L17**. Click it, or click the thing, to go to that project.
   With more than 12 projects the project labels are hidden on the life map.
