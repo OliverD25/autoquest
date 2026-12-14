@@ -39,6 +39,7 @@ describe("audit log", () => {
     ["task.add", { title: "B" }],
     ["task.drop", { id: "t2" }],
     ["group.rename", { id: "travel", name: "Trips" }],
+    ["win.log", { title: "Did a thing", minutes: 15 }],
     ["sync.run", {}],
     ["project.untrack", { id: "kitchen" }],
     ["group.remove", { id: "travel" }],

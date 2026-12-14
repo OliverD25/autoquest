@@ -19,6 +19,7 @@ const taskSchema = z.object({
   minutes: z.number().int().positive().optional(),
   status: z.enum(["open", "done", "dropped"]),
   source: z.string().optional(),
+  note: z.string().optional(),
   createdAt: z.string(),
   closedAt: z.string().nullable(),
 });
