@@ -18,6 +18,7 @@ import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
+import { DEFAULT_GROWS } from "./world.js";
 import { farmingIds, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
@@ -90,12 +91,14 @@ export function buildState(input: StateInput, now: Date): GameState {
   const scoredById = new Map(scored.map((e) => [e.id, e]));
   const sum = (events: ScoredEvent[]) => events.reduce((s, e) => s + e.xp, 0);
 
+  const groupGrows = new Map(input.groups.map((g) => [g.id, g.grows ?? DEFAULT_GROWS]));
   const groups = input.groups.map((g) => {
     const events = scored.filter((e) => groupOfEvent(e, groupOfProject) === g.id);
     const xp = sum(events);
     return {
       id: g.id,
       name: g.name,
+      grows: g.grows ?? DEFAULT_GROWS,
       level: levelInfo(xp).level,
       xp,
       momentum: momentum(events, today),
@@ -122,6 +125,8 @@ export function buildState(input: StateInput, now: Date): GameState {
       name: p.name,
       group: p.group,
       kind: p.kind,
+      grows: p.grows ?? groupGrows.get(p.group) ?? DEFAULT_GROWS,
+      growsFrom: p.grows ? "project" : "group",
       level: levelInfo(xp).level,
       xp,
       momentum: momentum(events, today),

@@ -5,6 +5,8 @@ import { groupAdd } from "./actions/group-add.js";
 import { groupList } from "./actions/group-list.js";
 import { groupRemove } from "./actions/group-remove.js";
 import { groupRename } from "./actions/group-rename.js";
+import { groupUpdate } from "./actions/group-update.js";
+import { worldList } from "./actions/world-list.js";
 import { stateShow } from "./actions/state-show.js";
 import { syncRun } from "./actions/sync-run.js";
 import { taskAdd } from "./actions/task-add.js";
@@ -31,6 +33,7 @@ export const registry: ActionEntry[] = [
   groupAdd,
   groupList,
   groupRename,
+  groupUpdate,
   groupRemove,
   taskAdd,
   taskList,
@@ -44,6 +47,7 @@ export const registry: ActionEntry[] = [
   judgeApply,
   judgeList,
   judgeRun,
+  worldList,
   winLog,
   auditList,
   createDescribe(() => registry),

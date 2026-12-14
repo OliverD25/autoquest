@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { growsId } from "./world.js";
 
 const effect = z.object({ id: z.string(), label: z.string(), detail: z.string() });
 
@@ -27,6 +28,7 @@ export const stateSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      grows: growsId,
       level: z.number(),
       xp: z.number(),
       momentum: z.number(),
@@ -41,6 +43,8 @@ export const stateSchema = z.object({
       name: z.string(),
       group: z.string(),
       kind: z.enum(["code", "plain"]),
+      grows: growsId,
+      growsFrom: z.enum(["project", "group"]),
       level: z.number(),
       xp: z.number(),
       momentum: z.number(),

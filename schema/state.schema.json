@@ -72,6 +72,16 @@
           "name": {
             "type": "string"
           },
+          "grows": {
+            "type": "string",
+            "enum": [
+              "tower",
+              "tree",
+              "rocket",
+              "castle",
+              "ship"
+            ]
+          },
           "level": {
             "type": "number"
           },
@@ -97,6 +107,7 @@
         "required": [
           "id",
           "name",
+          "grows",
           "level",
           "xp",
           "momentum",
@@ -126,6 +137,23 @@
             "enum": [
               "code",
               "plain"
+            ]
+          },
+          "grows": {
+            "type": "string",
+            "enum": [
+              "tower",
+              "tree",
+              "rocket",
+              "castle",
+              "ship"
+            ]
+          },
+          "growsFrom": {
+            "type": "string",
+            "enum": [
+              "project",
+              "group"
             ]
           },
           "level": {
@@ -302,6 +330,8 @@
           "name",
           "group",
           "kind",
+          "grows",
+          "growsFrom",
           "level",
           "xp",
           "momentum",
