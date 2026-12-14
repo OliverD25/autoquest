@@ -41,8 +41,7 @@ describe("world layout", () => {
     for (const a of layout.slots) {
       for (const b of layout.slots) {
         if (a === b || a.groupId !== b.groupId) continue;
-        expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z))).toBeGreaterThanOrEqual(SLOT - 1e-9);
-        expect(SLOT - FOOTPRINT).toBeGreaterThan(0.5);
+        expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z))).toBeGreaterThanOrEqual(FOOTPRINT * 2 - 1e-9);
       }
       const d = layout.districts.find((x) => x.id === a.groupId);
       expect((d?.width ?? 0) / 2 - Math.abs(a.x - (d?.x ?? 0)) - FOOTPRINT / 2).toBeGreaterThanOrEqual(DISTRICT_PADDING);
@@ -68,6 +67,21 @@ describe("world layout", () => {
     expect(empty?.empty).toBe(true);
     expect(full?.empty).toBe(false);
     expect((empty?.width ?? 99) * (empty?.depth ?? 99)).toBeLessThan((full?.width ?? 0) * (full?.depth ?? 0));
+  });
+
+  it("keeps the things of a 2x2 district apart on the ground by a clear footprint, and off the view diagonal", () => {
+    const four = [18, 12, 9, 3].map((level, i) => ({ id: `t${i}`, group: "g0", level }));
+    const slots = computeLayout(groups(1), four).slots;
+    expect(slots).toHaveLength(4);
+    for (const a of slots) {
+      for (const b of slots) {
+        if (a === b) continue;
+        const gapX = Math.abs(a.x - b.x) - FOOTPRINT;
+        const gapZ = Math.abs(a.z - b.z) - FOOTPRINT;
+        expect(Math.max(gapX, gapZ)).toBeGreaterThanOrEqual(FOOTPRINT - 1e-9);
+        expect(Math.abs(Math.abs(a.x - b.x) - Math.abs(a.z - b.z))).toBeGreaterThan(1);
+      }
+    }
   });
 
   it("sizes a plate to its slots: one project gets a plate only a little larger than a slot, an empty group the smallest", () => {

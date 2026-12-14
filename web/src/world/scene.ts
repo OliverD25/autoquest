@@ -474,7 +474,7 @@ export class WorldScene {
   private buildPlaced(project: ProjectModel, thing: GrowThing, input: ThingInput, key: string): Placed {
     const object = thing.build(input);
     const naturalHeight = (object.userData.height as number | undefined) ?? 4;
-    const fit = fitScale(input.level, (object.userData.width as number | undefined) ?? thing.footprint, naturalHeight, thing.heightShare);
+    const fit = fitScale(input.level, (object.userData.width as number | undefined) ?? thing.footprint, naturalHeight, thing.heightShare, thing.widthShare);
     const height = naturalHeight * fit.up;
     const holder = new Group();
     const fitted = new Group();

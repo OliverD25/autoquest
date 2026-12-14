@@ -1,7 +1,7 @@
 /** Footprint of one thing, as drawn after the scene has fitted it to its slot. */
 export const FOOTPRINT = 3.3;
-/** A thing fills about three quarters of its slot. */
-export const SLOT = 4.4;
+/** The slot pitch is twice the footprint: between neighbours there is a clear gap of one footprint. */
+export const SLOT = FOOTPRINT * 2;
 export const DISTRICT_PADDING = 0.5;
 export const EMPTY_SIZE = SLOT;
 export const DISTRICT_GAP = 6;
@@ -59,11 +59,14 @@ export function spiralCells(count: number): Array<[number, number]> {
   return cells;
 }
 
+/** Odd rows move half a slot sideways, so things do not line up along the view diagonal and hide each other. */
+export const STAGGER = SLOT / 2;
+
 function districtSize(projectCount: number): { cols: number; width: number; depth: number } {
   if (projectCount === 0) return { cols: 1, width: EMPTY_SIZE, depth: EMPTY_SIZE };
   const cols = Math.max(1, Math.ceil(Math.sqrt(projectCount)));
   const rows = Math.max(1, Math.ceil(projectCount / cols));
-  return { cols, width: cols * SLOT + DISTRICT_PADDING * 2, depth: rows * SLOT + DISTRICT_PADDING * 2 };
+  return { cols, width: cols * SLOT + (rows > 1 ? STAGGER : 0) + DISTRICT_PADDING * 2, depth: rows * SLOT + DISTRICT_PADDING * 2 };
 }
 
 export function computeLayout(groups: LayoutGroup[], projects: LayoutProject[]): WorldLayout {
@@ -107,7 +110,7 @@ export function computeLayout(groups: LayoutGroup[], projects: LayoutProject[]):
       slots.push({
         projectId,
         groupId: g.id,
-        x: district.x - size.width / 2 + DISTRICT_PADDING + (col + 0.5) * SLOT,
+        x: district.x - size.width / 2 + DISTRICT_PADDING + (col + 0.5) * SLOT + (row % 2 === 1 ? STAGGER : 0),
         z: district.z - size.depth / 2 + DISTRICT_PADDING + (row + 0.5) * SLOT,
       });
     });

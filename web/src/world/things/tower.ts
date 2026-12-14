@@ -207,4 +207,4 @@ function update(object: Object3D, _input: ThingInput, t: number): void {
   if (state.outline) dashedMaterial(state.bossColour).opacity = 0.55 + 0.35 * Math.sin(t * 3);
 }
 
-export const tower: GrowThing = { id: "tower", footprint: FOOTPRINT, build, update };
+export const tower: GrowThing = { id: "tower", footprint: FOOTPRINT, widthShare: 0.75, build, update };

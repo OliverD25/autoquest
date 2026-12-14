@@ -87,4 +87,4 @@ function update(object: Object3D, _input: ThingInput, t: number): void {
   if (state.arm) state.arm.rotation.y = Math.sin(t * 0.35) * 0.55;
 }
 
-export const ship: GrowThing = { id: "ship", footprint: FOOTPRINT, heightShare: 0.55, build, update };
+export const ship: GrowThing = { id: "ship", footprint: FOOTPRINT, heightShare: 0.45, build, update };
