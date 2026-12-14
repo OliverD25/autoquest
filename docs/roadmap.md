@@ -36,14 +36,16 @@ Links: plan in _io/stage-plans/3-judge-and-mcp.md (approved by the owner 2026-12
 
 Status: draft
 Size: M
-Goal: The owner works in the chat and sees the changes on a themed screen in the browser.
+Goal: The owner works in the chat and sees the changes on a themed screen in the browser, with a picture that grows with progress.
 Scope:
 - The approved screens, reading only the game state file
 - The approved themes as swappable packs
 - Projects and tasks shown by group, with the neglected group visible
 - Links from each quest that open the work (Claude Code, the repo, the Notion card)
+- A growing picture drawn by code from the game state: a scene for each project, a scene for each group, and one map that connects them all. The first world is a neon city; worlds are swappable packs like themes
 Done when:
 - The screen shows the real state of the four tracked projects
+- New XP changes the picture: a project's building grows with its level, and the map shows every group and project in one view
 - Switching the theme needs no engine change
 - The screen works at phone width
 Links:

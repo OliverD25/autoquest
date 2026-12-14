@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v5 — 2026-12-14
+Decided by: the owner, in the chat (answers "Neon city", "one scene per project and one scene per group and connected scenes", "Design first, then plan")
+Changed: stage 4 also holds a growing picture drawn from the game state (a scene per project, a scene per group, one connected map; the first world is a neon city; worlds are swappable packs). Stage 4 got a fourth done-when point for it. Stage 2 is done and stage 3 is current since v4.
+Why: the owner wants to see progress as something that is built up, such as a city, and to choose the picture from a library.
+Stages: 1 Design done · 2 Engine core done · 3 Judge and MCP tools current · 4 Web screen next · 5 More sources and nudges later · 6 Public release later
+
 ## v4 — 2026-12-13
 Decided by: the owner, in the chat ("Yes, add groups")
 Changed: stage 2 also holds groups (areas of life; every project and task belongs to one; a group may hold projects without code). Stage 4 shows projects and tasks by group.
