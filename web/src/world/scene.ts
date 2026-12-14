@@ -87,6 +87,7 @@ export class WorldScene {
   private frame = 0;
   private running = false;
   private down: { x: number; y: number } | null = null;
+  private inset = 0;
   private readonly observer: ResizeObserver;
 
   constructor(
@@ -94,8 +95,8 @@ export class WorldScene {
     private readonly events: SceneEvents,
   ) {
     this.scene.background = new Color(themeColor("--bg"));
-    this.scene.add(new AmbientLight(new Color(themeColor("--text")), 0.9), this.districtsGroup, this.thingsGroup);
-    const sun = new DirectionalLight(new Color(themeColor("--text")), 1.1);
+    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup);
+    const sun = new DirectionalLight(new Color(themeColor("--scene-light")), 1.1);
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
 
@@ -141,6 +142,14 @@ export class WorldScene {
     this.applyLimits();
     const valid = this.validFocus(this.focus);
     if (layoutChanged || valid !== this.focus) this.focusOn(valid, false);
+  }
+
+  /** Height at the bottom that something else covers (the phone's project sheet): the picture is framed in what is left. */
+  setBottomInset(pixels: number): void {
+    const next = Math.max(0, Math.round(pixels));
+    if (next === this.inset) return;
+    this.inset = next;
+    this.resize();
   }
 
   /** A "+N XP" label floats up from the project's thing. Nothing happens while the screen is hidden or motion is reduced. */
@@ -202,7 +211,8 @@ export class WorldScene {
     }
     if (points.length === 0) return { target: origin.clone(), zoom: 1 };
     const target = origin.clone().addScaledVector(right, (minX + maxX) / 2).addScaledVector(up, (minY + maxY) / 2);
-    return { target, zoom: fitExtents((maxX - minX) / 2, (maxY - minY) / 2, this.aspect(), FRUSTUM) };
+    const usable = this.stage.clientHeight > 0 ? Math.max(0.3, (this.stage.clientHeight - this.inset) / this.stage.clientHeight) : 1;
+    return { target, zoom: fitExtents((maxX - minX) / 2, (maxY - minY) / 2 / usable, this.aspect(), FRUSTUM) };
   }
 
   private focusPoints(focus: Focus): Vector3[] {
@@ -267,6 +277,8 @@ export class WorldScene {
     this.camera.right = (FRUSTUM / 2) * aspect;
     this.camera.top = FRUSTUM / 2;
     this.camera.bottom = -FRUSTUM / 2;
+    if (this.inset > 0) this.camera.setViewOffset(w, h, 0, this.inset / 2, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.labels.setSize(w, h);

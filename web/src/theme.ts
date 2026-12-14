@@ -23,6 +23,25 @@ export function pickTheme(search = location.search): string {
   return DEFAULT_THEME;
 }
 
+const THEME_LABELS: Record<string, string> = { cyberpunk: "Cyberpunk", minimal: "Minimal" };
+
+export function themeLabel(id: string): string {
+  return THEME_LABELS[id] ?? id;
+}
+
+/** Saves the choice and reloads: the 3D scene reads its colours once, so a reload is the simplest way to repaint it. */
+export function chooseTheme(id: string): void {
+  if (!availableThemes().includes(id)) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+  } catch {
+    /* storage may be blocked; the choice then lasts only until the next visit */
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("theme", id);
+  location.replace(url.toString());
+}
+
 export function applyTheme(): string {
   const id = pickTheme();
   document.documentElement.dataset.theme = id;

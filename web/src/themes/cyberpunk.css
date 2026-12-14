@@ -25,7 +25,9 @@
   --radius-pill: 12px;
   --shadow-glow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
   --shadow-panel: 0 0 0 1px var(--line);
+  --text-glow: 0 0 8px var(--accent);
   --scene-fog: var(--bg);
   --scene-ground: var(--panel);
   --scene-body: var(--bg);
+  --scene-light: #d9e6f2;
 }

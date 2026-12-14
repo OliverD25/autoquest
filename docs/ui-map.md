@@ -124,3 +124,13 @@ open. The first state after a page load never animates.
 - With reduced motion on in the system, only the toast shows.
 - Demo only: open `/?demo=1&play=1` and the screen replays an XP gain, a
   level up and a stage point every few seconds.
+
+## Theme switch
+
+- Header, between the menu and the status: **Theme** with a list of the looks:
+  **Cyberpunk** and **Minimal**. Picking one reloads the page with that look.
+  The choice is saved in this browser. `?theme=minimal` in the address does the
+  same. It is a display setting only and changes no game data.
+- On a phone (about 600 px wide or less): the menu is one full-width row of
+  three buttons under the brand; the world on Main is about 300 px high; at the
+  project level the project card is a sheet at the bottom of the world.
