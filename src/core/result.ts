@@ -38,6 +38,17 @@ export class RuleError extends Error {
   }
 }
 
+/** A failure with its own code that is not a rule refusal, for example a program that did not start. */
+export class ActionFailure extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ActionFailure";
+  }
+}
+
 export function formatHuman(result: ActionResult): string {
   if (!result.ok) {
     return `${result.action} failed: ${result.error.code}: ${result.error.message}`;

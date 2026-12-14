@@ -56,6 +56,7 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `audit list`: the newest audit lines, with `--limit`.
 - `quest next`: pick the best next quests for the minutes you have (`--minutes`, `--group`, `--limit`).
 - `win log`: write down something you already did, as a finished task that earns XP on the next sync.
+- `judge run`: run the judge for a day with your own Claude Code.
 - `judge prepare`, `judge apply`, `judge list`: the data side of the daily judge. `prepare` gives one finished day as a packet. `apply` stores the judge's answer (recap, quest names, a bonus of at most 25% of the day's rule XP, farming marks). `list` shows the judged days.
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
 
@@ -80,6 +81,18 @@ Copy `.mcp.json.example` to `.mcp.json` and fill in the placeholders:
 ```
 
 After `pnpm build`, `node <path to autoquest>/dist/doors/mcp.js` runs the same server.
+
+## The judge
+
+The judge is an AI that reads one finished day and adds a little colour: a short recap, playful quest names, a bonus
+and marks for farming (tiny or empty commits that only pad the XP). Base XP stays fixed. The bonus can never be more
+than 25% of the day's rule XP, counted after farming events are set to 0.
+
+`autoquest judge run` builds a packet for the day, starts your own Claude Code (`claude -p`, no tools, no project
+files) and stores its answer through the same checks as `judge apply`. It runs only when you ask for it. It uses your
+Claude Code subscription, so no extra API key is needed. `--dry-run` shows the size of the prompt and starts nothing.
+Set `AUTOQUEST_CLAUDE_BIN` to use another program. In a chat you can also do it by hand: `judge prepare`, write the
+answer yourself, then `judge apply`.
 
 ## License
 
