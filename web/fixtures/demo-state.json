@@ -340,7 +340,20 @@
         "projectId": "demo-shop",
         "due": null,
         "minutes": 30,
-        "xp": 180
+        "xp": 180,
+        "proof": "link",
+        "link": "https://example.com/demo-shop/pull/41"
+      },
+      {
+        "id": "t6",
+        "title": "Wrote the install notes",
+        "group": "software",
+        "projectId": "night-bot",
+        "due": null,
+        "minutes": 20,
+        "xp": 0,
+        "proof": "word",
+        "note": true
       }
     ]
   },
@@ -367,6 +380,31 @@
     }
   ],
   "log": [
+    {
+      "at": "2026-12-14T09:10:00.000Z",
+      "projectId": "night-bot",
+      "title": "Wrote the install notes",
+      "xp": 0,
+      "proof": "word",
+      "note": true
+    },
+    {
+      "at": "2026-12-14T08:50:00.000Z",
+      "projectId": "demo-shop",
+      "title": "Fixed the checkout typo",
+      "xp": 30,
+      "proof": "link",
+      "link": "https://example.com/demo-shop/pull/42"
+    },
+    {
+      "at": "2026-12-13T21:00:00.000Z",
+      "projectId": "night-bot",
+      "title": "Set up the nightly alert",
+      "xp": 30,
+      "proof": "word",
+      "note": true,
+      "rewarded": "judge"
+    },
     {
       "at": "2026-12-14T08:30:00.000Z",
       "projectId": "demo-shop",
