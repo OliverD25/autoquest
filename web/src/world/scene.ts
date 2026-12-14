@@ -20,6 +20,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { themeColor } from "../theme.js";
+import { endGrow, growFrom, reducedMotion, startGrow, stepGrow, xpPop, type Grow } from "./animations.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
 import type { District, Road } from "./layout.js";
 import { groupColour } from "./palette.js";
@@ -45,7 +46,7 @@ const proxyMaterial = new MeshBasicMaterial({ visible: false });
 
 export type SceneEvents = { onPickGroup: (groupId: string) => void; onPickProject: (projectId: string) => void };
 
-type Placed = { holder: Group; object: Object3D; proxy: Mesh; tag: CSS2DObject; thing: GrowThing; input: ThingInput; key: string; height: number };
+type Placed = { holder: Group; object: Object3D; proxy: Mesh; tag: CSS2DObject; thing: GrowThing; input: ThingInput; key: string; height: number; grow: Grow | null };
 type DistrictLabel = { tag: CSS2DObject; world: Vector3 };
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Traffic = { mesh: Mesh; road: Road; offset: number; speed: number };
@@ -139,6 +140,16 @@ export class WorldScene {
     this.applyLimits();
     const valid = this.validFocus(this.focus);
     if (layoutChanged || valid !== this.focus) this.focusOn(valid, false);
+  }
+
+  /** A "+N XP" label floats up from the project's thing. Nothing happens while the screen is hidden or motion is reduced. */
+  popXp(projectId: string, amount: number): void {
+    const placed = this.placed.get(projectId);
+    if (placed && this.animates()) xpPop(placed.holder, placed.height, amount);
+  }
+
+  private animates(): boolean {
+    return this.running && !reducedMotion();
   }
 
   focusOn(focus: Focus, animate = true): void {
@@ -273,7 +284,10 @@ export class WorldScene {
     } else {
       this.controls.update();
     }
-    for (const p of this.placed.values()) p.thing.update?.(p.object, p.input, t);
+    for (const p of this.placed.values()) {
+      p.thing.update?.(p.object, p.input, t);
+      if (p.grow && !stepGrow(p.grow, p.thing, p.object, t)) p.grow = null;
+    }
     for (const tr of this.traffic) {
       const [a, b] = tr.road.points;
       const f = (t * tr.speed + tr.offset) % 1;
@@ -355,6 +369,7 @@ export class WorldScene {
   }
 
   private removePlaced(p: Placed): void {
+    if (p.grow) endGrow(p.grow);
     p.holder.removeFromParent();
     this.pickables = this.pickables.filter((o) => o !== p.proxy);
     p.holder.traverse((o) => {
@@ -431,8 +446,12 @@ export class WorldScene {
       const key = `${thing.id}|${JSON.stringify(input)}|${project.name}`;
       let placed = this.placed.get(project.id);
       if (!placed || placed.key !== key) {
-        if (placed) this.removePlaced(placed);
+        const previous = placed;
+        if (previous) this.removePlaced(previous);
         placed = this.buildPlaced(project, thing, input, key);
+        if (previous && input.level > previous.input.level && this.animates()) {
+          placed.grow = startGrow(placed.holder, thing.footprint, placed.height, growFrom(previous.height, placed.height), performance.now() / 1000);
+        }
         this.placed.set(project.id, placed);
       }
       placed.holder.position.set(slot.x, 0, slot.z);
@@ -453,6 +472,6 @@ export class WorldScene {
     holder.add(proxy, tag);
     this.thingsGroup.add(holder);
     this.pickables.push(proxy);
-    return { holder, object, proxy, tag, thing, input, key, height };
+    return { holder, object, proxy, tag, thing, input, key, height, grow: null };
   }
 }

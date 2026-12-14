@@ -19,14 +19,25 @@ async function fetchState(): Promise<GameState | "missing"> {
   return body;
 }
 
-export function startDemoFeed(handlers: Handlers): Feed {
+export function startDemoFeed(handlers: Handlers, play = false): Feed {
   let stopped = false;
-  void import("../fixtures/demo-state.json").then((module) => {
+  let stopPlay: (() => void) | null = null;
+  void import("../fixtures/demo-state.json").then(async (module) => {
     if (stopped) return;
+    const base = module.default as GameState;
     handlers.onStatus("demo");
-    handlers.onState(module.default as GameState);
+    handlers.onState(base);
+    if (play) {
+      const { startDemoPlay } = await import("./demo-play.js");
+      if (!stopped) stopPlay = startDemoPlay(base, handlers.onState);
+    }
   });
-  return { stop: () => (stopped = true) };
+  return {
+    stop: () => {
+      stopped = true;
+      stopPlay?.();
+    },
+  };
 }
 
 export function startLiveFeed(handlers: Handlers): Feed {

@@ -1,3 +1,4 @@
+import type { Change } from "../changes.js";
 import { projectCard } from "../components/project-card.js";
 import { clear, h } from "../dom.js";
 import { groupName } from "../format.js";
@@ -9,6 +10,8 @@ import { WorldScene } from "./scene.js";
 export type WorldHandle = {
   element: HTMLElement;
   update: (state: GameState) => void;
+  /** Show what changed with the last update. A level up animates by itself when the thing is rebuilt. */
+  play: (changes: Change[]) => void;
   /** Tell the world whether its screen is the one showing. It draws only while it is on screen. */
   setActive: (active: boolean) => void;
   dispose: () => void;
@@ -79,6 +82,9 @@ export function createWorld(): WorldHandle {
       const current = focus;
       if (current.level !== "life" && !next.groups.some((g) => g.id === current.groupId)) focus = LIFE;
       renderChrome();
+    },
+    play: (changes) => {
+      for (const change of changes) if (change.kind === "xp") scene.popXp(change.projectId, change.amount);
     },
     setActive: (on) => {
       active = on;

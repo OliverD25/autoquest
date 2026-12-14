@@ -101,3 +101,23 @@ What the other four things show (no text on them), by the same signals:
   one more bridge deck every 5 levels, coloured containers for the stage
   points met, a slight bob with high **Signal**, grey with no light when
   **Rusty**, and a dock crane with a moving arm while a boss is active.
+
+## When XP arrives
+
+Shown on every screen, only for an update that arrives while the page is
+open. The first state after a page load never animates.
+
+- **Toast** in the bottom right corner for about 6 seconds, one line per
+  change, at most 4 lines and then **and N more**. Wording:
+  **<project>: +N XP**, **<project> reached level N**, **Stage point met:
+  <project>**, **N stage points met: <project>**, **<project> is now
+  <effect>** (for example **Rusty**), **<project> is no longer <effect>**,
+  **New project: <project>**, **Project removed: <project>**.
+- **+N XP** floats up from the project's thing in the world and fades after
+  about 1.5 seconds.
+- A level up rebuilds the thing at the new level: it rises into place for
+  about 1.2 seconds with a brief glow.
+- On Main, the XP bar of the player (**Level N**) grows to its new value.
+- With reduced motion on in the system, only the toast shows.
+- Demo only: open `/?demo=1&play=1` and the screen replays an XP gain, a
+  level up and a stage point every few seconds.
