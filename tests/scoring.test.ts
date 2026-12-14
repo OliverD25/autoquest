@@ -29,7 +29,7 @@ describe("xp table", () => {
   it("gives the fixed xp per kind and 0 for unknown kinds", () => {
     const kinds: EventKind[] = ["commit", "merge", "stage_point_ticked", "stage_done", "queue_task_done", "owner_task_closed"];
     const scored = scoreEvents(kinds.map((k, i) => ev(k, `2026-01-0${i + 1}`)));
-    expect(scored.map((s) => s.baseXp)).toEqual([5, 40, 120, 400, 60, 40]);
+    expect(scored.map((s) => s.baseXp)).toEqual([5, 40, 120, 350, 60, 40]);
     expect(scoreEvents([ev("whatever" as EventKind, "2026-03-01")])[0]?.xp).toBe(0);
   });
 
@@ -113,7 +113,7 @@ describe("stats, momentum, idle days and rusty", () => {
       ev("task_done", "2026-06-07"),
       ev("task_done", "2026-06-08", { projectId: null }),
     ]);
-    expect(sumStats(scored)).toEqual({ build: 4, ship: 22, tend: 5 });
+    expect(sumStats(scored)).toEqual({ build: 4, plan: 0, ship: 22, tend: 5 });
     const capped = scoreEvents(Array.from({ length: 12 }, () => ev("commit", "2026-06-09")));
     expect(sumStats(capped).build).toBe(10);
   });
@@ -169,5 +169,69 @@ describe("event log", () => {
 
   it("local dates use the machine's calendar", () => {
     expect(localDate(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+});
+
+describe("fair xp rules", () => {
+  const commitOf = (day: string, data: Record<string, unknown>, over: Partial<GameEvent> = {}) => ev("commit", day, { data, ...over });
+
+  it("pays 1 XP for a commit under 3 changed lines, 5 from 3 lines, and 5 when the size is unknown", () => {
+    const scored = scoreEvents([
+      commitOf("2026-02-01", { changedLines: 2 }),
+      commitOf("2026-02-02", { changedLines: 3 }),
+      commitOf("2026-02-03", {}),
+      commitOf("2026-02-04", { changedLines: 0 }),
+    ]);
+    expect(scored.map((s) => s.baseXp)).toEqual([1, 5, 5, 1]);
+  });
+
+  it("counts a project's rule XP in full up to 300 a day and at half above it", () => {
+    expect(scoreEvents([ev("stage_done", "2026-02-01")])[0]?.baseXp).toBe(350);
+    const pieces = (n: number) => Array.from({ length: n }, () => ev("owner_task_closed", "2026-02-10"));
+    // 40 XP each: 7 events = 280 (full), the 8th crosses 300 (20 full + 10 half)
+    expect(scoreEvents(pieces(7)).map((s) => s.baseXp).slice(-1)).toEqual([40]);
+    expect(scoreEvents(pieces(8)).map((s) => s.baseXp).slice(-1)).toEqual([30]);
+    expect(scoreEvents(pieces(9)).map((s) => s.baseXp).slice(-1)).toEqual([20]);
+  });
+
+  it("keeps exactly 300 in full and halves the 301st point (rounded down)", () => {
+    const first = ev("goal_point_met", "2026-02-20");
+    // 150 (goal point) + 150 (goal point) = 300 in full, then one 1-XP commit gives floor(1/2) = 0
+    const scored = scoreEvents([
+      first,
+      { ...first, id: "second-point", at: "2026-02-20T12:01:00.000Z" },
+      commitOf("2026-02-20", { changedLines: 1 }, { at: "2026-02-20T12:02:00.000Z" }),
+      commitOf("2026-02-20", { changedLines: 9 }, { at: "2026-02-20T12:03:00.000Z" }),
+    ]);
+    expect(scored.map((s) => s.baseXp)).toEqual([150, 150, 0, 2]);
+  });
+
+  it("does not cap own tasks or group-only events, and caps each project and day on its own", () => {
+    const task = (id: string, projectId: string | null) =>
+      ev("task_done", "2026-02-21", { id, projectId, data: { minutes: 80 } });
+    const tasks = scoreEvents([task("t1", "demo-shop"), task("t2", "demo-shop"), task("t3", "demo-shop"), task("t4", "demo-shop"), task("t5", null)]);
+    expect(tasks.map((s) => s.baseXp)).toEqual([120, 120, 120, 120, 120]);
+    const two = scoreEvents([
+      ev("stage_done", "2026-02-22", { projectId: "a" }),
+      ev("stage_done", "2026-02-22", { projectId: "b" }),
+      ev("stage_done", "2026-02-23", { projectId: "a" }),
+    ]);
+    expect(two.map((s) => s.baseXp)).toEqual([350, 350, 350]);
+  });
+
+  it("is deterministic: the same events in any order give the same scores", () => {
+    const events = [commitOf("2026-02-24", { changedLines: 1 }), ev("stage_done", "2026-02-24"), ev("merge", "2026-02-24")];
+    const a = scoreEvents(events).map((s) => [s.id, s.xp]);
+    const b = scoreEvents([...events].reverse()).map((s) => [s.id, s.xp]);
+    expect(b).toEqual(a);
+  });
+
+  it("gives the stat Plan to plan-only commits and Build to other commits", () => {
+    const scored = scoreEvents([
+      commitOf("2026-03-01", { planOnly: true, changedLines: 20 }),
+      commitOf("2026-03-02", { planOnly: false, changedLines: 20 }),
+      commitOf("2026-03-03", {}),
+    ]);
+    expect(sumStats(scored)).toEqual({ build: 2, plan: 1, ship: 0, tend: 0 });
   });
 });

@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readGitEvents } from "../src/readers/git.js";
 import { act, commit, git, makeFolder, useSandbox, type Sandbox } from "./helpers.js";
@@ -54,5 +56,28 @@ describe("git reader", () => {
     git(dir, ["init", "-q", "-b", "main"]);
     await act("project.track", { name: "Empty Repo", path: dir });
     expect(await readGitEvents("empty-repo", null)).toEqual([]);
+  });
+});
+
+describe("git reader: size and plan-only", () => {
+  it("reads changed lines and marks commits that touch only plan documents", async () => {
+    const dir = makeFolder(box, "demo-plan");
+    git(dir, ["init", "-q", "-b", "main"]);
+    mkdirSync(join(dir, "docs", "goal-plans"), { recursive: true });
+    commit(dir, "code.ts", "a\nb\nc\n", "Code", "2026-01-01T10:00:00Z");
+    commit(dir, "docs/roadmap.md", "x\ny\n", "Roadmap", "2026-01-02T10:00:00Z");
+    commit(dir, "docs/goal-plans/G1.md", "g\n", "Goal plan", "2026-01-03T10:00:00Z");
+    writeFileSync(join(dir, "docs", "roadmap-history.md"), "h\n");
+    writeFileSync(join(dir, "notes.md"), "n\n");
+    git(dir, ["add", "."]);
+    git(dir, ["commit", "-q", "-m", "Mixed"], "2026-01-04T10:00:00Z");
+    await act("project.track", { name: "Demo Plan", path: dir });
+    const events = await readGitEvents("demo-plan", "2025-12-01T00:00:00Z");
+    expect(events.map((e) => [e.data.changedLines, e.data.planOnly])).toEqual([
+      [3, false],
+      [2, true],
+      [1, true],
+      [2, false],
+    ]);
   });
 });

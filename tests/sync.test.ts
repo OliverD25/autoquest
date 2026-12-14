@@ -50,13 +50,13 @@ describe("sync.run", () => {
     await fixture(box);
     const r = await sync();
     expect(r.exitCode).toBe(0);
-    expect(data(r)).toMatchObject({ newEvents: 2, xpGained: 10, stateChanged: true, skipped: [] });
+    expect(data(r)).toMatchObject({ newEvents: 2, xpGained: 6, stateChanged: true, skipped: [] });
     expect(data(r).notes).toHaveLength(1);
     expect(data(r).notes[0]).toContain("demo-shop");
     expect(r.result.ok && r.result.changes.map((c) => c.entity)).toEqual(["event", "event", "state"]);
     const state = stateSchema.parse(readState());
-    expect(state).toMatchObject({ asOf: "2026-12-14", player: { xp: 10 } });
-    expect(state.projects[0]).toMatchObject({ id: "demo-shop", xp: 10, nextStep: { text: "First point" } });
+    expect(state).toMatchObject({ asOf: "2026-12-14", player: { xp: 6 } });
+    expect(state.projects[0]).toMatchObject({ id: "demo-shop", xp: 6, nextStep: { text: "First point" } });
     expect(homeHas(box, "snapshots/demo-shop.json")).toBe(true);
     expect(JSON.parse(bytes("sync.json"))).toEqual({ lastSyncAt: NOW.toISOString() });
   });
@@ -80,7 +80,7 @@ describe("sync.run", () => {
     const events = bytes("events.jsonl").trim().split("\n").map((l) => JSON.parse(l));
     expect(events.filter((e) => e.kind === "stage_point_ticked")).toHaveLength(1);
     const state = readState();
-    expect(state.player.xp).toBe(130);
+    expect(state.player.xp).toBe(126);
     expect(state.projects[0]?.currentStage).toMatchObject({ pointsMet: 1, pointsTotal: 2 });
     expect(state.projects[0]?.nextStep).toEqual({ text: "Second point", reason: "stage point 2 of 2" });
     const again = await sync(false, LATER);
@@ -104,7 +104,7 @@ describe("sync.run", () => {
     await fixture(box);
     const dry = await sync(true);
     expect(dry.result.ok && dry.result.dry_run).toBe(true);
-    expect(data(dry)).toMatchObject({ newEvents: 2, xpGained: 10, stateChanged: true });
+    expect(data(dry)).toMatchObject({ newEvents: 2, xpGained: 6, stateChanged: true });
     for (const file of ["events.jsonl", "state.json", "sync.json", "snapshots/demo-shop.json"]) {
       expect(homeHas(box, file), file).toBe(false);
     }

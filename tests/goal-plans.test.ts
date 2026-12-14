@@ -120,11 +120,11 @@ describe("goal plan events, scoring and state", () => {
     expect(diffSnapshots("demo-shop", after, after)).toEqual([]);
   });
 
-  it("pays 150 for a point and 900 for the boss win, with ship stat points", () => {
+  it("pays 150 for a point and 600 for the boss win (900 cut by the daily cap), with ship stat points", () => {
     const ev = (kind: GameEvent["kind"], day: number): GameEvent => ({ id: kind, projectId: "p", kind, at: `2026-03-0${day}T12:00:00.000Z`, title: kind, data: {} });
     const scored = scoreEvents([ev("goal_point_met", 1), ev("goal_plan_finished", 5)]);
-    expect(scored.map((s) => s.baseXp)).toEqual([150, 900]);
-    expect(sumStats(scored)).toEqual({ build: 0, ship: 25, tend: 0 });
+    expect(scored.map((s) => s.baseXp)).toEqual([150, 600]);
+    expect(sumStats(scored)).toEqual({ build: 0, plan: 0, ship: 25, tend: 0 });
   });
 
   it("builds bosses for active plans and puts the plan point first in the next step", () => {

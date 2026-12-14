@@ -38,9 +38,9 @@ describe("MCP door", () => {
   });
 
   it("gives the same result as the runner, and marks a failure as an error", async () => {
-    const tool = buildTools().find((t) => t.name === "group_list")!;
+    const tool = buildTools().find((t) => t.name === "project_list")!;
     const out = await callTool(tool, {});
-    const direct = await act("group.list");
+    const direct = await act("project.list");
     expect(JSON.parse(out.content[0]!.text)).toEqual(direct.result);
     expect(out.isError).toBe(false);
 
