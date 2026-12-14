@@ -21,8 +21,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { themeColor } from "../theme.js";
 import { endGrow, growFrom, reducedMotion, startGrow, stepGrow, xpPop, type Grow } from "./animations.js";
+import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
-import type { District, Road } from "./layout.js";
+import { FOOTPRINT, type District, type Road } from "./layout.js";
 import { groupColour } from "./palette.js";
 import type { ProjectModel, WorldModel } from "./model.js";
 import type { GrowThing, ThingInput } from "./things/contract.js";
@@ -35,7 +36,7 @@ const CAMERA_OFFSET = new Vector3(1, 0.8, 1).normalize().multiplyScalar(90);
 const CLICK_DISTANCE = 5;
 const LABEL_ROOM = 1.2;
 const LABEL_HALF = 2.2;
-const FOOT_HALF = 1.5;
+const FOOT_HALF = FOOTPRINT / 2;
 const LABEL_GAP = 2;
 const TRAFFIC_PER_ROAD = 3;
 
@@ -460,9 +461,14 @@ export class WorldScene {
 
   private buildPlaced(project: ProjectModel, thing: GrowThing, input: ThingInput, key: string): Placed {
     const object = thing.build(input);
-    const height = (object.userData.height as number | undefined) ?? 4;
+    const naturalHeight = (object.userData.height as number | undefined) ?? 4;
+    const fit = fitScale(input.level, (object.userData.width as number | undefined) ?? thing.footprint, naturalHeight, thing.heightShare);
+    const height = naturalHeight * fit.up;
     const holder = new Group();
-    holder.add(object);
+    const fitted = new Group();
+    fitted.scale.set(fit.across, fit.up, fit.across);
+    fitted.add(object);
+    holder.add(fitted);
     const proxy = new Mesh(unitBox, proxyMaterial);
     proxy.scale.set(thing.footprint, height, thing.footprint);
     proxy.position.y = height / 2;

@@ -21,6 +21,8 @@ export type GrowThing = {
   id: string;
   /** Side of the square the thing needs on the ground, in scene units. */
   footprint: number;
+  /** Share of the common height a kind aims for: low kinds such as a ship take less than a tower. Default 1. */
+  heightShare?: number;
   build: (input: ThingInput) => Object3D;
   /** Optional nicer build animation after a level up. `progress` runs 0 to 1, already eased. Without it the scene scales the object. */
   animateGrow?: (object: Object3D, progress: number) => void;

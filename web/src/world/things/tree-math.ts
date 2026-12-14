@@ -13,6 +13,7 @@ export function trunkHeight(level: number): number {
 
 /** One ring of branches at the start and one more every 4 levels. */
 export function ringCount(level: number): number {
+  if (level < 1) return 0;
   return Math.min(MAX_RINGS, 1 + Math.floor(Math.max(0, level) / 4));
 }
 
@@ -35,7 +36,10 @@ export function swayOn(momentum: number, rusty: boolean): boolean {
 }
 
 /** Top of the crown above the ground. */
+export const SPROUT_HEIGHT = 1.1;
+
 export function treeHeight(level: number): number {
+  if (level < 1) return SPROUT_HEIGHT;
   const base = trunkHeight(level) * 0.7;
   return base + (ringCount(level) - 1) * RING_STEP + RING_HEIGHT;
 }

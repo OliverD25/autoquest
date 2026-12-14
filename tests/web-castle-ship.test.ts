@@ -13,6 +13,12 @@ describe("castle maths", () => {
     expect([1, 3, 4, 8, 12, 30].map(towerCount)).toEqual([1, 1, 2, 3, 4, 4]);
   });
 
+  it("is a tent without towers at level 0", () => {
+    expect(towerCount(0)).toBe(0);
+    expect(hasKeep(0)).toBe(false);
+    expect(castleHeight(0)).toBeGreaterThan(0.5);
+  });
+
   it("gets taller with the level and compresses at level 30", () => {
     expect(towerHeight(12)).toBeGreaterThan(towerHeight(4));
     expect(castleHeight(30)).toBeGreaterThan(castleHeight(20));
@@ -32,6 +38,9 @@ describe("castle maths", () => {
 describe("ship maths", () => {
   it("adds one bridge deck every 5 levels", () => {
     expect([1, 4, 5, 10, 15].map(deckCount)).toEqual([1, 1, 2, 3, 4]);
+    expect(deckCount(0)).toBe(0);
+    expect(containerCount(0)).toBe(0);
+    expect(shipHeight(0, 0)).toBeGreaterThan(0.3);
   });
 
   it("adds containers with the level, two layers at most", () => {

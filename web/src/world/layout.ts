@@ -1,7 +1,8 @@
-/** Footprint of one thing. Neighbours keep a clear gap of one footprint, and so does the plate edge. */
-export const FOOTPRINT = 3;
-export const SLOT = FOOTPRINT * 2;
-export const DISTRICT_PADDING = FOOTPRINT;
+/** Footprint of one thing, as drawn after the scene has fitted it to its slot. */
+export const FOOTPRINT = 3.3;
+/** A thing fills about three quarters of its slot. */
+export const SLOT = 4.4;
+export const DISTRICT_PADDING = 0.5;
 export const EMPTY_SIZE = SLOT;
 export const DISTRICT_GAP = 6;
 

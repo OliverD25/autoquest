@@ -12,13 +12,14 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from "three";
+import { FOOTPRINT } from "../layout.js";
 import type { GrowThing, ThingInput } from "./contract.js";
 import { basicMaterial, dashedMaterial, lineMaterial, sceneColor, shareGeometry, solidMaterial } from "./materials.js";
 import { makeRandom } from "./seed.js";
-import { beaconOn, floorCount, isRusty, litShare, litWindowCount, towerHeight } from "./tower-math.js";
+import { dashedBox } from "./shapes.js";
+import { beaconOn, FLOOR_HEIGHT, floorCount, isRusty, litShare, litWindowCount, towerHeight } from "./tower-math.js";
 
 const WIDTH = 2.2;
-const FOOTPRINT = 3;
 const FACES = 4;
 const WINDOWS_PER_FACE = 3;
 const BLINK_EVERY = 6;
@@ -129,17 +130,34 @@ function buildCrane(top: number, colour: string): Group {
   return crane;
 }
 
+const SLAB_HEIGHT = 0.15;
+
+/** Level 0: a foundation slab with the outline of the first floor. */
+function buildFoundation(input: ThingInput): Object3D {
+  const rusty = isRusty(input.rusty, input.idleDays);
+  const edge = rusty ? sceneColor("--rust-line") : input.colour;
+  const slab = new Mesh(unitBox, solidMaterial(sceneColor(rusty ? "--rust-fill" : "--scene-body")));
+  slab.scale.set(WIDTH, SLAB_HEIGHT, WIDTH);
+  slab.position.y = SLAB_HEIGHT / 2;
+  const root = new Group();
+  root.add(slab, new LineSegments(edgeGeometry([0, SLAB_HEIGHT], WIDTH / 2), lineMaterial(edge)), dashedBox(WIDTH + 0.04, SLAB_HEIGHT, SLAB_HEIGHT + FLOOR_HEIGHT, [0, 0], edge));
+  root.userData.height = SLAB_HEIGHT + FLOOR_HEIGHT + 0.2;
+  root.userData.width = WIDTH;
+  return root;
+}
+
 function build(input: ThingInput): Object3D {
+  if (input.level < 1) return buildFoundation(input);
   const floors = floorCount(input.level);
   const boundaries = Array.from({ length: floors + 1 }, (_, i) => towerHeight(i));
   const top = boundaries[floors] ?? 0;
   const rusty = isRusty(input.rusty, input.idleDays);
-  const edgeColour = rusty ? sceneColor("--rust") : input.colour;
+  const edgeColour = rusty ? sceneColor("--rust-line") : input.colour;
   const lit = new Color(input.colour);
   const off = new Color(sceneColor("--line"));
 
   const root = new Group();
-  const body = new Mesh(unitBox, solidMaterial(sceneColor("--scene-body")));
+  const body = new Mesh(unitBox, solidMaterial(sceneColor(rusty ? "--rust-fill" : "--scene-body")));
   body.scale.set(WIDTH, top, WIDTH);
   body.position.y = top / 2;
   root.add(body, new LineSegments(edgeGeometry(boundaries, WIDTH / 2), lineMaterial(edgeColour)));
@@ -166,6 +184,7 @@ function build(input: ThingInput): Object3D {
   const state: TowerState = { windows: mesh, lit, off, blinkers, beacon, crane, outline, bossColour };
   root.userData.tower = state;
   root.userData.height = top + (crane ? 1.3 : 0.6);
+  root.userData.width = WIDTH;
   return root;
 }
 

@@ -6,15 +6,20 @@ const PUFFS = 4;
 
 /** One stage at the start and one more every 4 levels. Above level 20 the count bends toward a ceiling. */
 export function stageCount(level: number): number {
+  if (level < 1) return 0;
   return Math.min(MAX_STAGES, 1 + Math.floor(compressed(Math.max(0, level)) / 4));
 }
 
 /** The launch tower gets higher with every level and compresses the same way as the tower. */
+export const FIRST_SEGMENT = 0.6;
+
 export function launchTowerHeight(level: number): number {
+  if (level < 1) return FIRST_SEGMENT;
   return 0.8 + 0.2 * compressed(Math.max(1, level));
 }
 
 export function rocketHeight(level: number): number {
+  if (level < 1) return 0;
   return stageCount(level) * STAGE_HEIGHT + 0.8;
 }
 

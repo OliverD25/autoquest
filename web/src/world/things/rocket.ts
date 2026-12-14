@@ -1,11 +1,11 @@
 import { Color, Group, Mesh, MeshBasicMaterial, type Object3D } from "three";
+import { FOOTPRINT } from "../layout.js";
 import type { GrowThing, ThingInput } from "./contract.js";
 import { basicMaterial, sceneColor, tint } from "./materials.js";
 import { launchTowerHeight, litLights, puffPhase, PUFFS, rocketHeight, stageCount, STAGE_HEIGHT } from "./rocket-math.js";
 import { ballMesh, part } from "./shapes.js";
 import { isRusty } from "./tower-math.js";
 
-const FOOTPRINT = 3;
 const ROCKET_X = -0.45;
 const TOWER_X = 0.75;
 const PAD_HEIGHT = 0.2;
@@ -26,9 +26,9 @@ function steamMaterial(index: number): MeshBasicMaterial {
 function build(input: ThingInput): Object3D {
   const rusty = isRusty(input.rusty, input.idleDays);
   const body = sceneColor("--scene-body");
-  const edge = rusty ? sceneColor("--rust") : input.colour;
-  const fill = tint(body, edge, rusty ? 0.15 : 0.18);
-  const noseEdge = rusty ? sceneColor("--rust") : sceneColor("--pink");
+  const edge = rusty ? sceneColor("--rust-line") : input.colour;
+  const fill = rusty ? sceneColor("--rust-fill") : tint(body, edge, 0.18);
+  const noseEdge = rusty ? sceneColor("--rust-line") : sceneColor("--pink");
   const stages = stageCount(input.level);
   const towerH = launchTowerHeight(input.level);
   const root = new Group();
@@ -36,7 +36,7 @@ function build(input: ThingInput): Object3D {
   root.add(part("box", [2.6, PAD_HEIGHT, 2.4], [0, 0, 0], fill, edge));
   for (let i = 0; i < stages; i++) root.add(part("cylinder", [0.66, STAGE_HEIGHT, 0.66], [ROCKET_X, PAD_HEIGHT + i * STAGE_HEIGHT, 0], fill, edge));
   const noseBase = PAD_HEIGHT + stages * STAGE_HEIGHT;
-  root.add(part("cone", [0.66, 0.8, 0.66], [ROCKET_X, noseBase, 0], tint(body, noseEdge, rusty ? 0.15 : 0.4), noseEdge));
+  if (stages > 0) root.add(part("cone", [0.66, 0.8, 0.66], [ROCKET_X, noseBase, 0], rusty ? sceneColor("--rust-fill") : tint(body, noseEdge, 0.4), noseEdge));
 
   root.add(part("box", [TOWER_SIZE, towerH, TOWER_SIZE], [TOWER_X, PAD_HEIGHT, 0], fill, edge));
   const armY = PAD_HEIGHT + Math.min(towerH, noseBase) * 0.6;
@@ -72,6 +72,7 @@ function build(input: ThingInput): Object3D {
   }
 
   root.userData.rocket = { beacon, puffs } satisfies RocketState;
+  root.userData.width = 2.6;
   root.userData.height = Math.max(PAD_HEIGHT + rocketHeight(input.level), PAD_HEIGHT + towerH + 0.5);
   return root;
 }

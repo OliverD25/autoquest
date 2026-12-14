@@ -1,12 +1,12 @@
 import { BufferAttribute, BufferGeometry, Group, LineSegments, type Object3D } from "three";
+import { FOOTPRINT } from "../layout.js";
 import type { GrowThing, ThingInput } from "./contract.js";
 import { basicMaterial, lineMaterial, sceneColor, tint } from "./materials.js";
 import { makeRandom } from "./seed.js";
 import { ballMesh, part } from "./shapes.js";
 import { isRusty } from "./tower-math.js";
-import { crownRadius, fruitCount, ringCount, ringRadius, RING_HEIGHT, RING_STEP, swayOn, treeHeight, trunkHeight } from "./tree-math.js";
+import { crownRadius, fruitCount, ringCount, ringRadius, RING_HEIGHT, RING_STEP, SPROUT_HEIGHT, swayOn, treeHeight, trunkHeight } from "./tree-math.js";
 
-const FOOTPRINT = 3;
 const BRANCHES_PER_RING = 5;
 const FRUIT_SIZE = 0.2;
 
@@ -29,11 +29,29 @@ function bareBranches(rings: number, widest: number, colour: string): LineSegmen
   return new LineSegments(geometry, lineMaterial(colour));
 }
 
-function build(input: ThingInput): Object3D {
+/** Level 0: a sprout with two small leaves. */
+function buildSprout(input: ThingInput): Object3D {
   const rusty = isRusty(input.rusty, input.idleDays);
   const body = sceneColor("--scene-body");
-  const edge = rusty ? sceneColor("--rust") : input.colour;
-  const trunkColour = rusty ? sceneColor("--rust") : sceneColor("--amber");
+  const leaf = rusty ? sceneColor("--rust-line") : sceneColor("--leaf");
+  const trunk = rusty ? sceneColor("--rust-line") : sceneColor("--amber");
+  const root = new Group();
+  root.add(
+    part("cylinder", [0.14, 0.45, 0.14], [0, 0, 0], tint(body, trunk, 0.4), trunk),
+    part("cone", [0.75, 0.5, 0.75], [0, 0.3, 0], rusty ? sceneColor("--rust-fill") : tint(body, leaf, 0.3), leaf),
+    part("cone", [0.5, 0.4, 0.5], [0, 0.65, 0], rusty ? sceneColor("--rust-fill") : tint(body, leaf, 0.3), leaf),
+  );
+  root.userData.height = SPROUT_HEIGHT;
+  root.userData.width = 1;
+  return root;
+}
+
+function build(input: ThingInput): Object3D {
+  if (input.level < 1) return buildSprout(input);
+  const rusty = isRusty(input.rusty, input.idleDays);
+  const body = sceneColor("--scene-body");
+  const edge = rusty ? sceneColor("--rust-line") : sceneColor("--leaf");
+  const trunkColour = rusty ? sceneColor("--rust-line") : sceneColor("--amber");
   const trunkH = trunkHeight(input.level);
   const rings = ringCount(input.level);
   const widest = crownRadius(input.level);
@@ -48,7 +66,7 @@ function build(input: ThingInput): Object3D {
   if (rusty) {
     crown.add(bareBranches(rings, widest, edge));
   } else {
-    const leaf = tint(body, input.colour, 0.22);
+    const leaf = tint(body, edge, 0.25);
     for (let ring = 0; ring < rings; ring++) {
       const r = ringRadius(widest, ring) * 2;
       crown.add(part("cone", [r, RING_HEIGHT, r], [0, ring * RING_STEP, 0], leaf, edge));
@@ -72,6 +90,7 @@ function build(input: ThingInput): Object3D {
   root.add(crown);
   root.userData.tree = state;
   root.userData.height = treeHeight(input.level) + (state.bud ? 0.5 : 0.2);
+  root.userData.width = widest * 2;
   return root;
 }
 

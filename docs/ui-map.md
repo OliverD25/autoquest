@@ -113,6 +113,9 @@ open. The first state after a page load never animates.
   <project>**, **N stage points met: <project>**, **<project> is now
   <effect>** (for example **Rusty**), **<project> is no longer <effect>**,
   **New project: <project>**, **Project removed: <project>**.
+  XP that belongs to a group and to no project shows as **<group>: +N XP**;
+  XP with no group (for example a judge bonus) as **+N XP**. A player level
+  up shows first as **You reached level N**.
 - **+N XP** floats up from the project's thing in the world and fades after
   about 1.5 seconds.
 - A level up rebuilds the thing at the new level: it rises into place for

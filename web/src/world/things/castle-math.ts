@@ -20,6 +20,7 @@ export function keepHeight(level: number): number {
 
 /** One corner tower at the start and one more every 4 levels, up to four. */
 export function towerCount(level: number): number {
+  if (level < 1) return 0;
   return Math.min(MAX_TOWERS, 1 + Math.floor(Math.max(0, level) / 4));
 }
 

@@ -24,6 +24,12 @@ describe("tree maths", () => {
     expect(treeHeight(30)).toBeGreaterThan(treeHeight(20));
   });
 
+  it("draws a sprout at level 0: no ring, a small height", () => {
+    expect(ringCount(0)).toBe(0);
+    expect(treeHeight(0)).toBeGreaterThan(0.5);
+    expect(treeHeight(0)).toBeLessThan(treeHeight(1) * 1.5);
+  });
+
   it("adds one ring every 4 levels, up to a cap", () => {
     expect([1, 3, 4, 7, 8, 12].map(ringCount)).toEqual([1, 1, 2, 2, 3, 4]);
     expect(ringCount(30)).toBe(8);
@@ -47,6 +53,13 @@ describe("tree maths", () => {
 });
 
 describe("rocket maths", () => {
+  it("shows the bare pad with the first tower segment at level 0", () => {
+    expect(stageCount(0)).toBe(0);
+    expect(launchTowerHeight(0)).toBeGreaterThan(0);
+    expect(launchTowerHeight(0)).toBeLessThan(launchTowerHeight(1));
+    expect(rocketHeight(0)).toBe(0);
+  });
+
   it("adds one stage every 4 levels", () => {
     expect([1, 3, 4, 8, 12].map(stageCount)).toEqual([1, 1, 2, 3, 4]);
   });

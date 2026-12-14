@@ -11,6 +11,9 @@
   --amber: #ffc857;
   --violet: #b18cff;
   --rust: #5b6672;
+  --rust-line: #98a5b3;
+  --rust-fill: #2a3541;
+  --leaf: #46d27c;
   --group-1: var(--accent);
   --group-2: var(--pink);
   --group-3: var(--blue);
