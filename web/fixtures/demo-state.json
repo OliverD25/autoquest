@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-14T10:00:00.000Z",
+  "player": {
+    "level": 12,
+    "xp": 2340,
+    "xpIntoLevel": 340,
+    "xpForNext": 600,
+    "streakDays": 6,
+    "effects": [
+      {
+        "id": "in_the_zone",
+        "label": "In the Zone",
+        "detail": "6 active days in a row: +10% XP."
+      }
+    ]
+  },
+  "groups": [
+    {
+      "id": "software",
+      "name": "Software",
+      "grows": "tower",
+      "level": 9,
+      "xp": 1500,
+      "momentum": 72,
+      "idleDays": 0,
+      "projectCount": 4,
+      "openTasks": 3
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "grows": "tree",
+      "level": 4,
+      "xp": 320,
+      "momentum": 40,
+      "idleDays": 1,
+      "projectCount": 1,
+      "openTasks": 1
+    },
+    {
+      "id": "life",
+      "name": "Life",
+      "grows": "tree",
+      "level": 3,
+      "xp": 180,
+      "momentum": 12,
+      "idleDays": 9,
+      "projectCount": 1,
+      "openTasks": 1
+    }
+  ],
+  "projects": [
+    {
+      "id": "demo-shop",
+      "name": "Demo Shop",
+      "group": "software",
+      "kind": "code",
+      "grows": "tower",
+      "growsFrom": "group",
+      "level": 17,
+      "xp": 1500,
+      "momentum": 86,
+      "idleDays": 0,
+      "effects": [],
+      "stats": {
+        "build": 27,
+        "plan": 25,
+        "ship": 22,
+        "tend": 6
+      },
+      "currentStage": {
+        "id": "s3",
+        "name": "Checkout",
+        "goal": "Orders can be paid",
+        "pointsMet": 3,
+        "pointsTotal": 5
+      },
+      "currentStages": [
+        {
+          "id": "s3",
+          "name": "Checkout",
+          "goal": "Orders can be paid",
+          "pointsMet": 3,
+          "pointsTotal": 5
+        },
+        {
+          "id": "s4",
+          "name": "Photos",
+          "goal": "Every product has a photo",
+          "pointsMet": 1,
+          "pointsTotal": 4
+        }
+      ],
+      "nextStep": {
+        "text": "Add photos to the last 12 products",
+        "reason": "It closes stage point 4"
+      },
+      "links": {
+        "roadmapBoard": "https://example.com/demo-shop/board",
+        "notionDesk": "https://example.com/demo-shop/desk",
+        "chat": "https://example.com/demo-shop/chat",
+        "repo": "https://example.com/demo-shop/repo"
+      },
+      "lastEvent": {
+        "title": "Merged PR: payment form",
+        "at": "2026-12-14T08:30:00.000Z"
+      }
+    },
+    {
+      "id": "night-bot",
+      "name": "Night Bot",
+      "group": "software",
+      "kind": "code",
+      "grows": "tower",
+      "growsFrom": "group",
+      "level": 12,
+      "xp": 900,
+      "momentum": 64,
+      "idleDays": 1,
+      "effects": [],
+      "stats": {
+        "build": 22,
+        "plan": 20,
+        "ship": 17,
+        "tend": 6
+      },
+      "currentStage": {
+        "id": "s2",
+        "name": "Alerts",
+        "goal": "Alerts reach the phone",
+        "pointsMet": 2,
+        "pointsTotal": 4
+      },
+      "currentStages": [
+        {
+          "id": "s2",
+          "name": "Alerts",
+          "goal": "Alerts reach the phone",
+          "pointsMet": 2,
+          "pointsTotal": 4
+        }
+      ],
+      "nextStep": {
+        "text": "Check the alert report",
+        "reason": "Top of the task queue"
+      },
+      "links": {
+        "roadmapBoard": "https://example.com/night-bot/board",
+        "notionDesk": "https://example.com/night-bot/desk",
+        "chat": "https://example.com/night-bot/chat",
+        "repo": "https://example.com/night-bot/repo"
+      },
+      "lastEvent": {
+        "title": "Closed task Q7",
+        "at": "2026-12-13T19:00:00.000Z"
+      }
+    },
+    {
+      "id": "pixel-notes",
+      "name": "Pixel Notes",
+      "group": "software",
+      "kind": "code",
+      "grows": "tower",
+      "growsFrom": "group",
+      "level": 9,
+      "xp": 600,
+      "momentum": 18,
+      "idleDays": 11,
+      "effects": [
+        {
+          "id": "rusty",
+          "label": "Rusty",
+          "detail": "No activity for 11 days."
+        }
+      ],
+      "stats": {
+        "build": 19,
+        "plan": 17,
+        "ship": 14,
+        "tend": 6
+      },
+      "currentStage": {
+        "id": "s1",
+        "name": "Sign-in",
+        "goal": "Sign in with a code",
+        "pointsMet": 0,
+        "pointsTotal": 3
+      },
+      "currentStages": [
+        {
+          "id": "s1",
+          "name": "Sign-in",
+          "goal": "Sign in with a code",
+          "pointsMet": 0,
+          "pointsTotal": 3
+        }
+      ],
+      "nextStep": {
+        "text": "Pick one small task",
+        "reason": "Removes Rusty"
+      },
+      "links": {
+        "roadmapBoard": "https://example.com/pixel-notes/board",
+        "notionDesk": "https://example.com/pixel-notes/desk",
+        "chat": "https://example.com/pixel-notes/chat",
+        "repo": "https://example.com/pixel-notes/repo"
+      },
+      "lastEvent": {
+        "title": "Commit: fix typo",
+        "at": "2026-12-03T10:00:00.000Z"
+      }
+    },
+    {
+      "id": "tiny-tool",
+      "name": "Tiny Tool",
+      "group": "software",
+      "kind": "code",
+      "grows": "tower",
+      "growsFrom": "group",
+      "level": 1,
+      "xp": 40,
+      "momentum": 30,
+      "idleDays": 2,
+      "effects": [],
+      "stats": {
+        "build": 11,
+        "plan": 9,
+        "ship": 6,
+        "tend": 6
+      },
+      "currentStage": null,
+      "currentStages": [],
+      "nextStep": null,
+      "links": {
+        "repo": "https://example.com/tiny-tool/repo"
+      },
+      "lastEvent": {
+        "title": "First commit",
+        "at": "2026-12-12T09:00:00.000Z"
+      }
+    },
+    {
+      "id": "morning-runs",
+      "name": "Morning runs",
+      "group": "health",
+      "kind": "plain",
+      "grows": "tree",
+      "growsFrom": "group",
+      "level": 5,
+      "xp": 320,
+      "momentum": 40,
+      "idleDays": 1,
+      "effects": [],
+      "stats": null,
+      "currentStage": null,
+      "currentStages": [],
+      "nextStep": {
+        "text": "Run 5 km on Saturday",
+        "reason": "Weekly goal"
+      },
+      "links": {},
+      "lastEvent": {
+        "title": "Finished a run",
+        "at": "2026-12-13T07:00:00.000Z"
+      }
+    },
+    {
+      "id": "home-tidy",
+      "name": "Home tidy-up",
+      "group": "life",
+      "kind": "plain",
+      "grows": "tree",
+      "growsFrom": "group",
+      "level": 3,
+      "xp": 180,
+      "momentum": 12,
+      "idleDays": 9,
+      "effects": [],
+      "stats": null,
+      "currentStage": null,
+      "currentStages": [],
+      "nextStep": {
+        "text": "Sort the paper pile",
+        "reason": "Oldest open task"
+      },
+      "links": {},
+      "lastEvent": {
+        "title": "Closed a task",
+        "at": "2026-12-05T18:00:00.000Z"
+      }
+    }
+  ],
+  "tasks": {
+    "now": [
+      {
+        "id": "t1",
+        "title": "Add photos to the last 12 products",
+        "group": "software",
+        "projectId": "demo-shop",
+        "due": null,
+        "minutes": 20,
+        "xp": 120
+      },
+      {
+        "id": "t2",
+        "title": "Run 5 km",
+        "group": "health",
+        "projectId": "morning-runs",
+        "due": "2026-12-20",
+        "minutes": 40,
+        "xp": 50
+      }
+    ],
+    "next": [
+      {
+        "id": "t3",
+        "title": "Check the alert report",
+        "group": "software",
+        "projectId": "night-bot",
+        "due": null,
+        "minutes": 25,
+        "xp": 80
+      },
+      {
+        "id": "t4",
+        "title": "Call the plumber",
+        "group": "life",
+        "projectId": null,
+        "due": "2026-12-18",
+        "minutes": 10,
+        "xp": 40
+      }
+    ],
+    "doneToday": [
+      {
+        "id": "t5",
+        "title": "Merge the payment form",
+        "group": "software",
+        "projectId": "demo-shop",
+        "due": null,
+        "minutes": 30,
+        "xp": 180
+      }
+    ]
+  },
+  "bosses": [
+    {
+      "projectId": "demo-shop",
+      "planId": "g1",
+      "name": "First test order",
+      "goal": "A customer pays in the test shop",
+      "pointsMet": 2,
+      "pointsTotal": 5,
+      "tasksDone": 4,
+      "tasksTotal": 9
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-14T08:30:00.000Z",
+      "projectId": "demo-shop",
+      "title": "Merged PR: payment form",
+      "xp": 180,
+      "questName": "The payment form falls"
+    },
+    {
+      "at": "2026-12-13T19:00:00.000Z",
+      "projectId": "night-bot",
+      "title": "Closed task Q7",
+      "xp": 70
+    },
+    {
+      "at": "2026-12-13T07:00:00.000Z",
+      "projectId": "morning-runs",
+      "title": "Finished a run",
+      "xp": 50
+    }
+  ],
+  "judge": {
+    "lastDay": "2026-12-13",
+    "recap": "A calm day: one task closed in Night Bot and a morning run.",
+    "bonus": 12
+  }
+}

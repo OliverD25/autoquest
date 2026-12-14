@@ -1,7 +1,61 @@
 # UI map: AutoQuest
 
-Updated: 2026-12-13. Exact labels are in **bold**, copied from the code.
+Updated: 2026-12-14. Exact labels are in **bold**, copied from the code.
 Before telling the user where to click, find the label here. A label that
 is missing here: grep the code, then add it here in the same commit.
 
-No screens yet.
+The screen is read-only. It has no button that writes data. Start it with
+`autoquest serve`, then open `http://127.0.0.1:8090`. Add `?demo=1` to the
+address to see made-up demo data instead of the real game. During
+development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
+
+## Every view: the top bar
+
+- Title: **autoquest://hud**.
+- Nav links (the address after `#` is the view): **Main** (`#/`),
+  **World** (`#/world`), **Session** (`#/session`). The open one is
+  highlighted.
+- Connection mark on the right, one of: **live** (the screen follows the
+  data), **reconnecting** (the server cannot be reached; it retries by
+  itself), **no data** (no game data yet), **demo data** (`?demo=1`),
+  **connecting**.
+- When there is no game data the page shows the panel **No game data yet**
+  with the hint to run `autoquest sync run`.
+
+## Main (`#/`)
+
+Panels from top to bottom:
+
+- **World**: the 3D world panel.
+- The player bar: **Level N**, the XP bar with **x / y XP to level N**, the
+  streak tag **N-day streak**, and the count of groups and projects.
+- **Effects** (left): the player's effects, for example **In the Zone**, and
+  one line per **Rusty** project.
+- **Groups**: one box per group with its name, **Level N**, project count,
+  **Signal** value, and **Idle for N days** when the group is idle.
+- **Projects**: the group filter chips, then one card per project.
+  - Chips: **All N** and one chip per group, for example **Software 4**.
+    Click a chip to show only that group, in the project cards, the
+    bosses and the tasks. Click **All N** to clear it.
+  - Card: the badge **L<level>**, the name, **Level N · <group> · N XP**,
+    effect tags (**In the Zone**, **Rusty**), **Signal** with a bar, one
+    block per current stage (**Stage**, **Stage points** with **N of M
+    done**), **Next step**, and the foot line (**Idle for N days** or
+    **Last: <event>**).
+  - Jump links on a card, shown only when the link exists: **Roadmap
+    board**, **Notion desk**, **Chat**, **Repo**.
+- **Bosses** (right): one block per active goal plan: project name, plan
+  name, goal, bar, **N of M points**, **N of M tasks**. When there is none:
+  **No boss fight is active**.
+- **Tasks** (right): sections **Now**, **Next**, **Done today**.
+- **Log** (right): the latest events with **+N XP**.
+- **Judge recap · <day>**: the judge's recap and **+N XP bonus**. Shown only
+  when a recap exists.
+
+## Session (`#/session`)
+
+- Hint line: **Nothing to click here. Tell your agent in the chat and it appears on this screen.**
+- The group filter chips (**All N**, **Software 4**, ...), same as on Main.
+- **Tasks**: sections **Now**, **Next**, **Done today** (with **+N XP**).
+- **Next step per project**: per group, one block per project with its next
+  step, its stage point count and the same jump links.
