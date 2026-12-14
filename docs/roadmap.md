@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 7: Character
+Current stage: 8: Shared tools
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
 Updated: 2026-12-14
@@ -15,26 +15,9 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 7: Character
-
-Status: current
-Size: M
-Goal: The owner has a character of their own that grows with their level and their habits, and each next upgrade is a surprise.
-Scope:
-- A view "Character": the big figure, its items, and a dark outline with "???" for the next upgrade
-- A library of starting figures (first: Engineer, Netrunner, Explorer, Robot), drawn by code in the 3D style of the world, in every theme
-- Upgrades by the player's level, and parts that come from how the owner works (shipping, planning, health work)
-- Secret upgrades: the owner approves the style and the first levels; later upgrades are not shown or described before they are reached, for the character and for project things
-- A reveal animation at a level up, and a small figure on Main next to the level bar
-Done when:
-- ✅ The Character view shows the owner's real level and a figure chosen from the library (met 2026-12-14: PR #16 and PR #17; the running screen shows the chosen figure with the owner's real level)
-- ✅ A level up reveals an upgrade that was hidden before, and the next one shows only as "???" (met 2026-12-14: PR #19; on a copy of the real data the view played the earned levels, a step from level 24 to 25 revealed one more, and the next slot stayed "???")
-- The owner changes the figure in the chat and loses nothing
-Links: stories US-010, US-011, US-012 (active); plan in _io/stage-plans/7-character.md; tasks Q35 to Q41 in the private task queue
-
 ## Stage 8: Shared tools
 
-Status: draft
+Status: current
 Size: M
 Goal: Things built once and used in many projects are visible and rewarded: each is an item of the character, with links in the world.
 Scope:
@@ -85,6 +68,16 @@ Links:
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 7: Character
+
+Status: done, 2026-12-14
+Delivered: the owner's character: four figures to choose from in the chat (`character list`, `character show`, `character choose`), a Character view with the figure in 3D, hidden upgrades for levels 4 to 40 that are revealed one by one, hidden items from how the owner works, hidden extras for the growing things in the world, and a small figure on Main. Pull requests #16 to #20.
+Done when:
+- ✅ The Character view shows the owner's real level and a figure chosen from the library (met 2026-12-14: PR #16 and PR #17; the running screen shows the chosen figure with the owner's real level)
+- ✅ A level up reveals an upgrade that was hidden before, and the next one shows only as "???" (met 2026-12-14: PR #19; on a copy of the real data the view played the earned levels, a step from level 24 to 25 revealed one more, and the next slot stayed "???")
+- ✅ The owner changes the figure in the chat and loses nothing (met 2026-12-14: PR #16 and #20; on a copy of the real data `character choose` changed the figure, the open view showed the new figure with no reload, and the level, the revealed upgrades and the items stayed the same)
+Links: stories US-010, US-011, US-012 (active); plan in _io/stage-plans/7-character.md
 
 ## Stage 3: Judge and MCP tools
 
