@@ -7,11 +7,7 @@ import { z } from "zod";
 import type { ActionEntry } from "../core/action.js";
 import { registry } from "../core/registry.js";
 import { runAction } from "../core/run.js";
-
-export const INSTRUCTIONS =
-  "AutoQuest is a game layer over the owner's real projects: progress becomes XP, quests and boss fights. " +
-  "Every tool mirrors one command of the autoquest CLI (tool name = command id with the dot replaced by an underscore) " +
-  "and returns the same JSON result. Tools that change data accept dry_run to show the changes without saving them.";
+import { INSTRUCTIONS } from "./instructions.js";
 
 export type McpTool = {
   name: string;
