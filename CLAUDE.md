@@ -5,6 +5,9 @@ boss fights, shown on a themeable screen.
 
 Agent-first: yes
 
+Constitution: [docs/constitution.md](docs/constitution.md). Read it before a
+decision the plan does not cover. Only the owner changes it.
+
 ## Rules of this repo
 
 - **This repo is public.** Never commit personal data: the tracked projects
