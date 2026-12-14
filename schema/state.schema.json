@@ -418,6 +418,19 @@
                   "number",
                   "null"
                 ]
+              },
+              "proof": {
+                "type": "string",
+                "enum": [
+                  "link",
+                  "word"
+                ]
+              },
+              "link": {
+                "type": "string"
+              },
+              "note": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -469,6 +482,19 @@
                   "number",
                   "null"
                 ]
+              },
+              "proof": {
+                "type": "string",
+                "enum": [
+                  "link",
+                  "word"
+                ]
+              },
+              "link": {
+                "type": "string"
+              },
+              "note": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -520,6 +546,19 @@
                   "number",
                   "null"
                 ]
+              },
+              "proof": {
+                "type": "string",
+                "enum": [
+                  "link",
+                  "word"
+                ]
+              },
+              "link": {
+                "type": "string"
+              },
+              "note": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -607,6 +646,23 @@
           },
           "questName": {
             "type": "string"
+          },
+          "proof": {
+            "type": "string",
+            "enum": [
+              "link",
+              "word"
+            ]
+          },
+          "link": {
+            "type": "string"
+          },
+          "note": {
+            "type": "boolean"
+          },
+          "rewarded": {
+            "type": "string",
+            "const": "judge"
           }
         },
         "required": [

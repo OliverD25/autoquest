@@ -8,6 +8,7 @@ import {
   playerEffects,
   projectEffects,
   scoreEvents,
+  silentNote,
   streakDays,
   activeDays,
   sumStats,
@@ -19,7 +20,7 @@ import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
 import { DEFAULT_GROWS } from "./world.js";
-import { farmingIds, type JudgementsFile } from "../judge/store.js";
+import { farmingIds, noteRewardMap, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
 
@@ -84,8 +85,11 @@ function nextStep(
 export function buildState(input: StateInput, now: Date): GameState {
   const today = localDate(now);
   const judged = input.judgements ?? { version: 1 as const, days: {} };
-  const scored = scoreEvents(input.events, { fairRulesFrom: input.fairRulesFrom, farming: farmingIds(judged) });
-  const days = activeDays(input.events);
+  const noteRewards = noteRewardMap(judged);
+  const scored = scoreEvents(input.events, { fairRulesFrom: input.fairRulesFrom, farming: farmingIds(judged), noteRewards });
+  // A note nobody rewarded is not progress: it is not an active day and it does not end idleness.
+  const counted = scored.filter((e) => !silentNote(e, noteRewards));
+  const days = activeDays(counted);
   const streak = streakDays(days, today);
   const judgedDays = Object.keys(judged.days).sort().reverse();
   // The judge's bonus is player XP of its day: no project, no group, no streak bonus.
@@ -99,7 +103,7 @@ export function buildState(input: StateInput, now: Date): GameState {
 
   const groupGrows = new Map(input.groups.map((g) => [g.id, g.grows ?? DEFAULT_GROWS]));
   const groups = input.groups.map((g) => {
-    const events = scored.filter((e) => groupOfEvent(e, groupOfProject) === g.id);
+    const events = counted.filter((e) => groupOfEvent(e, groupOfProject) === g.id);
     const xp = sum(events);
     return {
       id: g.id,
@@ -115,7 +119,7 @@ export function buildState(input: StateInput, now: Date): GameState {
   });
 
   const projects: StateProject[] = input.projects.map((p) => {
-    const events = scored.filter((e) => e.projectId === p.id);
+    const events = counted.filter((e) => e.projectId === p.id);
     const xp = sum(events);
     const idle = idleDays(events, today);
     const snapshot = input.snapshots[p.id] ?? null;
@@ -148,6 +152,12 @@ export function buildState(input: StateInput, now: Date): GameState {
     };
   });
 
+  const codeIds = new Set(input.projects.filter((p) => p.kind === "code").map((p) => p.id));
+  /** The proof marks, only for a win on a code project. */
+  const proofOf = (projectId: string | null, proof: unknown, link: unknown, isNote: unknown) =>
+    projectId !== null && codeIds.has(projectId) && (proof === "link" || proof === "word")
+      ? { proof, ...(typeof link === "string" ? { link } : {}), ...(isNote === true ? { note: true } : {}) }
+      : {};
   const toStateTask = (t: Task): StateTask => ({
     id: t.id,
     title: t.title,
@@ -156,11 +166,12 @@ export function buildState(input: StateInput, now: Date): GameState {
     due: t.due ?? null,
     minutes: t.minutes ?? null,
     xp: scoredById.get(`task:${t.id}`)?.xp ?? null,
+    ...proofOf(t.projectId ?? null, t.proof, t.link, t.isNote),
   });
   const open = input.tasks.filter((t) => t.status === "open").sort(byDueThenNumber);
 
   const log = [...scored]
-    .filter((e) => e.xp > 0)
+    .filter((e) => e.xp > 0 || silentNote(e, noteRewards))
     .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id))
     .slice(0, 20)
     .map((e) => ({
@@ -169,6 +180,8 @@ export function buildState(input: StateInput, now: Date): GameState {
       title: e.title,
       xp: e.xp,
       ...(questNames.has(e.id) ? { questName: questNames.get(e.id) } : {}),
+      ...proofOf(e.projectId, e.data.proof, e.data.link, e.data.isNote),
+      ...(e.data.isNote === true && e.xp > 0 ? { rewarded: "judge" as const } : {}),
     }));
   const recaps = judgedDays.slice(0, 7).map((day) => ({ day, recap: judged.days[day]!.recap, bonus: judged.days[day]!.bonus.xp }));
   const newest = recaps[0];

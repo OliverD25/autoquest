@@ -3,6 +3,7 @@ import { RuleError } from "../core/result.js";
 import { requireDate } from "../core/tasks.js";
 import { localDate } from "../core/time.js";
 import { eventsOfDay, scoredDay } from "./day.js";
+import { isNote, taskXp } from "../core/scoring.js";
 import { ruleXpOf } from "./packet.js";
 import { canonical, loadJudgements, maxBonus, saveJudgements, type JudgeAnswer } from "./store.js";
 
@@ -28,6 +29,20 @@ export async function planJudgeApply(input: JudgeAnswer & { replace?: boolean },
   if (answer.bonus.xp > limit) {
     throw new RuleError("bonus_too_high", `The bonus ${answer.bonus.xp} is above the limit ${limit} (25% of the rule XP of ${day} after farming).`);
   }
+  const notes = new Map(events.filter(isNote).map((e) => [e.id, e]));
+  const rewarded = new Set<string>();
+  for (const reward of answer.noteRewards) {
+    const note = notes.get(reward.eventId);
+    if (!note) throw new RuleError("not_a_note", `"${reward.eventId}" is not a note of ${day}. Only a win on a code project with no link can be rewarded.`);
+    if (rewarded.has(reward.eventId)) throw new RuleError("duplicate_reward", `"${reward.eventId}" is rewarded twice.`);
+    rewarded.add(reward.eventId);
+    const most = taskXp(note.data);
+    if (reward.xp > most) throw new RuleError("note_reward_too_high", `The reward ${reward.xp} for "${reward.eventId}" is above ${most}, what a normal win would give.`);
+  }
+  const given = answer.bonus.xp + answer.noteRewards.reduce((sum, r) => sum + r.xp, 0);
+  if (given > limit) {
+    throw new RuleError("bonus_and_rewards_too_high", `The bonus and the note rewards together (${given}) are above the limit ${limit} (25% of the rule XP of ${day} after farming).`);
+  }
 
   const file = await loadJudgements();
   const stored = file.days[day];
@@ -36,6 +51,7 @@ export async function planJudgeApply(input: JudgeAnswer & { replace?: boolean },
     bonus: answer.bonus,
     farming: answer.farming.length,
     questNames: answer.questNames.length,
+    noteRewards: answer.noteRewards.length,
   };
   if (stored !== undefined && canonical(stored) === canonical(answer)) {
     return { changes: [], data: { ...summary, unchanged: true } };

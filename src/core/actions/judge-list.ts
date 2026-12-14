@@ -21,6 +21,7 @@ export const judgeList = defineAction({
           bonus: j.bonus,
           questNames: j.questNames.length,
           farming: j.farming.length,
+          noteRewards: j.noteRewards,
           appliedAt: j.appliedAt,
         };
       });

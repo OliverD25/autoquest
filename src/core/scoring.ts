@@ -36,7 +36,18 @@ export function taskXp(data: Record<string, unknown>): number {
   return base + (data.onTime === true ? 10 : 0);
 }
 
-function baseXpOf(event: GameEvent, fair: boolean): number {
+/** A win on a code project with no link. It is shown everywhere and scores 0 XP unless the judge rewards it. */
+export function isNote(event: GameEvent): boolean {
+  return event.kind === "task_done" && event.data.isNote === true;
+}
+
+/** A note that earned nothing: it is no progress, so it does not count as an active day or end idleness. */
+export function silentNote(event: GameEvent, rewards?: ReadonlyMap<string, number>): boolean {
+  return isNote(event) && (rewards?.get(event.id) ?? 0) === 0;
+}
+
+function baseXpOf(event: GameEvent, fair: boolean, rewards?: ReadonlyMap<string, number>): number {
+  if (isNote(event)) return rewards?.get(event.id) ?? 0;
   if (event.kind === "task_done") return taskXp(event.data);
   if (fair && event.kind === "commit" && typeof event.data.changedLines === "number" && event.data.changedLines < TINY_COMMIT_LINES) {
     return TINY_COMMIT_XP;
@@ -65,18 +76,20 @@ export type ScoringOptions = {
   fairRulesFrom?: string;
   /** Ids of events the judge found to be farming: they score nothing. */
   farming?: ReadonlySet<string>;
+  /** XP the judge gave to notes, by event id. */
+  noteRewards?: ReadonlyMap<string, number>;
 };
 
 export function scoreEvents(events: GameEvent[], options: ScoringOptions = {}): ScoredEvent[] {
   const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
-  const days = activeDays(ordered);
+  const days = activeDays(ordered.filter((e) => !silentNote(e, options.noteRewards)));
   const commitsSeen = new Map<string, number>();
   const ruleXpSeen = new Map<string, number>();
   return ordered.map((event) => {
     const day = localDate(new Date(event.at));
     if (options.farming?.has(event.id)) return { ...event, day, baseXp: 0, bonus: 0, xp: 0 };
     const fair = options.fairRulesFrom === undefined || day >= options.fairRulesFrom;
-    let baseXp = baseXpOf(event, fair);
+    let baseXp = baseXpOf(event, fair, options.noteRewards);
     if (event.kind === "commit") {
       const key = `${event.projectId ?? ""}|${day}`;
       const n = (commitsSeen.get(key) ?? 0) + 1;

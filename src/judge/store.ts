@@ -11,6 +11,8 @@ export const answerSchema = z.object({
   questNames: z.array(z.object({ eventId: z.string().min(1), name: z.string().min(1).max(80) })),
   bonus: z.object({ xp: z.number().int().min(0), reason: z.string() }),
   farming: z.array(z.object({ eventId: z.string().min(1), reason: z.string() })),
+  /** XP for notes (wins on code projects with no link). Each is credited to the note's project. */
+  noteRewards: z.array(z.object({ eventId: z.string().min(1), xp: z.number().int().min(0), reason: z.string() })).default([]),
 });
 
 export type JudgeAnswer = z.infer<typeof answerSchema>;
@@ -34,6 +36,11 @@ export function farmingIds(file: JudgementsFile): Set<string> {
   return new Set(Object.values(file.days).flatMap((j) => j.farming.map((f) => f.eventId)));
 }
 
+/** The XP the judge gave to notes on every judged day, by event id. */
+export function noteRewardMap(file: JudgementsFile): Map<string, number> {
+  return new Map(Object.values(file.days).flatMap((j) => j.noteRewards.map((r) => [r.eventId, r.xp] as const)));
+}
+
 export function maxBonus(ruleXp: number): number {
   return Math.floor(BONUS_SHARE * ruleXp);
 }
@@ -46,5 +53,6 @@ export function canonical(answer: Omit<JudgeAnswer, "day">): string {
     questNames: byId(answer.questNames),
     bonus: answer.bonus,
     farming: byId(answer.farming),
+    noteRewards: byId(answer.noteRewards),
   });
 }

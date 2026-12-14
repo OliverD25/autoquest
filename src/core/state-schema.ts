@@ -3,6 +3,13 @@ import { growsId } from "./world.js";
 
 const effect = z.object({ id: z.string(), label: z.string(), detail: z.string() });
 
+/** How a win on a code project is backed. Absent for other work. A note is a win with no link: 0 XP unless the judge rewards it. */
+const proofFields = {
+  proof: z.enum(["link", "word"]).optional(),
+  link: z.string().optional(),
+  note: z.boolean().optional(),
+};
+
 const stateTask = z.object({
   id: z.string(),
   title: z.string(),
@@ -11,6 +18,7 @@ const stateTask = z.object({
   due: z.string().nullable(),
   minutes: z.number().nullable(),
   xp: z.number().nullable(),
+  ...proofFields,
 });
 
 const stageView = z.object({
@@ -91,6 +99,9 @@ export const stateSchema = z.object({
       title: z.string(),
       xp: z.number(),
       questName: z.string().optional(),
+      ...proofFields,
+      /** "judge" when a note earned its XP from the judge. */
+      rewarded: z.literal("judge").optional(),
     }),
   ),
   judge: z.object({ lastDay: z.string(), recap: z.string(), bonus: z.number() }).optional(),

@@ -5,11 +5,12 @@ import { ActionFailure } from "../core/result.js";
 const MAX_OUTPUT = 4 * 1024 * 1024;
 
 export const RULES = `You are the judge of AutoQuest, a game layer over the owner's real projects.
-You read the events of one finished day and decide three things.
+You read the events of one finished day and decide four things.
 Rules:
 - Base XP of every event is fixed. You never change it.
 - The bonus is a whole number from 0 up to maxBonus (25% of the day's rule XP). Give 0 when nothing stood out.
 - Mark an event as farming only when it is a commit that is tiny or empty and looks like padding. Never mark merges or milestones.
+- The packet may hold "notes". A note is something the owner says was done on a code project with no record (no link). Reward a note only when the day's records (the commits, merges and stage points of that project) make it believable. A reward is a whole number from 0 up to the note's maxXp, and the bonus and all note rewards together stay within maxBonus. Give 0 when the records do not support the note.
 - The recap is 2 to 4 plain sentences about what really moved that day.
 - Quest names are short (up to 80 characters) and playful. Name only events that deserve one.
 You see only the packet below. You have no tools and no files.`;
