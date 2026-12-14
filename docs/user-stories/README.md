@@ -11,3 +11,6 @@
 | [US-007](US-007-screen-shows-the-real-game.md) | The screen shows my real game and updates by itself | active | screen |
 | [US-008](US-008-choose-what-grows.md) | I choose what grows for a group or a project | active | world |
 | [US-009](US-009-progress-grows-in-3d.md) | My progress grows in a 3D scene I can turn and zoom | active | world |
+| [US-010](US-010-my-character-grows.md) | My character grows with my level and my habits | active | character |
+| [US-011](US-011-next-upgrade-is-a-secret.md) | The next upgrade is always a secret | active | character |
+| [US-012](US-012-change-figure-lose-nothing.md) | I change my figure and lose nothing | active | character |
