@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { figureId } from "./character.js";
 import { growsId } from "./world.js";
 
 const effect = z.object({ id: z.string(), label: z.string(), detail: z.string() });
@@ -104,6 +105,15 @@ export const stateSchema = z.object({
       rewarded: z.literal("judge").optional(),
     }),
   ),
+  /** Optional: a state file from before the character still loads. */
+  character: z
+    .object({
+      figure: figureId,
+      chosen: z.boolean(),
+      level: z.number(),
+      lines: z.array(z.object({ id: z.string(), name: z.string(), source: z.enum(["stat", "group"]), level: z.number() })),
+    })
+    .optional(),
   judge: z.object({ lastDay: z.string(), recap: z.string(), bonus: z.number() }).optional(),
   recaps: z.array(z.object({ day: z.string(), recap: z.string(), bonus: z.number() })).optional(),
 });

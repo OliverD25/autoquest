@@ -1,5 +1,6 @@
+import { DEFAULT_FIGURE, type FigureId } from "./character.js";
 import type { GameEvent } from "./events.js";
-import type { Group } from "./groups.js";
+import { DEFAULT_GROUP_ID, type Group } from "./groups.js";
 import {
   groupOfEvent,
   idleDays,
@@ -32,6 +33,8 @@ export type StateInput = {
   snapshots: Record<string, RecordsSnapshot | null>;
   fairRulesFrom?: string;
   judgements?: JudgementsFile;
+  /** The figure the owner chose; unset or null: the default. */
+  figure?: FigureId | null;
 };
 
 type StateProject = GameState["projects"][number];
@@ -186,6 +189,27 @@ export function buildState(input: StateInput, now: Date): GameState {
   const recaps = judgedDays.slice(0, 7).map((day) => ({ day, recap: judged.days[day]!.recap, bonus: judged.days[day]!.bonus.xp }));
   const newest = recaps[0];
 
+  // Stat points are plain counts (a commit is 1, a merge 3), so the XP curve is applied to the total over all projects.
+  const statTotals = projects.reduce(
+    (t, p) => ({ build: t.build + (p.stats?.build ?? 0), ship: t.ship + (p.stats?.ship ?? 0), plan: t.plan + (p.stats?.plan ?? 0), tend: t.tend + (p.stats?.tend ?? 0) }),
+    { build: 0, ship: 0, plan: 0, tend: 0 },
+  );
+  const codeGroups = new Set([DEFAULT_GROUP_ID, ...input.projects.filter((p) => p.kind === "code").map((p) => p.group)]);
+  const character: NonNullable<GameState["character"]> = {
+    figure: input.figure ?? DEFAULT_FIGURE,
+    chosen: input.figure != null,
+    level: info.level,
+    lines: [
+      ...(["build", "ship", "plan", "tend"] as const).map((id) => ({
+        id,
+        name: id[0]!.toUpperCase() + id.slice(1),
+        source: "stat" as const,
+        level: levelInfo(statTotals[id]).level,
+      })),
+      ...groups.filter((g) => !codeGroups.has(g.id)).map((g) => ({ id: g.id, name: g.name, source: "group" as const, level: g.level })),
+    ],
+  };
+
   return {
     schemaVersion: 1,
     asOf: today,
@@ -223,6 +247,7 @@ export function buildState(input: StateInput, now: Date): GameState {
         },
       ];
     }),
+    character,
     log,
     ...(newest ? { judge: { lastDay: newest.day, recap: newest.recap, bonus: newest.bonus }, recaps } : {}),
   };

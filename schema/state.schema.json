@@ -674,6 +674,64 @@
         "additionalProperties": false
       }
     },
+    "character": {
+      "type": "object",
+      "properties": {
+        "figure": {
+          "type": "string",
+          "enum": [
+            "engineer",
+            "netrunner",
+            "explorer",
+            "robot"
+          ]
+        },
+        "chosen": {
+          "type": "boolean"
+        },
+        "level": {
+          "type": "number"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "stat",
+                  "group"
+                ]
+              },
+              "level": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "source",
+              "level"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "figure",
+        "chosen",
+        "level",
+        "lines"
+      ],
+      "additionalProperties": false
+    },
     "judge": {
       "type": "object",
       "properties": {

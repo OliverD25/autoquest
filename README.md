@@ -53,6 +53,7 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `project track`, `project untrack`, `project list`, `project update`: the projects on your tracked list.
 - `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life. `group update` chooses what a group grows on the screen.
 - `world list`: the library of growing things (tower, tree, rocket, castle, ship) and what every group and project grows. A group without a choice grows a tower; a project follows its group until `project update --grows <thing>` gives it its own (`--grows default` goes back to the group).
+- `character list`, `character show`, `character choose --figure <id>`: the owner's character. `list` shows the four figures (engineer, netrunner, explorer, robot; the engineer is the default), `show` gives the figure, the level and the habit lines, `choose` picks the figure. Choosing changes nothing else. The `character` block of `state.json` is updated by the next `sync`.
 - `task add`, `task list`, `task update`, `task done`, `task drop`: your own tasks.
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.

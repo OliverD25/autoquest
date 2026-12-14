@@ -1,5 +1,6 @@
 import { loadEvents, onlyNewEvents, appendEvents, sortEvents } from "./event-log.js";
 import type { GameEvent } from "./events.js";
+import { loadFigureChoice } from "./character-store.js";
 import { loadGroups } from "./groups.js";
 import { readJson, readText, writeJsonAtomic, writeTextAtomic } from "./data-home.js";
 import { farmingIds, loadJudgements, noteRewardMap } from "../judge/store.js";
@@ -80,7 +81,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
   const options = { fairRulesFrom, farming: farmingIds(judgements), noteRewards: noteRewardMap(judgements) };
   const xpGained = totalXp(scoreEvents(all, options)) - totalXp(scoreEvents(existing, options));
 
-  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements }, now);
+  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements, figure: await loadFigureChoice() }, now);
   const text = stateText(state);
   const onDisk = await readText(STATE_FILE);
   const stateChanged = (onDisk ?? "").replace(/\r\n/g, "\n") !== text;
