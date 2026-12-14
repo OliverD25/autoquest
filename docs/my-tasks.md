@@ -9,6 +9,7 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 ## Open
 
 ### 5. Approve the plan of roadmap stage 3 'Judge and MCP tools'
+
 - **State:** Ready
 - **Kind:** decision · **Added:** 2026-12-14
 - **Why:** the nine agent tasks of stage 3 (chat tools, the judge, the quest picker) start only after your yes.
