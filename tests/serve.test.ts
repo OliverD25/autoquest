@@ -150,4 +150,47 @@ describe("autoquest serve", () => {
     expect(code).toBe(2);
     expect(out.join("\n")).toContain("8080");
   });
+
+  describe("a busy port", () => {
+    async function blocker(): Promise<{ port: number; close: () => Promise<void> }> {
+      const taken = await startServer({ port: 0, web: join(box.work, "missing-web") });
+      return { port: taken.port, close: taken.close };
+    }
+
+    it("moves up to the next free port when it may search", async () => {
+      const busy = await blocker();
+      try {
+        running = await startServer({ port: busy.port, searchUpTo: busy.port + 8, web: join(box.work, "missing-web") });
+        expect(running.port).toBeGreaterThan(busy.port);
+        expect(running.port).toBeLessThanOrEqual(busy.port + 8);
+      } finally {
+        await busy.close();
+      }
+    });
+
+    it("fails with a clear message when no port in the range is free", async () => {
+      const busy = await blocker();
+      try {
+        await expect(startServer({ port: busy.port, searchUpTo: busy.port, web: join(box.work, "missing-web") })).rejects.toThrow(/already in use/);
+      } finally {
+        await busy.close();
+      }
+    });
+
+    it("keeps to the asked port when --port is given, and says so", async () => {
+      const busy = await blocker();
+      try {
+        const out: string[] = [];
+        const code = await runCli(["serve", "--port", String(busy.port)], { write: (s) => out.push(s), json: false });
+        expect(code).toBe(2);
+        expect(out.join("\n")).toContain(`Port ${busy.port} is already in use`);
+      } finally {
+        await busy.close();
+      }
+    });
+
+    it("never lands on 8080 while searching", async () => {
+      await expect(startServer({ port: 8080, searchUpTo: 8085 })).rejects.toThrow(/8080/);
+    });
+  });
 });
