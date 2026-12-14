@@ -11,7 +11,7 @@ development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
 
 ## Every view: the top bar
 
-- Title: **autoquest://hud**.
+- Title: the Skyline logo (three rising blocks) and **autoquest://hud**. The same logo is the browser tab icon.
 - Nav links (the address after `#` is the view): **Main** (`#/`),
   **World** (`#/world`), **Session** (`#/session`). The open one is
   highlighted.
