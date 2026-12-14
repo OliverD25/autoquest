@@ -58,11 +58,21 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `state show`: print the current game state.
 - `audit list`: the newest audit lines, with `--limit`.
 - `quest next`: pick the best next quests for the minutes you have (`--minutes`, `--group`, `--limit`).
-- `win log`: write down something you already did, as a finished task that earns XP on the next sync.
+- `win log`: write down something you already did, as a finished task. See "Wins: a link or a note" below.
 - `judge run`: run the judge for a day with your own Claude Code.
-- `judge prepare`, `judge apply`, `judge list`: the data side of the daily judge. `prepare` gives one finished day as a packet. `apply` stores the judge's answer (recap, quest names, a bonus of at most 25% of the day's rule XP, farming marks). `list` shows the judged days.
+- `judge prepare`, `judge apply`, `judge list`: the data side of the daily judge. `prepare` gives one finished day as a packet. `apply` stores the judge's answer (recap, quest names, a bonus of at most 25% of the day's rule XP, farming marks, and rewards for notes). `list` shows the judged days.
 - `serve`: show the game on a web screen (see below). It is not a data command and is not an MCP tool.
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
+
+## Wins: a link or a note
+
+Code projects earn XP from records only (the constitution, rule 2). Life tasks may be reported by your word.
+
+- `autoquest win log --title "Fixed the login bug" --project demo-app --link https://example.com/pull/12`: a win on a code project **with a link** earns XP on the next sync, like any win. `--link` takes one http or https address; anything else is refused (exit 2).
+- The same win **without a link** is saved as a **note**: it shows on the screen with the mark "by word" and scores 0 XP. The command says so and names the two ways out: log it with `--link`, or let the judge reward it. A note is not an active day and does not end a project's idleness.
+- A win for a group only, or for a plain project (no code), needs no link. Your word is enough, as before.
+- The daily judge reads the day's notes in a separate section of its packet. It may reward a note only when the day's records make it believable, at most what a normal win gives, and the bonus and all note rewards together stay within the day's bonus limit. The reward counts for the note's project. Judging the day again replaces the old rewards.
+- Wins logged before this rule have no proof mark and keep their XP.
 
 ## The screen
 

@@ -20,6 +20,11 @@ const taskSchema = z.object({
   status: z.enum(["open", "done", "dropped"]),
   source: z.string().optional(),
   note: z.string().optional(),
+  /** How a win is backed. Only wins made after the rule existed carry it, so older wins keep their XP. */
+  proof: z.enum(["link", "word"]).optional(),
+  link: z.string().optional(),
+  /** A win on a code project with no link: saved and shown, but it scores 0 XP unless the judge rewards it. */
+  isNote: z.boolean().optional(),
   createdAt: z.string(),
   closedAt: z.string().nullable(),
 });
@@ -88,6 +93,10 @@ export async function taskEvents(sinceIso: string | null): Promise<GameEvent[]> 
       minutes: task.minutes ?? null,
       due: task.due ?? null,
     };
+    if (task.proof !== undefined) data.proof = task.proof;
+    if (task.link !== undefined) data.link = task.link;
+    if (task.isNote === true) data.isNote = true;
+    if (task.note !== undefined) data.note = task.note;
     if (task.due !== undefined) data.onTime = localDate(new Date(task.closedAt)) <= task.due;
     events.push({
       id: `task:${task.id}`,

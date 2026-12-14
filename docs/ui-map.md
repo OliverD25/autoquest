@@ -48,8 +48,12 @@ Panels from top to bottom:
 - **Bosses** (right): one block per active goal plan: project name, plan
   name, goal, bar, **N of M points**, **N of M tasks**. When there is none:
   **No boss fight is active**.
-- **Tasks** (right): sections **Now**, **Next**, **Done today**.
-- **Log** (right): the latest events with **+N XP**.
+- **Tasks** (right): sections **Now**, **Next**, **Done today**. A done task
+  on a code project shows the same marks: **Proof**, **by word**, **judge**.
+- **Log** (right): the latest events with **+N XP**. A win on a code project
+  also shows its proof: a chip **Proof** (opens the link) when it has one, the
+  mark **by word** with **+0 XP** on a note (a win with no link), and the mark
+  **judge** with its XP on a note the judge rewarded.
 - **Judge recap · <day>**: the judge's recap and **+N XP bonus**. Shown only
   when a recap exists.
 

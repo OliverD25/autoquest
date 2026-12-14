@@ -2,6 +2,7 @@ import { h, type Child } from "../dom.js";
 import { IDLE_DAYS, formatTime, groupName, percent, plural, projectName } from "../format.js";
 import type { Boss, GameState, Group, StateTask } from "../types.js";
 import { groupHref, projectHref } from "../router.js";
+import { safeHref } from "../format.js";
 import { pressable, stretchLink } from "./click.js";
 import { bar } from "./project-card.js";
 
@@ -56,6 +57,22 @@ export function effectsPanel(state: GameState): HTMLElement {
   );
 }
 
+type Proof = { proof?: "link" | "word"; link?: string; note?: boolean; rewarded?: "judge" };
+
+/**
+ * Marks of a win on a code project: a Proof chip when it has a link, "by word" on a note that earned nothing,
+ * and "judge" on a note the judge rewarded.
+ */
+export function proofMarks(item: Proof): HTMLElement | null {
+  const href = safeHref(item.link);
+  const marks = [
+    href ? h("a", { class: "linkbtn", href, target: "_blank", rel: "noopener noreferrer" }, "Proof") : null,
+    item.note && !item.rewarded ? h("span", { class: "tag word", title: "No link, so no XP unless the judge rewards it" }, "by word") : null,
+    item.rewarded ? h("span", { class: "tag judge", title: "The judge gave this note its XP" }, "judge") : null,
+  ].filter((m): m is HTMLElement => m !== null);
+  return marks.length > 0 ? h("div", { class: "marks" }, marks) : null;
+}
+
 function groupItem(group: Group, active: boolean, onPick: (id: string | null) => void): HTMLElement {
   const idle = group.idleDays !== null && group.idleDays >= IDLE_DAYS;
   const tile = h(
@@ -81,7 +98,7 @@ function taskLine(state: GameState, task: StateTask): HTMLElement {
     "div",
     { class: "list-item clickable item" },
     h("div", {}, h("div", {}, stretchLink(href, task.title)), h("div", { class: "muted" }, parts.filter(Boolean).join(" · "))),
-    task.xp !== null ? h("span", { class: "xp" }, `+${task.xp}`) : null,
+    h("div", { class: "marks" }, proofMarks(task), task.xp !== null ? h("span", { class: "xp" }, `+${task.xp}`) : null),
   );
 }
 
@@ -141,7 +158,7 @@ export function logPanel(state: GameState): HTMLElement {
               h("div", {}, e.projectId ? stretchLink(projectHref(e.projectId), projectName(state, e.projectId)) : h("span", { class: "muted" }, projectName(state, e.projectId)), " ", e.questName ?? e.title),
               h("div", { class: "muted" }, e.questName ? `${e.title} · ${formatTime(e.at)}` : formatTime(e.at)),
             ),
-            h("span", { class: "xp" }, `+${e.xp} XP`),
+            h("div", { class: "marks" }, proofMarks(e), h("span", { class: "xp" }, `+${e.xp} XP`)),
           ),
         )),
   );

@@ -199,3 +199,8 @@ h1, h2, h3 { margin: 0; }
   .clickable { min-height: 40px; }
   .chip, .linkbtn { min-height: 40px; display: inline-flex; align-items: center; }
 }
+
+.marks { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.marks .marks { display: contents; }
+.tag.word { color: var(--muted); }
+.tag.judge { color: var(--accent); }

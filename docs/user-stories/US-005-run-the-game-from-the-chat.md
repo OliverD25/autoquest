@@ -10,7 +10,7 @@ Source: the owner's words in the chat, 2026-12-14 (planning of roadmap stage 3)
 
 - [ ] Every CLI command has an MCP tool with the same input and the same result.
 - [ ] "Track this repo" and "stop tracking" work from the chat and show in `project list`.
-- [ ] `win log` records a finished thing in one step and its XP shows after the next sync.
+- [ ] `win log` records a finished thing in one step. Its XP shows after the next sync; for a code project it needs a link, and without one the win is saved as a note with 0 XP that the judge may reward.
 - [ ] Every change made from the chat is written to the change log.
 
 ## History

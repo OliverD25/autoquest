@@ -47,7 +47,7 @@ export const judgeRun = defineAction({
     if (ctx.dryRun) {
       return {
         changes: [],
-        data: { day, ran: false, promptLength: prompt.length, packet: { events: packet.events.length, ruleXp: packet.ruleXp, maxBonus: packet.maxBonus, alreadyJudged } },
+        data: { day, ran: false, promptLength: prompt.length, packet: { events: packet.events.length, notes: packet.notes.length, ruleXp: packet.ruleXp, maxBonus: packet.maxBonus, alreadyJudged } },
       };
     }
 
