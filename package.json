@@ -8,7 +8,8 @@
     "node": ">=22"
   },
   "bin": {
-    "autoquest": "dist/doors/cli.js"
+    "autoquest": "dist/doors/cli.js",
+    "autoquest-mcp": "dist/doors/mcp.js"
   },
   "scripts": {
     "lint": "eslint .",
@@ -16,11 +17,13 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "autoquest": "tsx src/doors/cli.ts",
+    "mcp": "tsx src/doors/mcp.ts",
     "schema": "tsx scripts/gen-schema.ts",
     "demo": "tsx scripts/demo.ts",
     "check:personal": "tsx scripts/check-no-personal-data.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "commander": "^15.1.0",
     "zod": "^4.6.7"
   },

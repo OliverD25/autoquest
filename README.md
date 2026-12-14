@@ -56,6 +56,28 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `audit list`: the newest audit lines, with `--limit`.
 - `describe`: the list of commands. `describe "project track"` shows one command in detail.
 
+## Chat tools (MCP)
+
+`autoquest-mcp` is a stdio MCP server. Every command of the CLI is one tool: the command id with the dot
+replaced by an underscore (`project.list` becomes `project_list`). Tools that change data take an optional
+`dry_run` flag. Each tool returns the same JSON result as the CLI.
+
+Copy `.mcp.json.example` to `.mcp.json` and fill in the placeholders:
+
+```json
+{
+  "mcpServers": {
+    "autoquest": {
+      "command": "npx",
+      "args": ["tsx", "<path to autoquest>/src/doors/mcp.ts"],
+      "env": { "AUTOQUEST_HOME": "<your data folder>" }
+    }
+  }
+}
+```
+
+After `pnpm build`, `node <path to autoquest>/dist/doors/mcp.js` runs the same server.
+
 ## License
 
 MIT
