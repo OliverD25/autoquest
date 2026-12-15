@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { figureRecordId } from "../src/core/looks.js";
+import { clearLooks, installLooks } from "../web/src/looks/store.js";
+import { installMadeUpLooks } from "./helpers-looks.js";
 import { figureChoice } from "../web/src/character/choice.js";
 import { cameraDistance, tileFraming } from "../web/src/character/framing.js";
 import { APPROVED_MAX, DESIGNED_MAX, figureBoxes, PAL, plateBoxes, visualLevel } from "../web/src/character/figures.js";
@@ -10,6 +11,8 @@ import { currentRoute, ROUTES } from "../web/src/router.js";
 import type { GameState } from "../web/src/types.js";
 
 const FIGURES = ["engineer", "netrunner", "explorer", "robot"] as const;
+
+beforeEach(installMadeUpLooks);
 
 const stateWith = (character: GameState["character"], level = 12): GameState => ({ player: { level }, character }) as unknown as GameState;
 
@@ -56,38 +59,24 @@ describe("figure blocks", () => {
 });
 
 describe("later levels", () => {
-  const BIG_CHANGE = 6;
-
-  it("exist for every figure, each one changing the blocks", () => {
-    for (const kind of FIGURES) {
-      for (let level = APPROVED_MAX + 1; level <= DESIGNED_MAX; level++) {
-        expect(JSON.stringify(figureBoxes(kind, level)), `${kind} ${level}`).not.toBe(JSON.stringify(figureBoxes(kind, level - 1)));
-      }
-    }
+  it("come from the records this page holds, applied in order", () => {
+    const three = figureBoxes("engineer", 3);
+    const five = figureBoxes("engineer", 5);
+    expect(five.length).toBe(three.length + 2);
+    expect(five.filter((b) => b.t === "torso").every((b) => b.c === "#654321")).toBe(true);
+    expect(figureBoxes("engineer", 10).some((b) => b.t === "test-9")).toBe(false);
+    expect(upgradeName("engineer", 12)).toBe("Test step 12");
+    expect(upgradeName("engineer", 2)).toBe("Wrench");
   });
 
-  it("make every fifth level a big change", () => {
-    const key = (b: { x: number; y: number; z: number; w: number; d: number; h: number; c: string }) => `${b.x},${b.y},${b.z},${b.w},${b.d},${b.h},${b.c}`;
+  it("stop at the first level the page has no record of, and have no name there", () => {
+    clearLooks();
     for (const kind of FIGURES) {
-      for (let level = 5; level <= DESIGNED_MAX; level += 5) {
-        const before = new Set(figureBoxes(kind, level - 1).map(key));
-        const after = new Set(figureBoxes(kind, level).map(key));
-        const changed = [...after].filter((k) => !before.has(k)).length + [...before].filter((k) => !after.has(k)).length;
-        expect(changed, `${kind} ${level}`).toBeGreaterThanOrEqual(BIG_CHANGE);
-      }
+      expect(figureBoxes(kind, 25)).toEqual(figureBoxes(kind, 3));
+      expect(upgradeName(kind, 25)).toBe("");
     }
-  });
-
-  it("have a short name each, different within a figure", () => {
-    for (const kind of FIGURES) {
-      const names = Array.from({ length: DESIGNED_MAX }, (_, i) => upgradeName(kind, i + 1));
-      expect(new Set(names).size, kind).toBe(DESIGNED_MAX);
-      for (const name of names.slice(APPROVED_MAX)) {
-        const words = name.trim().split(/\s+/).length;
-        expect(words, `${kind}: a name of ${words} words`).toBeGreaterThanOrEqual(2);
-        expect(words, `${kind}: a name of ${words} words`).toBeLessThanOrEqual(4);
-      }
-    }
+    installLooks({ [figureRecordId("robot", 4)]: { name: "Only four", add: [] }, [figureRecordId("robot", 6)]: { name: "Six", add: [{ x: 0, y: 0, z: 9, w: 1, d: 1, h: 1, c: "#000000" }] } });
+    expect(figureBoxes("robot", 25)).toEqual(figureBoxes("robot", 4));
   });
 
   it("frame a tile so the figure stays inside, however big it grows", () => {
@@ -96,25 +85,6 @@ describe("later levels", () => {
       const big = tileFraming(figureBoxes(kind, DESIGNED_MAX));
       expect(big.distance).toBeGreaterThanOrEqual(small.distance);
       expect(big.centre.every(Number.isFinite)).toBe(true);
-    }
-  });
-
-  it("are named nowhere in the docs or the README", () => {
-    const files: string[] = ["README.md"];
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else files.push(path);
-      }
-    };
-    walk("docs");
-    const text = files.map((f) => readFileSync(f, "utf8").toLowerCase()).join("\n");
-    for (const kind of FIGURES) {
-      for (let level = APPROVED_MAX + 1; level <= DESIGNED_MAX; level++) {
-        const name = upgradeName(kind, level).toLowerCase();
-        expect(text.includes(name), `the name of ${kind} level ${level} appears in docs/ or README.md`).toBe(false);
-      }
     }
   });
 });
@@ -228,11 +198,10 @@ describe("which figure to show", () => {
     expect(figureChoice(state, "?demo=1&flevel=2").level).toBe(2);
   });
 
-  it("draws any level for agents only on the dev server", () => {
+  it("has no address that draws a level the character has not reached", () => {
     const state = stateWith({ figure: "robot", chosen: true, level: 9, lines: [] });
-    expect(figureChoice(state, "?spoil=1&figure=explorer&flevel=30", true)).toEqual({ figure: "explorer", level: 30, truth: 9, mode: "spoil" });
-    expect(figureChoice(state, "?spoil=1&figure=explorer&flevel=30", false)).toEqual({ figure: "robot", level: 9, truth: 9, mode: "live" });
-    expect(figureChoice(state, "?spoil=1&demo=1&flevel=30", false).level).toBe(3);
+    expect(figureChoice(state, "?spoil=1&figure=explorer&flevel=30")).toEqual({ figure: "robot", level: 9, truth: 9, mode: "live" });
+    expect(figureChoice(state, "?spoil=1&demo=1&flevel=30").level).toBe(3);
   });
 });
 

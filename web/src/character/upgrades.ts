@@ -1,6 +1,6 @@
 import type { FigureId } from "../../../src/core/character.js";
-import { APPROVED_MAX, DESIGNED_MAX, PAL } from "./figures.js";
-import { secretLevels } from "./secret/index.js";
+import { figureStep } from "../looks/store.js";
+import { APPROVED_MAX, DESIGNED_MAX } from "./figures.js";
 
 /** The names of the approved first upgrades, one per level. */
 export const UPGRADE_NAMES: Record<FigureId, string[]> = {
@@ -13,7 +13,7 @@ export const UPGRADE_NAMES: Record<FigureId, string[]> = {
 /** The name of one level's upgrade. Callers show it only once that level is revealed. */
 export function upgradeName(figure: FigureId, level: number): string {
   if (level <= APPROVED_MAX) return UPGRADE_NAMES[figure][level - 1] ?? "";
-  return secretLevels(figure, PAL[figure])[level - APPROVED_MAX - 1]?.name ?? "";
+  return figureStep(figure, level)?.name ?? "";
 }
 
 export type UpgradeSlot = { level: number; state: "revealed" | "next" | "locked"; big: boolean; name?: string };

@@ -6,7 +6,7 @@ import { groupName } from "../format.js";
 import type { GameState } from "../types.js";
 import { focusHash } from "../router.js";
 import { nextExtraLine } from "./extras-levels.js";
-import { applySpoil, extrasMode, isDemo } from "./extras-mode.js";
+import { isDemo } from "./extras-mode.js";
 import { crumbs, focusUp, LIFE, sameFocus, type Focus } from "./focus.js";
 import { buildModel } from "./model.js";
 import { WorldScene } from "./scene.js";
@@ -90,7 +90,7 @@ export function createWorld(): WorldHandle {
   return {
     element,
     update: (next) => {
-      state = applySpoil(next, extrasMode());
+      state = next;
       scene.setModel(buildModel(state));
       const current = focus;
       if (current.level !== "life" && !state.groups.some((g) => g.id === current.groupId)) focus = LIFE;

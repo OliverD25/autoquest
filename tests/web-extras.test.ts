@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { describeChange, toastLines } from "../web/src/changes.js";
 import { EXTRA_LEVELS, nextExtraLevel, nextExtraLine, pendingExtras, popScale, unlockedExtras } from "../web/src/world/extras-levels.js";
-import { applySpoil, parseExtrasMode } from "../web/src/world/extras-mode.js";
+import { parseExtrasMode } from "../web/src/world/extras-mode.js";
 import { markRevealed, revealedLevel } from "../web/src/world/extras-store.js";
 
 function fakeStorage(): void {
@@ -72,35 +72,14 @@ describe("revealed levels in the browser", () => {
 });
 
 describe("extras mode", () => {
-  it("draws nothing in demo mode, even in the dev server", () => {
-    expect(parseExtrasMode("?demo=1", false)).toEqual({ kind: "off" });
-    expect(parseExtrasMode("?demo=1", true)).toEqual({ kind: "off" });
+  it("draws nothing in demo mode", () => {
+    expect(parseExtrasMode("?demo=1")).toEqual({ kind: "off" });
   });
 
-  it("is normal by default", () => {
-    expect(parseExtrasMode("", false)).toEqual({ kind: "normal" });
-    expect(parseExtrasMode("?theme=minimal", true)).toEqual({ kind: "normal" });
-  });
-
-  it("allows the review path in the dev server only", () => {
-    expect(parseExtrasMode("?spoil=1", true)).toEqual({ kind: "spoil", only: null });
-    expect(parseExtrasMode("?spoil=1&kind=ship&tlevel=20", true)).toEqual({ kind: "spoil", only: { thing: "ship", level: 20 } });
-    expect(parseExtrasMode("?spoil=1", false)).toEqual({ kind: "normal" });
-    expect(parseExtrasMode("?spoil=1&kind=ship&tlevel=20&demo=1", false)).toEqual({ kind: "off" });
-  });
-
-  it("shrinks the state to one thing for a one-thing review", () => {
-    const state = {
-      groups: [{ id: "g1" }, { id: "g2" }],
-      projects: [{ id: "p1", name: "One", group: "g1", grows: "tower", level: 3, effects: [{ id: "rusty" }] }],
-      bosses: [{ projectId: "p1" }],
-    } as never;
-    const out = applySpoil(state, { kind: "spoil", only: { thing: "castle", level: 25 } });
-    expect(out.projects).toHaveLength(1);
-    expect(out.projects[0]).toMatchObject({ grows: "castle", level: 25, effects: [] });
-    expect(out.groups).toHaveLength(1);
-    expect(out.bosses).toEqual([]);
-    expect(applySpoil(state, { kind: "normal" })).toBe(state);
+  it("is normal otherwise, and has no address that shows more", () => {
+    expect(parseExtrasMode("")).toEqual({ kind: "normal" });
+    expect(parseExtrasMode("?theme=minimal")).toEqual({ kind: "normal" });
+    expect(parseExtrasMode("?spoil=1&kind=ship&tlevel=20")).toEqual({ kind: "normal" });
   });
 });
 

@@ -10,7 +10,6 @@ import { isBigLevel, nextUpgradeText, revealLine, slotLabel, upgradeSlots, type 
 import { itemPicture } from "../components/item-picture.js";
 import { bar } from "../components/project-card.js";
 import { panel } from "../components/panels.js";
-import { DEV } from "../dev.js";
 import { clear, h } from "../dom.js";
 import type { GameState } from "../types.js";
 
@@ -31,7 +30,7 @@ function slotNode(slot: UpgradeSlot, flip: boolean): HTMLElement {
 /** The parts of the view that change while the levels play. */
 type Live = { row: HTMLElement; next: HTMLElement; line: HTMLElement; skip: HTMLElement; flash: HTMLElement; items: HTMLElement };
 
-/** What the panel of items needs to know: the lines, and whether items may show at all (demo and spoil show none). */
+/** What the panel of items needs to know: the lines, and whether items may show at all (demo shows none). */
 type ItemsContext = { lines: ItemLine[]; revealed: () => Record<string, number>; hidden: boolean };
 
 function fillItems(box: HTMLElement, ctx: ItemsContext): void {
@@ -73,7 +72,7 @@ function fill(live: Live, ctx: ItemsContext, figure: FigureId, shown: number, pl
 
 export function characterView(state: GameState): HTMLElement {
   const { player } = state;
-  const choice = figureChoice(state, location.search, DEV);
+  const choice = figureChoice(state, location.search);
   const live = choice.mode === "live";
   const lines: ItemLine[] = (state.character?.lines ?? []).map(({ id, name, level }) => ({ id, name, level }));
   const shown = live ? syncReveal(choice.figure, choice.truth, lines) : visualLevel(choice.level);

@@ -100,6 +100,8 @@ Add `?demo=1` to the address to see made-up demo data instead of your game. It i
 
 The look is a theme: one CSS file in `web/src/themes`. `?theme=<id>` picks one and the browser remembers it.
 
+Later upgrades are a surprise: their looks sit in `packs/looks.pack`, one compressed and encrypted record per look, and the screen gets a look from `GET /api/looks` only once the game state has earned it. The key is in the engine's source (`src/core/looks-pack.ts`), so the pack stops a look from being read by accident or by browsing the repo, but not someone who sets out to open it.
+
 To work on the screen itself, run `autoquest serve` in one terminal and `pnpm web:dev` in another, then open `http://127.0.0.1:8091`. The dev server reloads on every edit and forwards `/api` to port 8090. `pnpm build` builds the engine and the screen into `dist`.
 
 ## Chat tools (MCP)

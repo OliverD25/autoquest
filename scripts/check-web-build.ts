@@ -1,23 +1,45 @@
 /**
- * Runs after the web build: the dev-only contact sheets of the later character levels and the habit items must not be in the production
- * bundle. The spoil view itself is switched off there by `import.meta.env.DEV` (web/src/dev.ts), which the unit tests
- * cover through figureChoice's `dev` argument.
+ * Runs at the end of `pnpm build`. The later looks are sealed in packs/looks.pack and reach the browser only from the server,
+ * once earned (GET /api/looks). This check fails the build when:
+ * - a folder named `secret` is back under web/src (readable looks in the public repo);
+ * - the browser bundle holds look data: a record id, a figure step, an extra's number form, or the old review sheets;
+ * - the pack is missing where `autoquest serve` looks for it.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const dir = join("dist", "web", "assets");
-const MARKERS = ["data-sheet-ready", "sheet-levels", "sheet-item-", "sheet-scene"];
+const problems: string[] = [];
 
-if (!existsSync(dir)) {
-  console.error(`No ${dir}: run the web build first.`);
+function folders(dir: string): string[] {
+  return readdirSync(dir)
+    .map((name) => join(dir, name))
+    .filter((path) => statSync(path).isDirectory())
+    .flatMap((path) => [path, ...folders(path)]);
+}
+
+for (const dir of folders(join("web", "src"))) {
+  if (dir.split(/[\\/]/).pop()?.toLowerCase() === "secret") problems.push(`${dir}: a folder named "secret" under web/src; later looks belong in the private looks repo`);
+}
+
+const assets = join("dist", "web", "assets");
+const MARKERS: Array<[string, RegExp]> = [
+  ["a review sheet", /data-sheet-ready|sheet-levels|sheet-item-|sheet-scene/],
+  ["a record id", /["'`](figure|item|extra):[a-z-]+:\d+["'`]/],
+  ["a look defined in code (a figure step, an item tier or an extra)", /\{\s*name:[^,{}]{1,80},\s*(add|drop|paint|boxes|make|plain):/],
+  ["an extra part with numbers that depend on the thing", /\[\s*"[+*\-/]"\s*,\s*"(top|half|height|width|level)"/],
+];
+if (!existsSync(assets)) problems.push(`No ${assets}: run the web build first.`);
+else {
+  for (const file of readdirSync(assets).filter((f) => f.endsWith(".js"))) {
+    const text = readFileSync(join(assets, file), "utf8");
+    for (const [what, pattern] of MARKERS) if (pattern.test(text)) problems.push(`${file}: holds ${what}`);
+  }
+}
+
+if (!existsSync(join("packs", "looks.pack"))) problems.push("No packs/looks.pack: `autoquest serve` would show only the public looks.");
+
+if (problems.length > 0) {
+  console.error(`Web build check failed:\n${problems.join("\n")}`);
   process.exit(1);
 }
-const hits = readdirSync(dir)
-  .filter((f) => f.endsWith(".js"))
-  .flatMap((f) => MARKERS.filter((m) => readFileSync(join(dir, f), "utf8").includes(m)).map((m) => `${f}: ${m}`));
-if (hits.length > 0) {
-  console.error(`The production build holds the dev-only character sheets:\n${hits.join("\n")}`);
-  process.exit(1);
-}
-console.log("Web build check: no dev-only character sheets in the bundle.");
+console.log("Web build check: no later looks in the bundle, no secret folder, the looks pack is in place.");

@@ -2,7 +2,6 @@ import { figureChoice } from "../character/choice.js";
 import { visualLevel } from "../character/figures.js";
 import { hasNewItem, readItems } from "../character/items-state.js";
 import { hasNewUpgrade, readRevealed, shownLevel } from "../character/reveal.js";
-import { DEV } from "../dev.js";
 import { pressable } from "./click.js";
 import { h } from "../dom.js";
 import type { GameState } from "../types.js";
@@ -15,7 +14,7 @@ const images = new Map<string, string>();
  * It draws only the figure at what this browser has revealed; a level or an item above that shows a mark, never the upgrade itself.
  */
 export function characterTile(state: GameState): HTMLElement {
-  const { figure, level, truth, mode } = figureChoice(state, location.search, DEV);
+  const { figure, level, truth, mode } = figureChoice(state, location.search);
   const revealed = mode === "live" ? readRevealed() : 0;
   const shown = mode === "live" ? Math.max(1, shownLevel(truth, revealed)) : visualLevel(level);
   const lines = (state.character?.lines ?? []).map(({ id, name, level }) => ({ id, name, level }));
