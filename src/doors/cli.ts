@@ -33,7 +33,7 @@ function addCommand(root: Command, entry: ActionEntry, io: Io, setExit: (n: numb
     if (entry.positional && typeof args[0] === "string") input[entry.positional] ??= args[0];
     const { result, exitCode } = await runAction(entry, input, { dryRun: dryRun === true, door: "cli" });
     const asJson = json === true || io.json;
-    io.write(asJson ? JSON.stringify(result) : formatHuman(result));
+    io.write(asJson ? JSON.stringify(result) : result.ok && entry.human && !result.dry_run ? entry.human(result) : formatHuman(result));
     setExit(exitCode);
   });
 }

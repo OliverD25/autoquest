@@ -33,6 +33,8 @@ export type ActionEntry = {
   positional?: string;
   /** What the audit line stores in place of the full changes list. */
   auditSummary?: (result: SuccessResult) => unknown;
+  /** Text for a person at a terminal, used instead of the generic dump. `--json` is never changed. */
+  human?: (result: SuccessResult) => string;
   handler: (input: unknown, ctx: ActionContext) => Promise<Outcome>;
 };
 
@@ -47,6 +49,7 @@ export function defineAction<S extends z.ZodObject>(def: {
   cliPath?: string;
   positional?: string;
   auditSummary?: (result: SuccessResult) => unknown;
+  human?: (result: SuccessResult) => string;
   handler: (input: z.infer<S>, ctx: ActionContext) => Promise<Outcome> | Outcome;
 }): ActionEntry {
   return {

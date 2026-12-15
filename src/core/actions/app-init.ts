@@ -38,6 +38,15 @@ export const appInit = defineAction({
     const d = result.data as { project: { id: string }; alreadyTracked: boolean; xpGained: number };
     return { project: d.project.id, alreadyTracked: d.alreadyTracked, xpGained: d.xpGained };
   },
+  human: (result) => {
+    const d = result.data as { dataHome: string; project: { name: string }; player: { level: number; xp: number } | null; next: string[] };
+    return [
+      `Data home: ${d.dataHome}`,
+      `Tracking ${d.project.name} (level ${d.player?.level ?? 0}, ${d.player?.xp ?? 0} XP)`,
+      `Next: ${d.next[0]}`,
+      `Then open ${d.next[1]}`,
+    ].join("\n");
+  },
   async handler(input, ctx) {
     const folder = resolve(input.project);
     if (!isDirectory(folder)) throw new RuleError("path_not_a_directory", `The folder "${folder}" does not exist.`);

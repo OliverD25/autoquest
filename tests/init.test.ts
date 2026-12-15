@@ -94,4 +94,16 @@ describe("app.init", () => {
     expect(code).toBe(0);
     expect(JSON.parse(out.join("\n"))).toMatchObject({ ok: true, action: "app.init", data: { project: { id: "cli-site" } } });
   });
+
+  it("prints four short lines for a person, and keeps --json unchanged", async () => {
+    const dir = gitFolder("human-site");
+    const out: string[] = [];
+    expect(await runCli(["init", "--project", dir], { write: (s) => out.push(s), json: false })).toBe(0);
+    const lines = out.join("\n").split("\n");
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toBe(`Data home: ${box.home}`);
+    expect(lines[1]).toMatch(/^Tracking human-site \(level \d+, \d+ XP\)$/);
+    expect(lines.slice(2)).toEqual(["Next: autoquest serve", "Then open http://127.0.0.1:8090"]);
+  });
 });
+
