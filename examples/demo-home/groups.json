@@ -2,7 +2,7 @@
   "version": 1,
   "groups": [
     { "id": "software", "name": "Software", "addedAt": "2026-12-01T09:00:00.000Z" },
-    { "id": "health", "name": "Health", "addedAt": "2026-12-01T09:00:00.000Z" },
-    { "id": "life", "name": "Life", "addedAt": "2026-12-01T09:00:00.000Z" }
+    { "id": "health", "name": "Health", "grows": "tree", "addedAt": "2026-12-01T09:00:00.000Z" },
+    { "id": "life", "name": "Life", "grows": "ship", "addedAt": "2026-12-01T09:00:00.000Z" }
   ]
 }

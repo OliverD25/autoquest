@@ -17,6 +17,7 @@
     "src",
     "tests",
     "scripts",
+    "examples",
     "vitest.config.ts",
     "eslint.config.js",
     "web/vite.config.ts"

@@ -19,7 +19,9 @@ async function act(name: string, input: Record<string, unknown>, now: Date) {
 }
 
 /** Runs the demo in a temp copy of examples/demo-home. Nothing is written inside the repo. */
-export async function runDemo(now: Date = new Date()): Promise<{ home: string; state: GameState; syncs: unknown[] }> {
+export type DemoReader = { id: string; title: string; needs: string; on: boolean; reason?: string };
+
+export async function runDemo(now: Date = new Date()): Promise<{ home: string; state: GameState; syncs: unknown[]; readers: DemoReader[] }> {
   const home = mkdtempSync(join(tmpdir(), "autoquest-demo-"));
   cpSync(join(root, "examples", "demo-home"), home, { recursive: true });
   const saved = { home: process.env.AUTOQUEST_HOME, ceiling: process.env.GIT_CEILING_DIRECTORIES };
@@ -33,9 +35,13 @@ export async function runDemo(now: Date = new Date()): Promise<{ home: string; s
     await act("tool.add", { id: "pocket-kit", name: "Pocket kit", home: "demo-shop", ruleFile: "kit/index.js" }, now);
     await act("tool.use", { id: "pocket-kit", project: "demo-blog" }, now);
     await act("tool.use", { id: "pocket-kit", name: "Side quest" }, now);
+    // A second tool at level 0: it is used by Demo Shop, but no proof file exists there yet.
+    await act("tool.add", { id: "chart-widget", name: "Chart widget", home: "demo-blog", ruleFile: "charts/index.js" }, now);
+    await act("tool.use", { id: "chart-widget", project: "demo-shop" }, now);
     const syncs = [await act("sync.run", {}, now), await act("sync.run", {}, now)];
     const state = (await act("state.show", {}, now)) as GameState;
-    return { home, state, syncs };
+    const readers = ((await act("reader.list", {}, now)) as { readers: DemoReader[] }).readers;
+    return { home, state, syncs, readers };
   } finally {
     for (const [key, value] of [
       ["AUTOQUEST_HOME", saved.home],

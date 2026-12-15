@@ -1,4 +1,5 @@
 import type { ActionEntry } from "./action.js";
+import { appInit } from "./actions/app-init.js";
 import { createDescribe } from "./actions/app-describe.js";
 import { auditList } from "./actions/audit-list.js";
 import { groupAdd } from "./actions/group-add.js";
@@ -41,6 +42,7 @@ import { nudgeRun } from "./actions/nudge-run.js";
 import { readerList } from "./actions/reader-list.js";
 
 export const registry: ActionEntry[] = [
+  appInit,
   projectTrack,
   projectUntrack,
   projectList,

@@ -8,7 +8,7 @@ lists, Notion boards), turns real progress into XP, quests and boss fights,
 and shows it on a themeable screen. You talk to it through an AI agent
 (Claude Code) or its command line. You never fill in forms.
 
-Status: the engine core works (tracked list, groups, own tasks, sync, game state file). The web screen and the MCP tools are not built yet.
+Status: the engine, the CLI, the MCP tools and the web screen work. The first run takes one command (see "Quick start").
 
 ## Principles
 
@@ -24,32 +24,64 @@ Status: the engine core works (tracked list, groups, own tasks, sync, game state
 
 ## Quick start
 
-You need Node 22 or newer and pnpm.
+You need three programs: Node.js 22 or newer, pnpm and git. You need no key, no account and no paid service. Plan about 5 minutes.
 
-1. Clone the repo and go into the folder.
-2. Run `pnpm install`.
-3. Run `pnpm build`.
-4. Run `pnpm demo`. It copies made-up example data to a temporary folder, runs two syncs and prints a short summary. It writes nothing inside the repo.
+1. Get the code and build it:
 
-To use it with your own projects:
+```
+git clone https://github.com/OliverD25/autoquest.git
+cd autoquest
+pnpm install
+pnpm build
+```
 
-1. Choose a private folder for your data, outside this repo. Set it once per terminal:
-   `export AUTOQUEST_HOME=~/autoquest-data`
-   Without it, AutoQuest uses `~/.autoquest`.
-2. Track one of your own folders. The path must be absolute:
-   `pnpm autoquest project track --name "My app" --path /full/path/to/my-app`
-3. Read the folder and write the game state:
-   `pnpm autoquest sync`
-4. Look at the result: `pnpm autoquest state show`
+2. Make your game from one of your own git folders. Change `../my-app` to the path of a folder that is a git repository (a relative path is fine, or a full path such as `C:\code\my-app`):
 
-After `pnpm build` you can also run the built command: `node dist/doors/cli.js sync`.
+```
+pnpm autoquest init --project ../my-app
+```
 
-Your data stays in the private folder: the tracked list, your tasks, the event log, the audit log and `state.json`. The shape of `state.json` is in `schema/state.schema.json`.
+This works the same in PowerShell, cmd and bash. It makes the data home (your private game folder, `.autoquest` in your home folder), tracks your folder, reads its last 30 days of git history and prints your level. Then it tells you the next step. Run it again any time: it is safe, and it only adds new progress. A new or quiet project starts at level 0. Levels come from real work, so they grow as you commit.
+
+3. Show the game on a web screen:
+
+```
+pnpm autoquest serve
+```
+
+Open `http://127.0.0.1:8090` in a browser. If that port is busy, the command prints the address it uses. Press Ctrl+C to stop.
+
+Every command can also run as `node dist/doors/cli.js <command>` after `pnpm build`.
+
+To keep your data somewhere else, set `AUTOQUEST_HOME` before you run the commands. In bash: `export AUTOQUEST_HOME=~/autoquest-data`. In PowerShell: `$env:AUTOQUEST_HOME = "$HOME\autoquest-data"`.
+### Try the demo first
+
+The demo uses made-up data and never touches your folders or your data home.
+
+```
+pnpm demo
+```
+
+It prints a summary of a made-up game: groups, projects with stages and next steps, a boss, your own tasks, the character, shared tools and the readers. For the screen, run step 3 and open `http://127.0.0.1:8090/?demo=1`. The examples are explained in [examples/README.md](examples/README.md).
+
+### What is optional
+
+The steps above need nothing else. These extras are optional, and each one is off until you set it up:
+
+- **Claude Code** runs the daily judge (`judge run`) and lets you talk to the game in a chat through the MCP tools (see "Chat tools").
+- **`gh`** (the GitHub tool, signed in) adds merged pull requests as a source.
+- **A Notion token** adds Notion desk cards as a source.
+- **Telegram** sends the one-message reminder (see "Reminders").
+
+A source that is off is normal. The sync adds one calm line to its notes and goes on. See "Sources".
+
+Your data stays in the data home: the tracked list, your tasks, the event log, the audit log and `state.json`. The shape of `state.json` is in `schema/state.schema.json`.
 
 ## Commands
 
 Every command accepts `--json`. Every command that changes data accepts `--dry-run`, which shows the result and saves nothing. Exit codes: 0 done, 1 failed, 2 refused by a rule.
 
+- `init --project <git folder> [--name <name>]`: the first run in one command. It makes the data home, tracks the folder, syncs and says what to run next.
 - `project track`, `project untrack`, `project list`, `project update`: the projects on your tracked list.
 - `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life. `group update` chooses what a group grows on the screen.
 - `world list`: the library of growing things (tower, tree, rocket, castle, ship) and what every group and project grows. A group without a choice grows a tower; a project follows its group until `project update --grows <thing>` gives it its own (`--grows default` goes back to the group).
@@ -157,6 +189,12 @@ Give it the bot token and chat id in one of two ways. The environment variables 
 
 Try it first with `autoquest nudge run --dry-run`: it shows the message and the project and sends nothing. Options: `--days <1-60>` (default 3), `--minutes <n>` (default 30). Run it from a daily schedule if you want a real reminder.
 <!-- end nudge -->
+## Guides
+
+- [Write a theme](docs/guides/write-a-theme.md) and [write a reader](docs/guides/write-a-reader.md).
+- [Contributing](CONTRIBUTING.md): the six checks and the public repo rule.
+- [Agent guide](docs/agent-guide.md): how an agent uses the tools.
+
 ## License
 
 MIT
