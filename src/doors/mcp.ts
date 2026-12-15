@@ -44,7 +44,7 @@ export async function callTool(tool: McpTool, args: Record<string, unknown> | un
 export function createServer(entries: ActionEntry[] = registry): Server {
   const tools = buildTools(entries);
   const server = new Server(
-    { name: "autoquest", version: "0.1.0" },
+    { name: "autoquest", version: "1.0.0" },
     { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({

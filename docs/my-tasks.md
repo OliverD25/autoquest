@@ -8,25 +8,6 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 ## Open
 
-### 13. Let the agent delete the old public repo on GitHub (one command)
-
-- **State:** Ready
-- **Kind:** command · **Added:** 2026-12-15
-- **Why:** You chose "New repo" to remove the readable hidden looks and the Notion ids from GitHub's old commits and pull request pages. On 2026-12-15 you chose "Give me the right": the GitHub login on this PC may not delete a repo yet, so you add that right once. A fresh full backup exists. The release of version 1.0.0 waits for this step.
-
-**Steps**
-
-1. Open a new PowerShell window (Start menu, type "PowerShell", press Enter).
-2. Paste this line and press Enter: `gh auth refresh -h github.com -s delete_repo`
-3. The window shows a code of 8 characters ("XXXX-XXXX"). Press Enter; your browser opens https://github.com/login/device.
-4. Type the code there, click "Continue", then click "Authorize github". You should see "Congratulations, you're all set!".
-5. The PowerShell window should show "Authentication complete."
-6. Write "right given" in the AutoQuest chat. The agent then deletes `OliverD25/autoquest`, creates it again as a public repo with the cleaned history, and pushes.
-
-The other way, with no new right: open https://github.com/OliverD25/autoquest/settings, scroll to "Danger Zone", click "Delete this repository", follow the prompts, then write "deleted".
-
-**Done when:** the public repo `OliverD25/autoquest` has the cleaned history, and `pnpm check:personal --history` finds nothing in it.
-
 ### 14. Put the Notion token into the secret box
 
 - **State:** Ready

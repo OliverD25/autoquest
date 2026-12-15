@@ -29,20 +29,6 @@ Done when:
 - ✅ An idle tracked project produces one Telegram message with a quest (met 2026-12-15: PR #25; on the real data `nudge run` sent one message about the most idle project with a quest, Telegram accepted it, and a second run on the same day sent nothing)
 Links: stories US-015, US-016 (active); plan in _io/stage-plans/5-more-sources-and-nudges.md; queue tasks Q48 to Q53
 
-## Stage 6: Public release
-
-Status: planned
-Size: M
-Goal: A stranger clones the repo and sees their own character sheet in 5 minutes.
-Scope:
-- Setup with one local folder and no keys
-- An example with made-up data
-- Guides for writing a theme and a reader
-Done when:
-- ✅ A clean machine goes from clone to a working screen in 5 minutes, by the README only (met 2026-12-15: PR #27; on a second machine with no AutoQuest data a fresh clone, `pnpm install`, `pnpm build`, `init` and `serve` from the README took 8 seconds with the packages already downloaded there, and the screen and its data answered)
-- The repo holds no personal data of the owner (a check proves it)
-Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
-
 ## Later, not planned
 
 - Health and sport sources: Garmin, Strava (needs the core game to hold attention for a month)
@@ -51,6 +37,21 @@ Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 6: Public release
+
+Status: done, 2026-12-15
+Delivered: `autoquest init` in one command, a fuller demo, guides for a theme and a reader, a 5 minute README, a personal data check over the whole history, a new clean public repo, release 1.0.0.
+Size: M
+Goal: A stranger clones the repo and sees their own character sheet in 5 minutes.
+Scope:
+- Setup with one local folder and no keys
+- An example with made-up data
+- Guides for writing a theme and a reader
+Done when:
+- ✅ A clean machine goes from clone to a working screen in 5 minutes, by the README only (met 2026-12-15: PR #27; on a second machine with no AutoQuest data a fresh clone, `pnpm install`, `pnpm build`, `init` and `serve` from the README took 8 seconds with the packages already downloaded there, and the screen and its data answered)
+- ✅ The repo holds no personal data of the owner (a check proves it) (met 2026-12-15: the public repo was created again with a cleaned history; `pnpm check:personal --history --bundle` finds nothing in any file version; the old pull request pages are gone)
+Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
 
 ## Stage 9: Bounties and priorities
 
@@ -65,8 +66,7 @@ Done when:
 
 Status: done, 2026-12-15
 Delivered: shared tools: a register kept through the chat (`tool add`, `tool list`, `tool show`, `tool update`, `tool remove`, `tool use`), a proof rule per tool that the sync checks inside the using project's folder, XP for the home project once per proven use, each tool as a module on the character's plate with its own level, a "Shared tools" list on the Character view, and lines in the world. The hidden looks are sealed: one packed file in the repo, the readable files in a private place, and the screen gets only the looks already earned. Pull requests #21 to #23.
-Left for later: the old commits and the old pull request pages still hold the readable looks (queue task Q61, waits for the owner's decision).
-Done when:
+Closed 2026-12-15: the public repo was created again with a cleaned history, so the old commits and pull request pages with the readable looks are gone (Q61).
 - ✅ Three of the owner's real shared tools show as items and as lines in the world (met 2026-12-15: PR #23; on the real data three tools have a proven use, and a copy of the real data in a hidden browser showed them in the "Shared tools" list and as lines in the world)
 - ✅ A new use of a tool gives its item a level and its home project XP, once (met 2026-12-15: PR #21; on the real data a newly registered use gave the home project its XP in one sync and 0 in the next, and the item went to level 1)
 - ✅ A use that has no proof in the records gives no XP (met 2026-12-15: PR #21; on a copy of the real data a named use without proof gave 0 XP over two syncs and the list says "no proof, no XP")

@@ -1,6 +1,6 @@
 {
   "name": "autoquest",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A game layer over your real software projects",
   "license": "MIT",
   "type": "module",
