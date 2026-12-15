@@ -66,6 +66,16 @@ to stay in one area of life.
 
 Every tool that changes data also takes `dry_run`.
 
+## Shared tools
+
+A shared tool is something built once in one tracked project (its home) and used by other projects. Register one only when the owner names it.
+
+1. `tool_add` with `id`, `name`, `home` (a tracked project id) and a proof rule: `ruleFile` (a path or simple glob that must exist in the using project) or `ruleText` (text that must occur in a file; `ruleIn` limits the files).
+2. `tool_use` with `id` and `project` (a tracked project id) for each project the owner says uses it. For a project that is not tracked, pass `name` instead.
+3. `sync_run`. The home project earns 50 XP once per using project, and only when the rule matches inside the using project's folder. No proof means no XP. An untracked use is never checked. XP is not given twice, and a proof that is lost later keeps the level.
+
+`tool_list` and `tool_show` read; `tool_update` and `tool_remove` change. `state_show` has a `tools` block with the level of each tool.
+
 ## The judge flow
 
 The judge adds a recap, quest names, a small bonus and farming marks to one finished day. Base XP never changes.
