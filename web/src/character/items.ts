@@ -1,8 +1,8 @@
+import { DESIGNED_LINES, MAX_TIER, TIER_LEVELS, tierForLevel } from "../../../src/core/looks.js";
+import { itemRecord } from "../looks/store.js";
 import type { Box } from "./figures.js";
-import { DESIGNED_LINES, itemTiers } from "./secret/items/index.js";
 
-/** The line level each tier is earned at. */
-export const TIER_LEVELS: readonly number[] = [1, 2, 4, 6, 9, 12, 16, 20];
+export { MAX_TIER, TIER_LEVELS, tierForLevel };
 
 /** Where an item stands: the corner of its 1.5 by 1.5 cell on the plate (x, y), in the figure's own frame. */
 export const SPOT_SIZE = 1.5;
@@ -18,16 +18,8 @@ export const SPOTS: ReadonlyArray<{ x: number; y: number }> = [
 /** The part of the plate under the figure's feet at its first levels (the arms and pauldrons reach a little past it, high up). The spots stay out of it. */
 export const FIGURE_BASE = { x0: -0.7, x1: 2.7, y0: -1.0, y1: 1.6 };
 
-/** The highest tier a line level has earned: 0 below the first level. */
-export function tierForLevel(level: number): number {
-  const n = Math.floor(level) || 0;
-  return TIER_LEVELS.filter((at) => n >= at).length;
-}
-
 /** The line level that earns a tier (1-based), or null when the line has no such tier. */
 export const levelForTier = (tier: number): number | null => TIER_LEVELS[tier - 1] ?? null;
-
-export const MAX_TIER = TIER_LEVELS.length;
 
 /** The spot of each line. A designed line always keeps its own; any other id takes the next free spot, in id order. */
 export function assignSpots(ids: readonly string[]): Map<string, number> {
@@ -50,12 +42,13 @@ export function assignSpots(ids: readonly string[]): Map<string, number> {
   return spots;
 }
 
+/** The name of an earned tier; empty when this page has no record of it. */
 export function itemName(lineId: string, tier: number): string {
-  return itemTiers(lineId)[tier - 1]?.name ?? "";
+  return itemRecord(lineId, tier)?.name ?? "";
 }
 
 /** The blocks of one item tier in its own frame, before it is moved to a spot. */
-export const itemLocalBoxes = (lineId: string, tier: number): Box[] => itemTiers(lineId)[Math.min(tier, MAX_TIER) - 1]?.boxes ?? [];
+export const itemLocalBoxes = (lineId: string, tier: number): Box[] => itemRecord(lineId, Math.min(tier, MAX_TIER))?.boxes ?? [];
 
 /** The blocks of one item tier, moved to its spot. */
 export function itemBoxes(lineId: string, tier: number, spot: number): Box[] {

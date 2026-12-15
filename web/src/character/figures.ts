@@ -1,10 +1,9 @@
 import type { FigureId } from "../../../src/core/character.js";
-import { secretLevels, type SecretLevel } from "./secret/index.js";
+import { APPROVED_MAX, DESIGNED_MAX } from "../../../src/core/looks.js";
+import { figureStep, type FigureStep } from "../looks/store.js";
 
-/** The levels that exist. Levels 1 to 3 were approved; the rest are a surprise and live in ./secret/. A higher character level shows the last one. */
-export const DESIGNED_MAX = 40;
-/** The levels the owner approved on the design board: the demo never shows more. */
-export const APPROVED_MAX = 3;
+/** Levels 1 to 3 were approved and are drawn here; later levels are a surprise and come from the sealed pack once earned. */
+export { APPROVED_MAX, DESIGNED_MAX };
 
 /** One block of a figure. z is up, the front of the figure is +y, g marks a glowing part, o its opacity and t a tag a later level can remove or recolour. */
 export type Box = { x: number; y: number; z: number; w: number; d: number; h: number; c: string; g?: boolean; o?: number; t?: string };
@@ -112,22 +111,21 @@ function approvedBoxes(kind: FigureId, p: Palette, lvl: number): Box[] {
 }
 
 /** Applies one later level: first what it removes, then what it recolours, then what it adds. */
-export function applyLevel(boxes: Box[], level: SecretLevel): Box[] {
+export function applyLevel(boxes: Box[], level: FigureStep): Box[] {
   const drop = new Set(level.drop ?? []);
   const paint = level.paint ?? {};
   const kept = boxes.filter((b) => !(b.t && drop.has(b.t))).map((b) => (b.t && paint[b.t] ? { ...b, c: paint[b.t]! } : b));
   return [...kept, ...(level.add ?? [])];
 }
 
-/** The blocks of one figure at one level. Pure data, so a test needs no WebGL. */
+/** The blocks of one figure at one level. Pure data, so a test needs no WebGL. A later level this page has no record of is not drawn, nor any above it. */
 export function figureBoxes(kind: FigureId, level: number): Box[] {
-  const p = PAL[kind];
   const lvl = visualLevel(level);
-  let boxes = approvedBoxes(kind, p, Math.min(lvl, APPROVED_MAX));
-  const later = secretLevels(kind, p);
+  let boxes = approvedBoxes(kind, PAL[kind], Math.min(lvl, APPROVED_MAX));
   for (let n = APPROVED_MAX + 1; n <= lvl; n++) {
-    const step = later[n - APPROVED_MAX - 1];
-    if (step) boxes = applyLevel(boxes, step);
+    const step = figureStep(kind, n);
+    if (!step) break;
+    boxes = applyLevel(boxes, step);
   }
   return boxes;
 }

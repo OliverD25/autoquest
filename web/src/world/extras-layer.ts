@@ -1,11 +1,10 @@
 import type { Group, Object3D } from "three";
 import type { Change } from "../changes.js";
-import { EXTRA_LEVELS, pendingExtras, popScale, REVEAL_SECONDS } from "./extras-levels.js";
+import { pendingExtras, popScale, REVEAL_SECONDS } from "./extras-levels.js";
 import type { ExtrasMode } from "./extras-mode.js";
 import { markRevealed, revealedLevel } from "./extras-store.js";
 import type { ThingInput } from "./things/contract.js";
-import { attachExtras, buildExtra, ctxOf, updateExtras } from "./things/secret/index.js";
-
+import { attachExtras, buildExtra, ctxOf, updateExtras } from "./things/extras.js";
 
 /** What the layer needs to know about a project's thing in the scene. */
 export type ExtraHost = { id: string; name: string; object: Object3D; kind: string; input: ThingInput; growing: boolean };
@@ -15,7 +14,8 @@ type Slot = { groups: Map<number, Group>; pending: number[]; pop: Pop | null; an
 
 /**
  * Draws the extras of each thing and reveals new ones. In normal mode the browser remembers the highest level it has shown per project;
- * extras above it appear one after another once the world is on screen. Demo mode draws none. The dev-only spoil mode draws all.
+ * extras above it appear one after another once the world is on screen. Demo mode draws none. The extras come from the
+ * sealed pack, so only earned ones are in the page.
  */
 export class ExtrasLayer {
   private readonly shown = new Map<string, number>();
@@ -31,10 +31,6 @@ export class ExtrasLayer {
     this.slots.delete(host.id);
     if (this.mode.kind === "off") return;
     const level = host.input.level;
-    if (this.mode.kind === "spoil") {
-      this.slots.set(host.id, { groups: attachExtras(host.object, host.kind, level, host.input), pending: [], pop: null, announced: false });
-      return;
-    }
     const shown = this.shown.get(host.id) ?? revealedLevel(host.id);
     this.shown.set(host.id, shown);
     const groups = attachExtras(host.object, host.kind, Math.min(shown, level), host.input);
@@ -77,7 +73,7 @@ export class ExtrasLayer {
     markRevealed(host.id, level);
     this.shown.set(host.id, Math.max(this.shown.get(host.id) ?? 0, level));
     const ctx = ctxOf(host.object, host.input.level);
-    const group = ctx ? buildExtra(host.kind, EXTRA_LEVELS.indexOf(level as (typeof EXTRA_LEVELS)[number]), ctx, host.input) : null;
+    const group = ctx ? buildExtra(host.kind, level, ctx, host.input) : null;
     if (!group) return;
     host.object.add(group);
     slot.groups.set(level, group);

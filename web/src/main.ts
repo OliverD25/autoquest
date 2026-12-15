@@ -13,7 +13,7 @@ import { characterView } from "./views/character.js";
 import { mainView } from "./views/main.js";
 import { disposeCharacter } from "./character/slot.js";
 import { stopReveal } from "./character/reveal-play.js";
-import { DEV } from "./dev.js";
+import { refreshLooks } from "./looks/load.js";
 import { sessionView } from "./views/session.js";
 import { pauseWorld, playWorld, setWorldFocus, worldFull, worldPanel } from "./world-slot.js";
 import { LIFE } from "./world/focus.js";
@@ -77,32 +77,38 @@ function render(): void {
   root.appendChild(h("div", { class: "shell" }, header(route, status), body));
 }
 
-const handlers = {
-  onState: (next: GameState) => {
-    const changes = diffStates(state, next);
-    state = next;
-    if (filter !== null && !next.groups.some((g) => g.id === filter)) filter = null;
-    render();
-    if (changes.length > 0) {
-      showToast(changes);
-      playWorld(changes);
-    }
-  },
-  onStatus: (next: FeedStatus) => {
-    status = next;
-    render();
-  },
+function applyState(next: GameState): void {
+  const changes = diffStates(state, next);
+  state = next;
+  if (filter !== null && !next.groups.some((g) => g.id === filter)) filter = null;
+  render();
+  if (changes.length > 0) {
+    showToast(changes);
+    playWorld(changes);
+  }
+}
+
+const onStatus = (next: FeedStatus) => {
+  status = next;
+  render();
 };
 
 const query = new URLSearchParams(location.search);
-// The contact sheets of the later levels exist only on the dev server, for the agent that checks them. The flag is read
-// here directly, not through dev.ts, so the production build drops the sheet chunk (scripts/check-web-build.ts).
-if (import.meta.env.DEV && query.get("spoil") === "sheet") {
-  void import("./character/secret/sheet.js").then((module) => module.showSheet(root, query.get("figure"), query.get("view")));
+onRouteChange(render);
+if (query.get("demo") === "1") {
+  // The demo shows only the public looks, so it asks the server for nothing.
+  startDemoFeed({ onState: applyState, onStatus }, query.get("play") === "1");
 } else {
-  onRouteChange(render);
-  // The spoil view draws the made-up demo state, so it needs no server.
-  if (query.get("demo") === "1" || (DEV && query.get("spoil") === "1")) startDemoFeed(handlers, query.get("play") === "1");
-  else startLiveFeed(handlers);
-  render();
+  // A state is shown only after the looks it has earned are in, so a reveal never plays a level the page cannot draw.
+  let queue = Promise.resolve();
+  startLiveFeed({
+    onState: (next) => {
+      queue = queue
+        .then(() => refreshLooks(next))
+        .then(() => applyState(next))
+        .catch((err: unknown) => console.error(err));
+    },
+    onStatus,
+  });
 }
+render();

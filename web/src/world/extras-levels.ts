@@ -1,5 +1,6 @@
-/** Project levels at which a growing thing gets a hidden extra. Only the levels are public; what an extra is stays secret. */
-export const EXTRA_LEVELS = [5, 10, 15, 20, 25, 30, 40, 50] as const;
+import { EXTRA_LEVELS } from "../../../src/core/looks.js";
+
+export { EXTRA_LEVELS };
 
 /** Extras a level has reached, in order. */
 export function unlockedExtras(level: number): number[] {

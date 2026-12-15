@@ -3,7 +3,8 @@ import type { FigureId } from "../../../src/core/character.js";
 import { addFigureLights, type Built, buildBoxes, buildFigure } from "./build.js";
 import { figureBoxes, type Box } from "./figures.js";
 import { AZIMUTH, cameraDistance, cameraOffset, FOV, TARGET, tileFraming } from "./framing.js";
-import { itemLocalBoxes, MAX_TIER } from "./items.js";
+import { itemRecord } from "../looks/store.js";
+import { itemLocalBoxes } from "./items.js";
 
 const SIZE = 160;
 
@@ -42,10 +43,10 @@ export function figureImage(figure: FigureId, level: number, size = SIZE, azimut
   return shoot(buildFigure(figure, level, null), centre, distance, size, azimuth);
 }
 
-/** One picture of an item tier alone (no plate, no figure). Every tier of a line is framed like its biggest one, so growth shows. */
+/** One picture of an item tier alone (no plate, no figure). Every tier of a line is framed like its biggest one, so growth shows: the pack gives that frame with each tier. */
 export function itemImage(lineId: string, tier: number, size = SIZE, azimuth = AZIMUTH): string | null {
   const boxes = itemLocalBoxes(lineId, tier);
-  const { centre, distance } = tileFraming(itemLocalBoxes(lineId, MAX_TIER), 0);
+  const { centre, distance } = itemRecord(lineId, tier)?.frame ?? tileFraming(boxes, 0);
   return shoot(buildBoxes(boxes), centre, distance, size, azimuth);
 }
 
