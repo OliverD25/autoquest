@@ -83,6 +83,7 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 
 - `init --project <git folder> [--name <name>]`: the first run in one command. It makes the data home, tracks the folder, syncs and says what to run next.
 - `project track`, `project untrack`, `project list`, `project update`: the projects on your tracked list.
+- `project priority --id <id> --on true|false`: mark a project as current priority, or remove the mark. At most 3 at a time; new events of a marked project give 25% more XP.
 - `group add`, `group list`, `group rename`, `group remove`: areas of life, such as Software, Health and Life. `group update` chooses what a group grows on the screen.
 - `world list`: the library of growing things (tower, tree, rocket, castle, ship) and what every group and project grows. A group without a choice grows a tower; a project follows its group until `project update --grows <thing>` gives it its own (`--grows default` goes back to the group).
 - `character list`, `character show`, `character choose --figure <id>`: the owner's character. `list` shows the four figures (engineer, netrunner, explorer, robot; the engineer is the default), `show` gives the figure, the level and the habit lines, `choose` picks the figure. Choosing changes nothing else. The `character` block of `state.json` is updated by the next `sync`.
@@ -92,6 +93,10 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.
 - `audit list`: the newest audit lines, with `--limit`.
+- `bounty list [--project] [--state open|waiting|claimed|all] [--max-minutes]`: the tasks that wait for you in the tracked projects' `docs/my-tasks.md`, as bounties with value, XP and minutes, the best reward first.
+- `bounty show --project <id> --number <n>`: one bounty with its full steps.
+- `bounty rate --project <id> --number <n> --value 1-5 [--minutes] [--reason] [--unlocks] [--key true|false] [--by judge|owner]`: rate a bounty. A task pays its bounty once, when it leaves the open list and is in `docs/my-tasks-done.md`.
+- `bounty today [--swap quick|value|old]`: today's three bounties (one quick, one high value, one old), fixed for the day, with one swap.
 - `quest next`: pick the best next quests for the minutes you have (`--minutes`, `--group`, `--limit`).
 - `win log`: write down something you already did, as a finished task. See "Wins: a link or a note" below.
 - `judge run`: run the judge for a day with your own Claude Code.
