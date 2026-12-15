@@ -4,15 +4,26 @@ import { projectCard } from "../components/project-card.js";
 import { h } from "../dom.js";
 import { groupName, visibleProjects } from "../format.js";
 import type { ViewContext } from "./context.js";
+import { todayBlock } from "./bounties.js";
+import { mainHash, mainPriorityOn, priorityIds } from "./bounty-model.js";
+
+/** "Priority only" on Main lives in the address (#/?priority=1), so Back undoes it. Hidden when no project has the mark. */
+function priorityToggle(on: boolean, any: boolean): HTMLElement | null {
+  if (!any) return null;
+  return h("button", { type: "button", class: `chip${on ? " active" : ""}`, "aria-pressed": String(on), onclick: () => (location.hash = mainHash(!on)) }, "Priority only");
+}
 
 export function mainView(ctx: ViewContext, worldSlot: HTMLElement): HTMLElement {
   const { state, filter } = ctx;
-  const projects = visibleProjects(state, filter);
+  const priority = priorityIds(state);
+  const priorityOnly = priority.size > 0 && mainPriorityOn(location.hash);
+  const projects = visibleProjects(state, filter).filter((p) => !priorityOnly || priority.has(p.id));
   return h(
     "div",
     { class: "stack" },
     worldSlot,
     hudPanel(state),
+    todayBlock(state.bounties && state.bounties.today.picks.length > 0 ? state.bounties.today : null, true),
     h(
       "div",
       { class: "main-grid" },
@@ -22,7 +33,7 @@ export function mainView(ctx: ViewContext, worldSlot: HTMLElement): HTMLElement 
         { class: "col-center" },
         groupsStrip(state, filter, ctx.setFilter),
         h("div", { class: "section-title" }, "Projects"),
-        filterChips(state, filter, ctx.setFilter),
+        h("div", { class: "wrap" }, filterChips(state, filter, ctx.setFilter), priorityToggle(priorityOnly, priority.size > 0)),
         h("div", { class: "cards" }, projects.map((p) => projectCard(p, groupName(state, p.group), true))),
       ),
       h("div", { class: "col-right" }, bossesPanel(state, filter), tasksPanel(state, filter), logPanel(state)),

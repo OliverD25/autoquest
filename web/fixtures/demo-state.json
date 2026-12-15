@@ -105,7 +105,11 @@
       "lastEvent": {
         "title": "Merged PR: payment form",
         "at": "2026-12-14T08:30:00.000Z"
-      }
+      },
+      "priority": true,
+      "prioritySince": "2026-12-10",
+      "ownerTasksOpen": 3,
+      "deskClear": false
     },
     {
       "id": "night-bot",
@@ -154,7 +158,10 @@
       "lastEvent": {
         "title": "Closed task Q7",
         "at": "2026-12-13T19:00:00.000Z"
-      }
+      },
+      "priority": false,
+      "ownerTasksOpen": 2,
+      "deskClear": false
     },
     {
       "id": "pixel-notes",
@@ -209,7 +216,10 @@
       "lastEvent": {
         "title": "Commit: fix typo",
         "at": "2026-12-03T10:00:00.000Z"
-      }
+      },
+      "priority": false,
+      "ownerTasksOpen": 0,
+      "deskClear": true
     },
     {
       "id": "tiny-tool",
@@ -238,7 +248,11 @@
       "lastEvent": {
         "title": "First commit",
         "at": "2026-12-12T09:00:00.000Z"
-      }
+      },
+      "priority": true,
+      "prioritySince": "2026-12-10",
+      "ownerTasksOpen": 1,
+      "deskClear": false
     },
     {
       "id": "morning-runs",
@@ -263,7 +277,10 @@
       "lastEvent": {
         "title": "Finished a run",
         "at": "2026-12-13T07:00:00.000Z"
-      }
+      },
+      "priority": false,
+      "ownerTasksOpen": 0,
+      "deskClear": false
     },
     {
       "id": "home-tidy",
@@ -288,9 +305,380 @@
       "lastEvent": {
         "title": "Closed a task",
         "at": "2026-12-05T18:00:00.000Z"
-      }
+      },
+      "priority": false,
+      "ownerTasksOpen": 0,
+      "deskClear": false
     }
   ],
+  "priorityProjects": [
+    "demo-shop",
+    "tiny-tool"
+  ],
+  "bounties": {
+    "open": [
+      {
+        "projectId": "demo-shop",
+        "projectName": "Demo Shop",
+        "number": 4,
+        "title": "Approve the new checkout text",
+        "kind": "decision",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-12",
+        "ageDays": 2,
+        "value": 5,
+        "minutes": 10,
+        "reason": "The checkout stage waits for this text",
+        "unlocks": "stage Checkout, point 4",
+        "key": true,
+        "by": "judge",
+        "reward": 200,
+        "base": 160,
+        "steps": "1. Open the **draft page** in the shop preview.\n2. Read the three short texts under the pay button.\n3. Tell the chat `approve checkout text` or what to change.\n\nThe texts are short:\n- the price line\n- the delivery line\n- the **return** line",
+        "why": "The shop cannot take orders until the text on the pay page is approved.",
+        "doneWhen": "The chat has your yes or your changes.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "demo-shop",
+        "projectName": "Demo Shop",
+        "number": 6,
+        "title": "Test the payment form on a phone",
+        "kind": "test",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-02",
+        "ageDays": 12,
+        "value": 4,
+        "minutes": 15,
+        "reason": "Most buyers pay on a phone",
+        "unlocks": null,
+        "key": false,
+        "by": "owner",
+        "reward": 187,
+        "base": 110,
+        "steps": "1. Open the shop on your phone.\n2. Put one item in the cart.\n3. Pay with the test card `4242 4242 4242 4242`.\n\nWatch for:\n- buttons that are too small\n- text that is cut off",
+        "why": "Nobody has tried the form on a small screen yet.",
+        "doneWhen": "You wrote in the chat what worked and what did not.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "tiny-tool",
+        "projectName": "Tiny Tool",
+        "number": 1,
+        "title": "Sign in to the tool host once",
+        "kind": "setup",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-08",
+        "ageDays": 6,
+        "value": 3,
+        "minutes": 30,
+        "reason": "The next release needs the host",
+        "unlocks": null,
+        "key": false,
+        "by": "owner",
+        "reward": 98,
+        "base": 70,
+        "steps": "1. Open the host page.\n2. Sign in with your own account.\n3. Press **Allow uploads**.",
+        "why": "The host asks the owner to sign in once before it takes uploads.",
+        "doneWhen": "The host shows the tool as ready.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "demo-shop",
+        "projectName": "Demo Shop",
+        "number": 7,
+        "title": "Set the shop mail password",
+        "kind": "secret",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-13",
+        "ageDays": 1,
+        "value": 3,
+        "minutes": 5,
+        "reason": "rule: start 3",
+        "unlocks": null,
+        "key": false,
+        "by": "rule",
+        "reward": 88,
+        "base": 70,
+        "steps": "1. Type `/secrets` in the chat.\n2. Set **SHOP_MAIL** and paste the value.",
+        "why": "",
+        "doneWhen": "The shop sends a test mail.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "night-bot",
+        "projectName": "Night Bot",
+        "number": 2,
+        "title": "Pick a name for the bot",
+        "kind": "decision",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-14",
+        "ageDays": 0,
+        "value": 2,
+        "minutes": 5,
+        "reason": "Nice to have, nothing waits for it",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 40,
+        "base": 40,
+        "steps": "Pick one of the three names in the chat.",
+        "why": "",
+        "doneWhen": "The bot has a name.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "night-bot",
+        "projectName": "Night Bot",
+        "number": 3,
+        "title": "Check the night report once",
+        "kind": "test",
+        "state": "open",
+        "status": "open",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-09",
+        "ageDays": 5,
+        "value": 1,
+        "minutes": 5,
+        "reason": "A quick look, the report already works",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 22,
+        "base": 20,
+        "steps": "1. Open last night's report.\n2. Say **ok** or what looks wrong.",
+        "why": "",
+        "doneWhen": "You said ok or named a problem.",
+        "claimedAt": null,
+        "xp": null
+      }
+    ],
+    "waiting": [
+      {
+        "projectId": "demo-shop",
+        "projectName": "Demo Shop",
+        "number": 8,
+        "title": "Approve the photo layout",
+        "kind": "decision",
+        "state": "open",
+        "status": "open",
+        "waiting": true,
+        "waitText": "until the photo set is ready",
+        "added": "2026-12-11",
+        "ageDays": 3,
+        "value": 4,
+        "minutes": 10,
+        "reason": "The photo stage needs it",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 138,
+        "base": 110,
+        "steps": "1. Look at the two layouts.\n2. Pick one in the chat.",
+        "why": "",
+        "doneWhen": "One layout is picked.",
+        "claimedAt": null,
+        "xp": null
+      },
+      {
+        "projectId": "night-bot",
+        "projectName": "Night Bot",
+        "number": 5,
+        "title": "Read the first weekly summary",
+        "kind": "test",
+        "state": "open",
+        "status": "open",
+        "waiting": true,
+        "waitText": "until 2026-12-20",
+        "added": "2026-12-13",
+        "ageDays": 1,
+        "value": 2,
+        "minutes": 15,
+        "reason": "Shows if the summary is useful",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 40,
+        "base": 40,
+        "steps": "Read the summary and say what is missing.",
+        "why": "",
+        "doneWhen": "You gave your view.",
+        "claimedAt": null,
+        "xp": null
+      }
+    ],
+    "claimedRecent": [
+      {
+        "projectId": "night-bot",
+        "projectName": "Night Bot",
+        "number": 1,
+        "title": "Approve the bot token setup",
+        "kind": "approval",
+        "state": "done",
+        "status": "claimed",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-12",
+        "ageDays": 2,
+        "value": 3,
+        "minutes": 5,
+        "reason": "The bot could not start without it",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 70,
+        "base": 70,
+        "steps": "Say yes in the chat.",
+        "why": "",
+        "doneWhen": "The bot starts.",
+        "claimedAt": "2026-12-14T08:40:00.000Z",
+        "xp": 70
+      },
+      {
+        "projectId": "demo-shop",
+        "projectName": "Demo Shop",
+        "number": 2,
+        "title": "Choose the payment provider",
+        "kind": "decision",
+        "state": "done",
+        "status": "claimed",
+        "waiting": false,
+        "waitText": null,
+        "added": "2026-12-07",
+        "ageDays": 5,
+        "value": 4,
+        "minutes": 15,
+        "reason": "The checkout stage needed it",
+        "unlocks": null,
+        "key": false,
+        "by": "judge",
+        "reward": 149,
+        "base": 110,
+        "steps": "Pick one of the two providers.",
+        "why": "",
+        "doneWhen": "A provider is picked.",
+        "claimedAt": "2026-12-12T15:00:00.000Z",
+        "xp": 138
+      }
+    ],
+    "today": {
+      "date": "2026-12-14",
+      "picks": [
+        {
+          "projectId": "night-bot",
+          "projectName": "Night Bot",
+          "number": 1,
+          "title": "Approve the bot token setup",
+          "kind": "approval",
+          "state": "done",
+          "status": "claimed",
+          "waiting": false,
+          "waitText": null,
+          "added": "2026-12-12",
+          "ageDays": 2,
+          "value": 3,
+          "minutes": 5,
+          "reason": "The bot could not start without it",
+          "unlocks": null,
+          "key": false,
+          "by": "judge",
+          "reward": 70,
+          "base": 70,
+          "steps": "Say yes in the chat.",
+          "why": "",
+          "doneWhen": "The bot starts.",
+          "claimedAt": "2026-12-14T08:40:00.000Z",
+          "xp": 70,
+          "slot": "quick",
+          "done": true
+        },
+        {
+          "projectId": "demo-shop",
+          "projectName": "Demo Shop",
+          "number": 4,
+          "title": "Approve the new checkout text",
+          "kind": "decision",
+          "state": "open",
+          "status": "open",
+          "waiting": false,
+          "waitText": null,
+          "added": "2026-12-12",
+          "ageDays": 2,
+          "value": 5,
+          "minutes": 10,
+          "reason": "The checkout stage waits for this text",
+          "unlocks": "stage Checkout, point 4",
+          "key": true,
+          "by": "judge",
+          "reward": 200,
+          "base": 160,
+          "steps": "1. Open the **draft page** in the shop preview.\n2. Read the three short texts under the pay button.\n3. Tell the chat `approve checkout text` or what to change.\n\nThe texts are short:\n- the price line\n- the delivery line\n- the **return** line",
+          "why": "The shop cannot take orders until the text on the pay page is approved.",
+          "doneWhen": "The chat has your yes or your changes.",
+          "claimedAt": null,
+          "xp": null,
+          "slot": "value",
+          "done": false
+        },
+        {
+          "projectId": "demo-shop",
+          "projectName": "Demo Shop",
+          "number": 6,
+          "title": "Test the payment form on a phone",
+          "kind": "test",
+          "state": "open",
+          "status": "open",
+          "waiting": false,
+          "waitText": null,
+          "added": "2026-12-02",
+          "ageDays": 12,
+          "value": 4,
+          "minutes": 15,
+          "reason": "Most buyers pay on a phone",
+          "unlocks": null,
+          "key": false,
+          "by": "owner",
+          "reward": 187,
+          "base": 110,
+          "steps": "1. Open the shop on your phone.\n2. Put one item in the cart.\n3. Pay with the test card `4242 4242 4242 4242`.\n\nWatch for:\n- buttons that are too small\n- text that is cut off",
+          "why": "Nobody has tried the form on a small screen yet.",
+          "doneWhen": "You wrote in the chat what worked and what did not.",
+          "claimedAt": null,
+          "xp": null,
+          "slot": "old",
+          "done": false
+        }
+      ],
+      "swapsLeft": 1,
+      "done": false
+    },
+    "totals": {
+      "open": 6,
+      "waiting": 2,
+      "xpOpen": 635
+    }
+  },
   "tasks": {
     "now": [
       {
@@ -430,11 +818,36 @@
     "chosen": true,
     "level": 12,
     "lines": [
-      { "id": "build", "name": "Build", "source": "stat", "level": 3 },
-      { "id": "ship", "name": "Ship", "source": "stat", "level": 2 },
-      { "id": "plan", "name": "Plan", "source": "stat", "level": 2 },
-      { "id": "tend", "name": "Tend", "source": "stat", "level": 1 },
-      { "id": "health", "name": "Health", "source": "group", "level": 2 }
+      {
+        "id": "build",
+        "name": "Build",
+        "source": "stat",
+        "level": 3
+      },
+      {
+        "id": "ship",
+        "name": "Ship",
+        "source": "stat",
+        "level": 2
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "source": "stat",
+        "level": 2
+      },
+      {
+        "id": "tend",
+        "name": "Tend",
+        "source": "stat",
+        "level": 1
+      },
+      {
+        "id": "health",
+        "name": "Health",
+        "source": "group",
+        "level": 2
+      }
     ]
   },
   "tools": [

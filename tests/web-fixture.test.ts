@@ -40,6 +40,38 @@ describe("web demo fixture", () => {
     expect(state.projects.some((p) => p.currentStages.length > 1)).toBe(true);
   });
 
+  it("shows every bounty case: priority, key, old, rule guess, waiting, claimed, today's three and a clean desk", () => {
+    const state = stateSchema.parse(raw);
+    const b = state.bounties;
+    if (!b) throw new Error("the demo has no bounties");
+    const prio = state.projects.filter((p) => p.priority === true).map((p) => p.id);
+    expect(prio).toHaveLength(2);
+    expect(state.priorityProjects).toEqual(prio);
+    expect(b.open.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(b.open.map((x) => x.value))).toEqual(new Set([1, 2, 3, 4, 5]));
+    expect(b.open.some((x) => x.key && x.unlocks)).toBe(true);
+    expect(b.open.some((x) => x.ageDays >= 4 && x.reward > x.base)).toBe(true);
+    expect(b.open.some((x) => x.by === "rule")).toBe(true);
+    expect(b.open.some((x) => x.minutes >= 30)).toBe(true);
+    expect(b.waiting).toHaveLength(2);
+    expect(b.waiting.every((x) => x.waiting && x.waitText)).toBe(true);
+    expect(b.claimedRecent).toHaveLength(2);
+    expect(b.today.picks.map((p) => p.slot)).toEqual(["quick", "value", "old"]);
+    expect(b.today.picks.filter((p) => p.done)).toHaveLength(1);
+    expect(state.projects.filter((p) => p.deskClear === true)).toHaveLength(1);
+    expect(b.totals).toEqual({ open: b.open.length, waiting: b.waiting.length, xpOpen: b.open.reduce((s, x) => s + x.reward, 0) });
+    const steps = b.open.map((x) => x.steps).join("\n");
+    for (const mark of [/^1\. /m, /^- /m, /`[^`]+`/, /\*\*[^*]+\*\*/]) expect(steps).toMatch(mark);
+  });
+
+  it("lists priority projects first inside their group, as the engine does", () => {
+    const state = stateSchema.parse(raw);
+    for (const g of state.groups) {
+      const marks = state.projects.filter((p) => p.group === g.id).map((p) => p.priority === true);
+      expect(marks).toEqual([...marks].sort((a, b) => Number(b) - Number(a)));
+    }
+  });
+
   it("has a proven tool use across two groups, so the World shows a trace bridge between two plates", () => {
     const state = stateSchema.parse(raw);
     const groupOf = new Map(state.projects.map((p) => [p.id, p.group]));

@@ -213,8 +213,10 @@ describe("framing and address", () => {
   });
 
   it("has a Character route after Session", () => {
-    expect(ROUTES.map((r) => r.label)).toEqual(["Main", "World", "Session", "Character"]);
+    expect(ROUTES.map((r) => r.label)).toEqual(["Main", "World", "Bounties", "Session", "Character"]);
     expect(currentRoute("#/character")).toBe("character");
+    expect(currentRoute("#/bounties?priority=1&open=a:1")).toBe("bounties");
+    expect(currentRoute("#/?priority=1")).toBe("main");
     expect(currentRoute("#/session")).toBe("session");
   });
 });

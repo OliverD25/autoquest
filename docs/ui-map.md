@@ -13,9 +13,10 @@ development `pnpm web:dev` serves it on `http://127.0.0.1:8091`.
 
 - Title: the Skyline logo (three rising blocks) and **autoquest://hud**. The same logo is the browser tab icon.
 - Nav links (the address after `#` is the view): **Main** (`#/`),
-  **World** (`#/world`), **Session** (`#/session`), **Character**
+  **World** (`#/world`), **Bounties** (`#/bounties`), **Session** (`#/session`), **Character**
   (`#/character`). The open one is
-  highlighted.
+  highlighted. When tasks wait for you, **Bounties** carries a small pink count of the open bounties (screen readers hear
+  "Bounties, N open").
 - Connection mark on the right, one of: **live** (the screen follows the
   data), **reconnecting** (the server cannot be reached; it retries by
   itself), **no data** (no game data yet), **demo data** (`?demo=1`),
@@ -34,6 +35,8 @@ Panels from top to bottom:
   browser has not revealed yet, a small pink mark **new upgrade** sits on the
   tile (aria-label **Open the Character view, new upgrade**). **Level N**, the XP bar with **x / y XP to level N**, **next upgrade: ???**, the
   streak tag **N-day streak**, and the count of groups and projects.
+- **Today's three** (under the player bar, only when today has picks): the same header line and tiles as on the Bounties
+  screen (see below). A tile opens its card on the Bounties screen (`#/bounties?open=<project>:<number>`).
 - **Effects** (left): the player's effects, for example **In the Zone**, and
   one line per **Rusty** project.
 - **Groups**: one box per group with its name, **Level N**, project count,
@@ -42,6 +45,9 @@ Panels from top to bottom:
   - Chips: **All N** and one chip per group, for example **Software 4**.
     Click a chip to show only that group, in the project cards, the
     bosses and the tasks. Click **All N** to clear it.
+  - **Priority only** (after the group chips, only when at least one project has the priority mark): shows only the
+    priority projects. It lives in the address (`#/?priority=1`), so Back undoes it. Priority projects come first inside
+    their group.
   - Card: the badge **L<level>**, the name, **Level N · <group> · N XP**,
     **Grows as: <thing>** (Tower, Tree, Rocket, Castle or Ship), in the world's side card one more line under it:
     **Next extra: ??? at level N** (N is the next extra level above the project's level), **Every extra found** when none is left,
@@ -51,6 +57,9 @@ Panels from top to bottom:
     **Last: <event>**).
   - Jump links on a card, shown only when the link exists: **Roadmap
     board**, **Notion desk**, **Chat**, **Repo**.
+  - Marks on a card from the project's my-tasks file: the amber tag **priority** (right of the name) when the project has
+    the priority mark; in the foot line **{n} tasks on you** (or **1 task on you**), a link to the Bounties screen
+    filtered to that project (`#/bounties?project=<id>`), or the green tag **clean desk** when no task waits there.
 - **Bosses** (right): one block per active goal plan: project name, plan
   name, goal, bar, **N of M points**, **N of M tasks**. When there is none:
   **No boss fight is active**.
@@ -62,6 +71,37 @@ Panels from top to bottom:
   **judge** with its XP on a note the judge rewarded.
 - **Judge recap · <day>**: the judge's recap and **+N XP bonus**. Shown only
   when a recap exists.
+
+## Bounties (`#/bounties`)
+
+Read only: nothing here changes data. Setting a priority, swapping a pick and rating a task happen in the chat or the CLI.
+
+- Top line: **Bounties**, then **{N} open · {M} waiting · {X} XP on the board**.
+- Filter toggles on the right (pressed = accent border): **Priority only**, **5 min** (at most 5 minutes), **15 min**
+  (at most 15), **30+ min** (30 and more). One minutes filter at a time; pressing it again clears it. With a project filter
+  a chip **Project: {name} ×** comes first; pressing it removes that filter. The filters live in the address
+  (`#/bounties?priority=1&min=15&project=<id>`), so Back undoes them.
+- **Today's three**: header line **{d} of {n} done · all three: +30 XP · {s} swap left** (the bonus part only with three
+  picks; **swaps left** when not one). Three tiles: the slot (**Quick · {m} min**, **High value · {m} min**,
+  **Old · open {d} days**), the title and the reward (**{n} XP**). A done pick has its title struck through and
+  **claimed +{xp} XP**. With no picks: **No task waits for you today.**
+- The cards, two columns (one under about 700 px), highest reward first: open cards, then waiting ones. A card shows the
+  project name (with the tag **priority**), the reward large on the right, the title, the line
+  **Value {v} of 5**, the kind and the minutes (for example **Value 4 of 5 · test · 15 min**) with **open {d} days, +{p}%** when the age bonus applies and **+25% priority** for a
+  priority project, five small dots for the value, then **Reason: {reason}**, or the muted **first guess, not rated yet**
+  when only the rule has rated it. A key task has an amber frame and the line **Key task · unlocks {what}** (just
+  **Key task** when nothing is named).
+- A waiting card is grey, shows **locked** in place of the reward and **Waits: {when}** (**another step first** when the
+  file names nothing). It still opens.
+- An open card (one at a time) adds **Why**, the steps, **Done when:** and the project's jump links (**Roadmap board**,
+  **Notion desk**, **Chat**, **Repo**). With no steps: **No steps written yet.**
+- When the filters hide every card: **No task matches these filters.** With no open or waiting task at all:
+  **No open task right now.**
+- **Claimed lately**: up to 10 lines with title, project, **+{xp} XP** (or **claimed**) and the day.
+- One tile per project whose my-tasks file has no open task: **{project} · clean desk** and
+  **No task waits for you here.**
+- With no bounties at all (or a state from before them): **No tasks wait for you in your tracked projects.** and
+  **AutoQuest reads docs/my-tasks.md of each tracked project at every sync.**
 
 ## Session (`#/session`)
 
@@ -101,6 +141,9 @@ The 3D world fills the screen. The same world also sits at the top of Main.
 - Hint line at the bottom left, World screen only: **Drag to move · right drag to rotate · wheel to zoom · Home for the
   full view**.
 - A group whose projects are all idle is drawn dim.
+- Marks on top of a thing (no text, not clickable): a project with the priority mark has a beacon, a thin column of light
+  in the accent colour that pulses gently (still with reduced motion; a plain thin line in the Minimal look). A project
+  whose my-tasks file has no open task has a small green flag.
 - What a tower shows (no text on it): one floor per level, lit windows follow
   the stage points met, a pulsing light on the roof means high **Signal**, a
   tower that is completely dark with grey edges is **Rusty** (idle 7 days or
@@ -251,5 +294,9 @@ On a phone each one is at least 40 px high.
   view (`#/character`). Enter or Space does the same.
 - **Character, Skip** (bottom right of the figure, only while a reveal plays):
   shows the end of the reveal at once.
+- Bounties, a card: a click, Enter or Space opens it and adds `&open=<project>:<number>` to the address; Back
+  closes it again. A second press closes it. The link buttons inside open their own address.
+- Bounties and Main, Today's three tile: opens that card on the Bounties screen and scrolls to it.
+- Main, **{n} tasks on you** (project card foot): opens the Bounties screen filtered to that project.
 - **Session, Next step per project**: the project block and its name open the
   project in the world. The link chips inside keep their own addresses.

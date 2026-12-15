@@ -13,6 +13,9 @@ export type ProjectModel = {
   group: string;
   grows: string;
   rusty: boolean;
+  /** Marks on top of the thing: a beacon for a priority project, a flag for a clean desk. */
+  priority: boolean;
+  deskClear: boolean;
   base: ThingBase;
 };
 
@@ -47,7 +50,7 @@ export function buildModel(state: GameState): WorldModel {
   const projects = new Map<string, ProjectModel>();
   for (const p of state.projects) {
     const base = thingBase(p, state);
-    projects.set(p.id, { id: p.id, name: p.name, group: p.group, grows: p.grows, rusty: base.rusty || base.idleDays >= RUSTY_IDLE_DAYS, base });
+    projects.set(p.id, { id: p.id, name: p.name, group: p.group, grows: p.grows, rusty: base.rusty || base.idleDays >= RUSTY_IDLE_DAYS, priority: p.priority === true, deskClear: p.deskClear === true, base });
   }
   const dimGroups = new Set<string>();
   for (const d of layout.districts) {
