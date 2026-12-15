@@ -2,7 +2,7 @@
 
 Project: AutoQuest
 Current stage: 5: More sources and nudges
-Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
+Notion card: kept out of this public repo (see the private data folder)
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
 Updated: 2026-12-15
 

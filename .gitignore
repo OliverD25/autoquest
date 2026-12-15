@@ -4,3 +4,6 @@ dist/
 .env.*
 *.local.*
 .claude/settings.local.json
+
+# The Notion desk binding holds the owner's board ids. It stays local (check:personal found it).
+.claude/notion-desk.json

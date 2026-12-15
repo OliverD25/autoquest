@@ -1,0 +1,3 @@
+# Fixed strings that the personal data check must ignore. One per line.
+# Add a reason after " # " on the same line. Never put real data here.
+fedcba9876543210fedcba9876543210 # made-up Notion view id in tests/reader-notion.test.ts

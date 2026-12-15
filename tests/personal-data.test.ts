@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scanRepo } from "../scripts/check-no-personal-data.js";
-import { git } from "./helpers.js";
+import { countByRule, formatHit, scanRepo } from "../scripts/check-no-personal-data.js";
+import { commit, git } from "./helpers.js";
 
 function repoWith(files: Record<string, string>, privateHome: Record<string, string> = {}) {
   const root = mkdtempSync(join(tmpdir(), "autoquest-scan-"));
@@ -69,5 +69,66 @@ describe("personal data check", () => {
   it("works when the private files do not exist", () => {
     const { repo, home } = repoWith({ "a.md": "nothing here\n" });
     expect(scanRepo(repo, join(home, "missing"))).toEqual([]);
+  });
+
+  it("finds Notion ids, bot tokens, GitHub tokens and WSL drive paths, and prints only a short piece of each", () => {
+    const notionId = "0123456789abcdef".repeat(2);
+    const telegram = "1234567890:" + "A".repeat(35);
+    const github = "gh" + "p_" + "b".repeat(36);
+    const { repo, home } = repoWith({
+      "a.md": `desk https://notion.example/page-${notionId}\nsha ${notionId} without the word\n`,
+      "b.txt": `token ${telegram}\nkey ${github}\n`,
+      "c.sh": "cd /mn" + "t/e/work/secret-app\ncd /mn" + "t/c/path/to/your-app\n",
+    });
+    const hits = scanRepo(repo, home);
+    expect(reasons(hits).sort()).toEqual([
+      "a.md:1:a Notion id",
+      "b.txt:1:a Telegram bot token",
+      "b.txt:2:a GitHub token",
+      "c.sh:1:a WSL drive path",
+    ]);
+    const printed = hits.map(formatHit).join("\n");
+    expect(printed).not.toContain(notionId);
+    expect(printed).not.toContain(telegram);
+    expect(printed).not.toContain(github);
+    expect(printed).toContain("(32 characters)");
+  });
+
+  it("skips the name check without a data home, and keeps the pattern checks", () => {
+    const { repo } = repoWith({ "a.md": "path " + "C:" + "\\Users\\Alice\\x\nMoonbase\n" });
+    expect(reasons(scanRepo(repo, null))).toEqual(["a.md:1:a Windows user folder path"]);
+  });
+
+  it("an allow list string silences one false positive and nothing else", () => {
+    const made = "fedcba98765432100123456789abcdef";
+    const other = "0123456789abcdef0123456789abcdef";
+    const { repo, home } = repoWith({ "a.md": `notion ${made}\nnotion ${other}\n` });
+    mkdirSync(join(repo, "scripts"));
+    writeFileSync(join(repo, "scripts", "personal-data-allow.txt"), `# why\n${made} # made-up id for the test\n`);
+    git(repo, ["add", "."]);
+    expect(reasons(scanRepo(repo, home))).toEqual(["a.md:2:a Notion id"]);
+  });
+
+  it("--history finds a secret that was deleted later, names its commit, and reports counts per rule", () => {
+    const github = "gh" + "p_" + "c".repeat(36);
+    const { repo, home } = repoWith({ "a.md": "clean\n" });
+    commit(repo, "a.md", "clean\n", "first", "2026-12-01T10:00:00Z");
+    commit(repo, "old.txt", `key ${github}\n`, "add a key", "2026-12-02T10:00:00Z");
+    git(repo, ["rm", "-q", "old.txt"]);
+    git(repo, ["commit", "-q", "-m", "remove it"], "2026-12-03T10:00:00Z");
+    expect(scanRepo(repo, home)).toEqual([]);
+    const hits = scanRepo(repo, home, { history: true });
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatchObject({ file: "old.txt", line: 1, reason: "a GitHub token", commit: expect.stringMatching(/^[0-9a-f]{7}$/) });
+    expect(formatHit(hits[0]!)).not.toContain(github);
+    expect(countByRule(hits)).toEqual([["a GitHub token", 1]]);
+  });
+
+  it("--bundle checks dist/web when it exists and is quiet when it does not", () => {
+    const { repo, home } = repoWith({ "a.md": "clean\n" });
+    expect(scanRepo(repo, home, { bundle: true })).toEqual([]);
+    mkdirSync(join(repo, "dist", "web", "assets"), { recursive: true });
+    writeFileSync(join(repo, "dist", "web", "assets", "app.js"), "var p='" + "C:" + "\\Users\\Alice\\app\\';\n");
+    expect(reasons(scanRepo(repo, home, { bundle: true }))).toEqual(["dist/web/assets/app.js:1:a Windows user folder path"]);
   });
 });
