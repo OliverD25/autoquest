@@ -16,10 +16,12 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 **Steps**
 
-1. If you have no Notion token yet: open https://www.notion.so/profile/integrations , click "New integration", give it a name, choose your workspace, type "Internal", and click "Save". On the next page click "Show" next to "Internal Integration Secret" and copy the value.
-2. Give the integration access to the desks: on the same page open the tab "Access", click "Edit access", and tick the Notion desk of each tracked project. Click "Save".
-3. In the AutoQuest chat type `/secrets`.
-4. Choose "set", type the name `NOTION_TOKEN`, paste the value, press Enter. The value never appears in the chat.
-5. Write "token set" in the AutoQuest chat.
+1. Open https://www.notion.so/profile/integrations . You see the page "Developer tools". Stay on the tab "Developer connections" and click the blue button "New connection" (older Notion screens call it "New integration").
+2. Give it the name `AutoQuest`, choose your workspace, and choose the type "Internal" (auth type "API token"). Under the rights (capabilities), leave only "Read content" ticked. Save it.
+3. On the page of the new connection, give it access to the desks: open "Access" (or "Content access"), click "Edit access", and tick the Notion desk of each tracked project. Save.
+4. On the same page click "Show" next to the secret (it starts with `ntn_`), then "Copy". Do not paste it into the chat.
+5. In the AutoQuest chat type `/secrets`.
+6. Choose "set", type the name `NOTION_TOKEN`, paste the value, press Enter. The value never appears in the chat.
+7. Write "token set" in the AutoQuest chat.
 
 **Done when:** the chat reports that the Notion reader is on and reads the desks.
