@@ -32,7 +32,9 @@ Define every variable below. A test (`tests/web-theme.test.ts`) fails when a the
 | `--shadow-glow`, `--shadow-panel`, `--text-glow` | Glow around the active button, the panel border, and the glow on big text. Use `none` for a flat look |
 | `--scene-fog`, `--scene-ground`, `--scene-body` | In 3D: the far colour, the ground colour and the colour of the solid part of every building |
 | `--scene-light` | The colour of the light in 3D |
-| `--link-glow` | `1` draws the lines between districts as lit lines, `0` draws them thin and plain |
+| `--link-glow` | `1` draws the tool traces on the floor as lit lines with a halo and a moving dot, `0` draws them thin and plain |
+| `--world-gap`, `--world-side-width` | In the World: the space between the stage edge and the panels on it, and the width of the project card on the right |
+| `--minimap-width`, `--minimap-height` | The size of the overview map in the bottom right corner of the World screen |
 
 ## The color-scheme line and the dark variant
 
@@ -79,6 +81,10 @@ This is the real file `examples/theme-example/forest.css`. It is an example only
   --scene-body: #1c2b23;
   --link-glow: 1;
   --scene-light: #eaf5ec;
+  --world-gap: 10px;
+  --world-side-width: 320px;
+  --minimap-width: 160px;
+  --minimap-height: 110px;
 }
 ```
 

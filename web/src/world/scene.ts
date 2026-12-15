@@ -20,6 +20,8 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { themeColor } from "../theme.js";
+import { MapMover } from "./camera-pan.js";
+import { isClick } from "./camera-math.js";
 import { endGrow, growFrom, reducedMotion, startGrow, stepGrow, xpPop, type Grow } from "./animations.js";
 import type { Change } from "../changes.js";
 import { ExtrasLayer, type ExtraHost } from "./extras-layer.js";
@@ -28,6 +30,7 @@ import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
 import { FOOTPRINT, type District, type Road } from "./layout.js";
 import { LinksLayer } from "./links.js";
+import type { Minimap } from "./minimap.js";
 import { groupColour } from "./palette.js";
 import type { ProjectModel, WorldModel } from "./model.js";
 import type { GrowThing, ThingInput } from "./things/contract.js";
@@ -37,7 +40,6 @@ import { lineMaterial, shareGeometry, solidMaterial } from "./things/materials.j
 const FRUSTUM = 30;
 const MOVE_SECONDS = 0.6;
 const CAMERA_OFFSET = new Vector3(1, 0.8, 1).normalize().multiplyScalar(90);
-const CLICK_DISTANCE = 5;
 const LABEL_ROOM = 1.2;
 const LABEL_HALF = 2.2;
 const FOOT_HALF = FOOTPRINT / 2;
@@ -80,6 +82,7 @@ export class WorldScene {
   private readonly thingsGroup = new Group();
   private placed = new Map<string, Placed>();
   private readonly links = new LinksLayer();
+  private readonly mover: MapMover;
   private readonly extras = new ExtrasLayer(extrasMode(), (changes) => this.events.onExtras(changes));
   private pickables: Object3D[] = [];
   private traffic: Traffic[] = [];
@@ -99,6 +102,7 @@ export class WorldScene {
   constructor(
     private readonly stage: HTMLElement,
     private readonly events: SceneEvents,
+    minimap: Minimap | null = null,
   ) {
     this.scene.background = new Color(themeColor("--bg"));
     this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup, this.links.group);
@@ -114,12 +118,22 @@ export class WorldScene {
     this.camera.position.copy(CAMERA_OFFSET);
     this.camera.lookAt(0, 0, 0);
     this.controls = new OrbitControls(this.camera, stage);
-    this.controls.enablePan = false;
     this.controls.enableDamping = true;
     this.controls.rotateSpeed = 0.6;
     this.controls.minPolarAngle = 0.35;
     this.controls.maxPolarAngle = 1.35;
 
+    this.mover = new MapMover({
+      stage,
+      canvas: this.renderer.domElement,
+      camera: this.camera,
+      controls: this.controls,
+      minimap,
+      frustum: FRUSTUM,
+      pickAt: (x, y) => this.pickAt(x, y)?.kind ?? null,
+      glide: (target) => this.glideTo(target),
+      stopMove: () => (this.move = null),
+    });
     stage.addEventListener("pointerdown", this.onDown);
     stage.addEventListener("pointerup", this.onUp);
     this.observer = new ResizeObserver(() => this.resize());
@@ -144,6 +158,7 @@ export class WorldScene {
     }
     this.syncThings(model);
     this.links.set(model.links, model.layout);
+    this.mover.setLayout(model.layout);
     this.declutterKey = "";
     this.stage.dataset.crowd = model.layout.slots.length > 12 ? "yes" : "no";
     this.applyLimits();
@@ -182,8 +197,20 @@ export class WorldScene {
     if (!this.running) this.finishMove();
   }
 
+  /** The map mover, for the World screen's keys. */
+  get map(): MapMover {
+    return this.mover;
+  }
+
+  /** The view centre glides to this target and keeps the zoom it is heading for. */
+  private glideTo(target: Vector3): void {
+    this.move = { start: performance.now() / 1000, fromTarget: this.controls.target.clone(), toTarget: target, fromZoom: this.camera.zoom, toZoom: this.move?.toZoom ?? this.camera.zoom };
+    if (!this.running) this.finishMove();
+  }
+
   dispose(): void {
     this.setRunning(false);
+    this.mover.dispose();
     this.observer.disconnect();
     this.stage.removeEventListener("pointerdown", this.onDown);
     this.stage.removeEventListener("pointerup", this.onUp);
@@ -305,6 +332,7 @@ export class WorldScene {
     } else {
       this.controls.update();
     }
+    this.mover.step(t);
     for (const p of this.placed.values()) {
       p.thing.update?.(p.object, p.input, t);
       if (p.grow && !stepGrow(p.grow, p.thing, p.object, t)) p.grow = null;
@@ -375,16 +403,19 @@ export class WorldScene {
   private readonly onUp = (event: PointerEvent): void => {
     const start = this.down;
     this.down = null;
-    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_DISTANCE) return;
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const point = new Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(point, this.camera);
-    const hit = this.raycaster.intersectObjects(this.pickables, false)[0];
-    const pick = hit?.object.userData.pick as { kind: "group" | "project"; id: string } | undefined;
+    // Only a plain left click (or a tap) opens a thing: the right button turns the map.
+    if (!start || event.button !== 0 || !isClick(start, { x: event.clientX, y: event.clientY })) return;
+    const pick = this.pickAt(event.clientX, event.clientY);
     if (!pick) return;
     if (pick.kind === "group") this.events.onPickGroup(pick.id);
     else this.events.onPickProject(pick.id);
   };
+
+  private pickAt(clientX: number, clientY: number): { kind: "group" | "project"; id: string } | undefined {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.raycaster.setFromCamera(new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), this.camera);
+    return this.raycaster.intersectObjects(this.pickables, false)[0]?.object.userData.pick as { kind: "group" | "project"; id: string } | undefined;
+  }
 
   private clearThings(): void {
     for (const p of this.placed.values()) this.removePlaced(p);

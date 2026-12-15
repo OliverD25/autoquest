@@ -9,6 +9,7 @@ import { nextExtraLine } from "./extras-levels.js";
 import { isDemo } from "./extras-mode.js";
 import { projectToolLines } from "../tools/model.js";
 import { crumbs, focusUp, LIFE, sameFocus, type Focus } from "./focus.js";
+import { Minimap } from "./minimap.js";
 import { buildModel } from "./model.js";
 import { WorldScene } from "./scene.js";
 
@@ -28,7 +29,9 @@ export function createWorld(): WorldHandle {
   const stage = h("div", { class: "world-stage" });
   const crumbBar = h("nav", { class: "world-crumbs", "aria-label": "World position" });
   const side = h("aside", { class: "world-side" });
-  const element = h("div", { class: "world-root" }, stage, crumbBar, side);
+  const minimap = new Minimap((to) => scene.map.jumpTo(to));
+  const hint = h("p", { class: "world-hint" }, "Drag to move · right drag to rotate · wheel to zoom · Home for the full view");
+  const element = h("div", { class: "world-root" }, stage, crumbBar, side, minimap.element, hint);
 
   let state: GameState | null = null;
   let focus: Focus = LIFE;
@@ -54,7 +57,7 @@ export function createWorld(): WorldHandle {
       if (groupId) go({ level: "project", groupId, projectId });
     },
     onExtras: (changes) => showToast(changes),
-  });
+  }, minimap);
 
   function renderChrome(): void {
     clear(crumbBar);
@@ -75,9 +78,26 @@ export function createWorld(): WorldHandle {
   }
 
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || !active || focus.level === "life") return;
-    go(focusUp(focus));
+    if (event.key === "Escape") {
+      if (active && focus.level !== "life") go(focusUp(focus));
+      return;
+    }
+    if (!mapKeys(event)) return;
+    if (event.key === "Home") {
+      event.preventDefault();
+      scene.focusOn(focus);
+    } else if (scene.map.keyDown(event.code)) {
+      event.preventDefault();
+    }
   };
+  const onKeyUp = (event: KeyboardEvent) => scene.map.keyUp(event.code);
+
+  /** Map keys work only on the World screen itself, with no field in focus and no shortcut modifier held. */
+  function mapKeys(event: KeyboardEvent): boolean {
+    if (!active || !location.hash.startsWith("#/world") || event.ctrlKey || event.metaKey || event.altKey) return false;
+    const target = event.target as HTMLElement | null;
+    return !(target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? ""));
+  }
 
   const sync = () => scene.setRunning(active && visible && !document.hidden);
   const observer = new IntersectionObserver((entries) => {
@@ -87,6 +107,7 @@ export function createWorld(): WorldHandle {
   observer.observe(element);
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("keydown", onKey);
+  window.addEventListener("keyup", onKeyUp);
 
   return {
     element,
@@ -103,12 +124,14 @@ export function createWorld(): WorldHandle {
     },
     setActive: (on) => {
       active = on;
+      if (!on) scene.map.clearKeys();
       sync();
     },
     dispose: () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
       scene.dispose();
     },
   };

@@ -117,8 +117,21 @@ h1, h2, h3 { margin: 0; }
 .world-crumbs button[aria-current="true"] { color: var(--accent); }
 .world-crumbs .sep { color: var(--muted); }
 .world-side {
-  position: absolute; top: 44px; right: 10px; bottom: 10px; width: 320px; overflow: auto; z-index: 2;
+  position: absolute; top: 44px; right: 10px; bottom: 10px; width: var(--world-side-width); overflow: auto; z-index: 2;
 }
+.world-root .world-minimap {
+  position: absolute; right: var(--world-gap); bottom: var(--world-gap); z-index: 2;
+  width: var(--minimap-width); height: var(--minimap-height);
+  background: var(--panel); box-shadow: var(--shadow-panel); border-radius: var(--radius-small);
+  cursor: crosshair; touch-action: none;
+}
+.world-root .world-side:not([hidden]) ~ .world-minimap { right: calc(var(--world-side-width) + 2 * var(--world-gap)); }
+.world-hint {
+  position: absolute; left: var(--world-gap); bottom: var(--world-gap); margin: 0; z-index: 1; pointer-events: none;
+  font-family: var(--font); font-size: smaller; color: var(--muted);
+}
+.world-panel .world-root .world-minimap, .world-panel .world-hint { display: none; }
+@media (max-width: 480px) { .world-root .world-minimap { display: none; } }
 .world-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .world-label {
   pointer-events: auto; cursor: pointer; user-select: none; white-space: nowrap;
@@ -181,6 +194,7 @@ h1, h2, h3 { margin: 0; }
   .world-crumbs { flex-wrap: wrap; right: 10px; }
   .world-side { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 45%; border-top: 1px solid var(--accent); }
   .world-side .panel { border-radius: var(--radius) var(--radius) 0 0; }
+  .world-root .world-side:not([hidden]) ~ .world-minimap, .world-side:not([hidden]) ~ .world-hint { display: none; }
   .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
 
