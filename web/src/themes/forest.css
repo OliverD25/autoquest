@@ -1,0 +1,35 @@
+[data-theme="forest"] {
+  color-scheme: dark;
+  --bg: #0d1511;
+  --panel: #14201a;
+  --line: #25382d;
+  --track: #1d2c24;
+  --text: #dfeee4;
+  --muted: #93aa9b;
+  --accent: #8bd36b;
+  --pink: #f08fa0;
+  --blue: #6fc3d6;
+  --amber: #f2c14e;
+  --violet: #b69cf0;
+  --rust: #5d6a60;
+  --rust-line: #9aab9f;
+  --rust-fill: #27342c;
+  --leaf: #5fcf7e;
+  --group-1: var(--accent);
+  --group-2: var(--pink);
+  --group-3: var(--blue);
+  --group-4: var(--amber);
+  --group-5: var(--violet);
+  --font: ui-rounded, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --radius: 10px;
+  --radius-small: 6px;
+  --radius-pill: 14px;
+  --shadow-glow: 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  --shadow-panel: 0 0 0 1px var(--line);
+  --text-glow: none;
+  --scene-fog: var(--bg);
+  --scene-ground: var(--panel);
+  --scene-body: #1c2b23;
+  --link-glow: 1;
+  --scene-light: #eaf5ec;
+}

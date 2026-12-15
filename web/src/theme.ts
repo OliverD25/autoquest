@@ -23,7 +23,7 @@ export function pickTheme(search = location.search): string {
   return DEFAULT_THEME;
 }
 
-const THEME_LABELS: Record<string, string> = { cyberpunk: "Cyberpunk", minimal: "Minimal" };
+const THEME_LABELS: Record<string, string> = { cyberpunk: "Cyberpunk", minimal: "Minimal", forest: "Forest" };
 
 export function themeLabel(id: string): string {
   return THEME_LABELS[id] ?? id;

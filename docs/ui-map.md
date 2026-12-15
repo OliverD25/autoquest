@@ -196,7 +196,7 @@ open. The first state after a page load never animates.
 ## Theme switch
 
 - Header, between the menu and the status: **Theme** with a list of the looks:
-  **Cyberpunk** and **Minimal**. Picking one reloads the page with that look.
+  **Cyberpunk**, **Minimal** and **Forest**. Picking one reloads the page with that look.
   The choice is saved in this browser. `?theme=minimal` in the address does the
   same. It is a display setting only and changes no game data.
 - On a phone (about 600 px wide or less): the menu is one full-width row of
