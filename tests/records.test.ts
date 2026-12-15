@@ -154,12 +154,13 @@ describe("queue and my-tasks parsers", () => {
     expect(parseQueue("garbage")).toEqual({ open: [], done: [] });
   });
 
-  it("reads only the open owner tasks", () => {
+  it("reads the open owner tasks and the numbers of a Done part", () => {
     expect(parseMyTasks(MYTASKS)).toEqual({
       open: [
-        { number: 22, title: "Approve the draft", state: "Ready to test", kind: "decision" },
-        { number: 24, title: "One git command", state: "Wait: task 22", kind: "click" },
+        { number: 22, title: "Approve the draft", state: "Ready to test", kind: "decision", added: "2026-12-01", waiting: false },
+        { number: 24, title: "One git command", state: "Wait: task 22", kind: "click", added: "2026-12-02", wait: "task 22", waiting: true },
       ],
+      done: [3],
     });
     expect(parseMyTasks("")).toEqual({ open: [] });
   });
@@ -204,20 +205,19 @@ describe("diffSnapshots", () => {
     expect(diffSnapshots("demo-shop", before, before)).toEqual([]);
   });
 
-  it("finds a ticked point, a finished stage, a done queue task and a closed owner task", () => {
+  it("finds a ticked point, a finished stage and a done queue task (closed owner tasks are bounties)", () => {
     const roadmap = ROADMAP.replace("- Second point\n  that wraps onto a second line", "- ✅ Second point that wraps onto a second line (met 2026-12-15: proof)")
       .replace("Status: planned", "Status: done, 2026-12-16");
     const queue = QUEUE.replace("## Done (last 14 days)\n", "## Done (last 14 days)\n\n- 2026-12-15 · **Q4** Git reader · PR #2");
     const mine = MYTASKS.replace(/### 22\.[\s\S]*?(?=### 24)/, "");
     const after = snap(roadmap, queue, mine, "2026-12-16T08:00:00.000Z");
     const events = diffSnapshots("demo-shop", before, after);
-    expect(events.map((e) => e.kind)).toEqual(["stage_point_ticked", "stage_done", "queue_task_done", "owner_task_closed"]);
-    const [point, stage, queueTask, owner] = events;
+    expect(events.map((e) => e.kind)).toEqual(["stage_point_ticked", "stage_done", "queue_task_done"]);
+    const [point, stage, queueTask] = events;
     expect(point?.at).toBe("2026-12-15T12:00:00.000Z");
     expect(point?.id).toMatch(/^point:demo-shop:2:[0-9a-f]{12}$/);
     expect(stage).toMatchObject({ id: "stage:demo-shop:T1", at: "2026-12-16T12:00:00.000Z" });
     expect(queueTask).toMatchObject({ id: "queue:demo-shop:Q4", at: "2026-12-15T12:00:00.000Z" });
-    expect(owner).toMatchObject({ id: "owner:demo-shop:22", at: "2026-12-16T08:00:00.000Z" });
     expect(diffSnapshots("demo-shop", before, after).map((e) => e.id)).toEqual(events.map((e) => e.id));
   });
 

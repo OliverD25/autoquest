@@ -61,12 +61,24 @@ to stay in one area of life.
 | Projects and groups | `project_track`, `project_update`, `project_untrack`, `group_add`, `group_rename`, `group_remove` |
 | Tasks | `task_add`, `task_update`, `task_done`, `task_drop`, `win_log` |
 | Sync | `sync_run`, `reader_list` |
-| What next | `quest_next` |
+| What next | `quest_next`, `bounty_today` |
+| Bounties (owner tasks) | `bounty_list`, `bounty_show`, `bounty_rate`, `bounty_today` |
+| Priority | `project_priority` |
 | The daily judge | `judge_prepare`, `judge_apply`, `judge_list`, `judge_run` |
 
 Every tool that changes data also takes `dry_run`.
 
 Pull requests and Notion cards are optional sources (`reader_list` says which are on). They need a `repo` or `notionDesk` link on the project, `gh` signed in, and `NOTION_TOKEN` in the environment. Read their lines in the `notes` of `sync_run`.
+
+## Bounties and priority
+
+A bounty is a task that waits for the owner in a tracked project's `docs/my-tasks.md`. The sync reads them; a rule gives each a first value from 1 to 5.
+
+- Rate new bounties with `bounty_rate` (`by: "judge"`), with a value, minutes and a one-line reason. `judge_prepare` lists them as `unratedBounties`, and `judge_apply` takes `bountyRatings`.
+- Never invent tasks: rate only bounties that `bounty_list` or the packet shows.
+- The owner may overrule: a rating with `by: "owner"` is never changed by Claude.
+
+A task pays its bounty once, when it leaves the open list and its number is in `docs/my-tasks-done.md` (without a done file: when it leaves the list). `bounty_today` gives today's three. `project_priority` marks up to 3 projects as current priority; their new events give 25% more XP.
 
 ## Shared tools
 

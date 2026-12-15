@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineAction } from "../action.js";
 import { planJudgeApply } from "../../judge/apply.js";
 import { answerSchema } from "../../judge/store.js";
+import { bountyRatingsSchema, withBountyRatings } from "../../judge/bounties.js";
 
 // The command line passes every flag as text, so structured fields may arrive as JSON text.
 const json = <T extends z.ZodType>(schema: T) =>
@@ -25,12 +26,16 @@ export const judgeApply = defineAction({
     farming: json(answerSchema.shape.farming).describe("commit events that look like XP farming: a list of { eventId, reason }"),
     noteRewards: json(answerSchema.shape.noteRewards).optional().describe("XP for notes of the day (wins on code projects with no link): a list of { eventId, xp, reason }; bonus and rewards together stay within the day's limit"),
     replace: json(z.boolean()).optional().describe("replace an answer that is already stored for this day"),
+    bountyRatings: json(bountyRatingsSchema).optional().describe("ratings of owner tasks from the packet's unratedBounties: a list of { project, number, value 1-5, minutes, reason, unlocks?, key? }; the owner's own ratings are kept"),
   }),
   risk: "medium",
   changesData: true,
   auditSummary: (result) => {
-    const d = result.data as { day: string; bonus: unknown; farming: number; questNames: number; noteRewards: number; unchanged: boolean };
-    return { day: d.day, bonus: d.bonus, farming: d.farming, questNames: d.questNames, noteRewards: d.noteRewards, unchanged: d.unchanged };
+    const d = result.data as { day: string; bonus: unknown; farming: number; questNames: number; noteRewards: number; unchanged: boolean; bountyRatings?: number };
+    return { day: d.day, bonus: d.bonus, farming: d.farming, questNames: d.questNames, noteRewards: d.noteRewards, unchanged: d.unchanged, bountyRatings: d.bountyRatings ?? 0 };
   },
-  handler: (input, ctx) => planJudgeApply({ ...input, noteRewards: input.noteRewards ?? [] }, ctx.now),
+  handler: async (input, ctx) => {
+    const { bountyRatings, ...answer } = input;
+    return withBountyRatings(await planJudgeApply({ ...answer, noteRewards: answer.noteRewards ?? [] }, ctx.now), bountyRatings ?? [], ctx.now);
+  },
 });

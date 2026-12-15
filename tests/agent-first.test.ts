@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registry } from "../src/core/registry.js";
@@ -35,6 +35,9 @@ describe("audit log", () => {
     ["project.update", { id: "kitchen", name: "Kitchen reno" }],
     ["project.track", { name: "Alpha", group: "life" }],
     ["project.track", { name: "Beta", group: "life" }],
+    ["project.priority", { id: "alpha", on: true }],
+    ["bounty.rate", { project: "alpha", number: 4, value: 5, reason: "the release waits for it" }],
+    ["bounty.today", {}],
     ["tool.add", { id: "pocket-kit", name: "Pocket kit", home: "alpha", ruleFile: "kit/index.js" }],
     ["tool.update", { id: "pocket-kit", name: "Pocket kit 2" }],
     ["tool.use", { id: "pocket-kit", project: "beta" }],
@@ -64,6 +67,11 @@ describe("audit log", () => {
 
   it("a real run writes exactly one audit line and a dry run none", async () => {
     process.env.AUTOQUEST_ACTOR = "agent:test";
+    // bounty.rate needs a bounty; a sync makes them only from a code project's files, so one is written here.
+    mkdirSync(box.home, { recursive: true });
+    const rating = { value: 3, minutes: 5, reason: "rule: start 3", key: false, by: "rule", at: NOW.toISOString() };
+    const bounty = { project: "alpha", number: 4, title: "Made-up task", kind: "click", state: "Ready", waiting: false, added: "2026-12-10", firstSeen: NOW.toISOString(), steps: "", why: "", doneWhen: "", rating, status: "open" };
+    writeFileSync(join(box.home, "bounties.json"), JSON.stringify({ version: 1, bounties: [bounty], combo: null, today: null }));
     try {
       let expected = 0;
       for (const [name, input] of steps) {

@@ -78,20 +78,7 @@ export function diffSnapshots(projectId: string, prev: RecordsSnapshot | null, n
     }
   }
 
-  if (prev.myTasks && next.myTasks) {
-    const stillOpen = new Set(next.myTasks.open.map((t) => t.number));
-    for (const task of prev.myTasks.open) {
-      if (stillOpen.has(task.number)) continue;
-      events.push({
-        id: `owner:${projectId}:${task.number}`,
-        projectId,
-        kind: "owner_task_closed",
-        at: next.takenAt,
-        title: task.title,
-        data: { number: task.number },
-      });
-    }
-  }
+  // Closed owner tasks are bounties: core/bounty-sync.ts pays them, because it needs the done file and the ratings.
 
   if (prev.goalPlans && next.goalPlans) {
     const before = new Map(prev.goalPlans.map((g) => [g.id, g]));

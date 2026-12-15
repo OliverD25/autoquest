@@ -30,6 +30,46 @@ const stageView = z.object({
   pointsTotal: z.number(),
 });
 
+const bountyView = z.object({
+  projectId: z.string(),
+  projectName: z.string(),
+  number: z.number(),
+  title: z.string(),
+  kind: z.string(),
+  state: z.string(),
+  status: z.enum(["open", "dropped", "claimed"]),
+  waiting: z.boolean(),
+  waitText: z.string().nullable(),
+  added: z.string().nullable(),
+  ageDays: z.number(),
+  value: z.number(),
+  minutes: z.number(),
+  reason: z.string(),
+  unlocks: z.string().nullable(),
+  key: z.boolean(),
+  by: z.enum(["rule", "judge", "owner"]),
+  reward: z.number(),
+  base: z.number(),
+  steps: z.string(),
+  why: z.string(),
+  doneWhen: z.string(),
+  claimedAt: z.string().nullable(),
+  xp: z.number().nullable(),
+});
+
+const bountiesBlock = z.object({
+  open: z.array(bountyView),
+  waiting: z.array(bountyView),
+  claimedRecent: z.array(bountyView),
+  today: z.object({
+    date: z.string(),
+    picks: z.array(bountyView.extend({ slot: z.enum(["quick", "value", "old"]), done: z.boolean() })),
+    swapsLeft: z.number(),
+    done: z.boolean(),
+  }),
+  totals: z.object({ open: z.number(), waiting: z.number(), xpOpen: z.number() }),
+});
+
 export const stateSchema = z.object({
   schemaVersion: z.literal(1),
   asOf: z.string(),
@@ -78,8 +118,15 @@ export const stateSchema = z.object({
         repo: z.string().optional(),
       }),
       lastEvent: z.object({ title: z.string(), at: z.string() }).nullable(),
+      /** Optional: a state file from before stage 9 still loads. */
+      priority: z.boolean().optional(),
+      prioritySince: z.string().optional(),
+      ownerTasksOpen: z.number().optional(),
+      deskClear: z.boolean().optional(),
     }),
   ),
+  priorityProjects: z.array(z.string()).optional(),
+  bounties: bountiesBlock.optional(),
   tasks: z.object({ now: z.array(stateTask), next: z.array(stateTask), doneToday: z.array(stateTask) }),
   bosses: z.array(
     z.object({

@@ -1,4 +1,6 @@
 import { DEFAULT_FIGURE, type FigureId } from "./character.js";
+import type { BountyFile } from "./bounty-store.js";
+import { bountyBlock } from "./bounty-view.js";
 import type { GameEvent } from "./events.js";
 import { DEFAULT_GROUP_ID, type Group } from "./groups.js";
 import {
@@ -24,6 +26,7 @@ import type { ToolView } from "./tool-proof.js";
 import { DEFAULT_GROWS } from "./world.js";
 import { farmingIds, noteRewardMap, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
+import { isWaiting } from "../readers/records/my-tasks.js";
 import type { RecordsSnapshot } from "../readers/records/snapshot.js";
 
 export type StateInput = {
@@ -38,6 +41,8 @@ export type StateInput = {
   figure?: FigureId | null;
   /** The shared tools with their proof results; left out of the state when there are none. */
   tools?: ToolView[];
+  /** The owner's tasks of the tracked projects as bounties; left out of the state when unset. */
+  bounties?: BountyFile;
 };
 
 type StateProject = GameState["projects"][number];
@@ -86,6 +91,21 @@ function nextStep(
   const own = ownTasks.filter((t) => t.lane === "now").sort(byDueThenNumber)[0];
   if (own) return { text: own.title, reason: "your task" };
   return null;
+}
+
+/** Open tasks (not waiting) on the owner in the project's my-tasks file; a clear desk needs the file. */
+function ownerTasksOf(snapshot: RecordsSnapshot | null): { ownerTasksOpen: number; deskClear: boolean } {
+  const mine = snapshot?.myTasks;
+  const open = mine ? mine.open.filter((t) => !isWaiting(t)).length : 0;
+  return { ownerTasksOpen: open, deskClear: mine != null && open === 0 };
+}
+
+/** Priority projects first inside their group; each group keeps the places it had in the list. */
+function priorityFirst(projects: StateProject[]): StateProject[] {
+  const queues = new Map<string, StateProject[]>();
+  for (const p of projects) queues.set(p.group, [...(queues.get(p.group) ?? []), p]);
+  for (const [group, list] of queues) queues.set(group, [...list.filter((p) => p.priority === true), ...list.filter((p) => p.priority !== true)]);
+  return projects.map((p) => queues.get(p.group)!.shift()!);
 }
 
 export function buildState(input: StateInput, now: Date): GameState {
@@ -155,6 +175,9 @@ export function buildState(input: StateInput, now: Date): GameState {
       nextStep: nextStep(p.kind === "code" ? snapshot : null, stage, input.tasks.filter((t) => t.status === "open" && t.projectId === p.id)),
       links,
       lastEvent: last ? { title: last.title, at: last.at } : null,
+      priority: p.priority === true,
+      ...(p.priority === true && p.prioritySince ? { prioritySince: p.prioritySince } : {}),
+      ...ownerTasksOf(p.kind === "code" ? snapshot : null),
     };
   });
 
@@ -225,7 +248,9 @@ export function buildState(input: StateInput, now: Date): GameState {
       effects: playerEffects(streak),
     },
     groups,
-    projects,
+    projects: priorityFirst(projects),
+    priorityProjects: projects.filter((p) => p.priority === true).map((p) => p.id),
+    ...(input.bounties ? { bounties: bountyBlock(input.bounties, input.projects, today) } : {}),
     tasks: {
       now: open.filter((t) => t.lane === "now").map(toStateTask),
       next: open.filter((t) => t.lane === "next").map(toStateTask),

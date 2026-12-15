@@ -34,6 +34,11 @@ import { projectList } from "./actions/project-list.js";
 import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
 import { projectUpdate } from "./actions/project-update.js";
+import { projectPriority } from "./actions/project-priority.js";
+import { bountyList } from "./actions/bounty-list.js";
+import { bountyRate } from "./actions/bounty-rate.js";
+import { bountyShow } from "./actions/bounty-show.js";
+import { bountyToday } from "./actions/bounty-today.js";
 // nudge
 import { nudgeRun } from "./actions/nudge-run.js";
 // end nudge
@@ -47,6 +52,7 @@ export const registry: ActionEntry[] = [
   projectUntrack,
   projectList,
   projectUpdate,
+  projectPriority,
   groupAdd,
   groupList,
   groupRename,
@@ -60,6 +66,10 @@ export const registry: ActionEntry[] = [
   syncRun,
   stateShow,
   questNext,
+  bountyList,
+  bountyShow,
+  bountyRate,
+  bountyToday,
   judgePrepare,
   judgeApply,
   judgeList,

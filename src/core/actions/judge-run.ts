@@ -6,6 +6,7 @@ import { addDays, localDate } from "../time.js";
 import { loadTracked } from "../tracked.js";
 import { planJudgeApply } from "../../judge/apply.js";
 import { eventsOfDay, scoredDay } from "../../judge/day.js";
+import { bountyRatingsSchema, unratedBounties, withBountyRatings } from "../../judge/bounties.js";
 import { buildPacket } from "../../judge/packet.js";
 import { buildPrompt, extractJsonObject, runJudgeProgram } from "../../judge/runner.js";
 import { answerSchema, loadJudgements } from "../../judge/store.js";
@@ -37,11 +38,13 @@ export const judgeRun = defineAction({
     if (alreadyJudged && input.replace !== true) {
       throw new RuleError("already_judged", `${day} is already judged. Use replace to run the judge again.`);
     }
+    const projects = (await loadTracked()).projects;
     const packet = buildPacket({
       day,
       scored: await scoredDay(day, ctx.now),
-      projects: (await loadTracked()).projects,
+      projects,
       alreadyJudged,
+      unratedBounties: await unratedBounties(projects),
     });
     const prompt = buildPrompt(packet);
     if (ctx.dryRun) {
@@ -59,14 +62,17 @@ export const judgeRun = defineAction({
       const message = parsed.error.issues.map((i) => `${i.path.join(".") || "answer"}: ${i.message}`).join("; ");
       throw new ActionFailure("judge_answer_invalid", `The judge's answer is not valid: ${message}`);
     }
+    // A bad bounty rating list is left out; it must not cost the day its judgement.
+    const ratings = bountyRatingsSchema.safeParse(object.bountyRatings ?? []);
+    const bountyRatings = ratings.success ? ratings.data : [];
     const apply = { ...parsed.data, replace: input.replace };
-    const outcome = await planJudgeApply(apply, ctx.now);
+    const outcome = await withBountyRatings(await planJudgeApply(apply, ctx.now), bountyRatings, ctx.now);
     return {
       changes: outcome.changes,
       data: { ...(outcome.data as object), ran: true },
       // The saving runs under the data lock, so it plans again on the data as it is by then.
       commit: async () => {
-        await (await planJudgeApply(apply, ctx.now)).commit?.();
+        await (await withBountyRatings(await planJudgeApply(apply, ctx.now), bountyRatings, ctx.now)).commit?.();
       },
     };
   },

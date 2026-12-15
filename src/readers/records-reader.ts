@@ -11,10 +11,13 @@ export const recordsReader: Reader = {
   async read(project, ctx) {
     const saved = await loadSnapshot(project.id);
     const next = await readRecordsSnapshot(project.id, ctx.now);
-    const notes =
+    const notes: string[] =
       saved === null
         ? [`${project.id}: first sync. Git history of the last 30 days is counted. The plan files are only a starting point, so they give no events yet.`]
         : [];
+    if (next.myTasks && next.myTasks.done === undefined) {
+      notes.push(`${project.id}: no done list (docs/my-tasks-done.md or a "## Done" part), so an owner task pays its bounty when it leaves the open list.`);
+    }
     return {
       events: diffSnapshots(project.id, saved, next),
       notes,

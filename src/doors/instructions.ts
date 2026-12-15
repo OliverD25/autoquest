@@ -12,6 +12,7 @@ export const TOOLS_IN_GUIDE = [
   "judge_prepare",
   "judge_apply",
   "judge_run",
+  "bounty_rate",
 ] as const;
 
 export const INSTRUCTIONS = `AutoQuest is a game layer over the owner's real projects and life: progress becomes XP, quests and boss fights. The owner talks to you; you keep the game up to date with these tools. Each tool mirrors one CLI command and returns the same JSON.
@@ -28,5 +29,9 @@ Live session:
 4. Then call sync_run and show the next step of each project from state_show.
 
 When the owner asks what to do in the next N minutes, call quest_next with minutes: N.
+
+Bounties are the owner's tasks from the tracked projects' my-tasks files.
+- Rate each new bounty with bounty_rate (by: judge) and a one-line reason.
+- Never invent tasks. The owner may overrule your rating.
 
 The daily judge: judge_prepare gives one finished day as a packet, with the day's notes. judge_apply may reward a note (noteRewards). Write the answer yourself in the chat, then call judge_apply. judge_run does the same with no person (it starts claude -p). The full guide is docs/agent-guide.md in the AutoQuest repo.`;

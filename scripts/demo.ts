@@ -10,12 +10,22 @@ for (const g of state.groups) {
   console.log(`  ${g.name}: level ${g.level}, ${g.xp} XP, grows a ${g.grows}, ${g.projectCount} projects, ${g.openTasks} open tasks`);
 }
 
-console.log("Projects, their stage and next step:");
+console.log("Projects, their stage and next step (priority projects first, marked *):");
 for (const p of state.projects) {
   const next = p.nextStep ? `${p.nextStep.text} (${p.nextStep.reason})` : "nothing planned";
   const stage = p.currentStage ? `stage "${p.currentStage.name}" ${p.currentStage.pointsMet} of ${p.currentStage.pointsTotal} points` : "no stage";
-  console.log(`  ${p.name} [${p.group}, ${p.kind}]: level ${p.level}, ${p.xp} XP, ${stage}. Next: ${next}`);
+  console.log(`  ${p.priority ? "* " : ""}${p.name} [${p.group}, ${p.kind}]: level ${p.level}, ${p.xp} XP, ${stage}. Next: ${next}`);
 }
+
+const bounties = state.bounties;
+console.log(`Bounties (tasks that wait for you): ${bounties?.totals.open ?? 0} open worth ${bounties?.totals.xpOpen ?? 0} XP, ${bounties?.totals.waiting ?? 0} waiting`);
+for (const b of [...(bounties?.open ?? []), ...(bounties?.waiting ?? [])]) {
+  const marks = [b.key ? "key" : "", b.waiting ? `waiting: ${b.waitText ?? ""}` : "", `rated by ${b.by}`].filter(Boolean).join(", ");
+  console.log(`  ${b.projectName} #${b.number} ${b.title}: value ${b.value}, ${b.reward} XP, ${b.minutes} min, ${b.ageDays} days old (${marks})`);
+}
+console.log("Today's three:");
+if (!bounties?.today.picks.length) console.log("  none");
+for (const p of bounties?.today.picks ?? []) console.log(`  ${p.slot}: ${p.projectName} #${p.number} ${p.title}, ${p.reward} XP${p.done ? " (done)" : ""}`);
 
 console.log("Bosses (goal plans):");
 if (state.bosses.length === 0) console.log("  none");

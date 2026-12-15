@@ -5,7 +5,7 @@ import { INSTRUCTIONS, TOOLS_IN_GUIDE } from "../src/doors/instructions.js";
 describe("MCP instructions", () => {
   it("are not empty and stay short", () => {
     expect(INSTRUCTIONS.length).toBeGreaterThan(200);
-    expect(INSTRUCTIONS.length).toBeLessThan(1500);
+    expect(INSTRUCTIONS.length).toBeLessThan(1800);
   });
 
   it("name every key tool, and each of those tools exists", () => {
@@ -18,7 +18,7 @@ describe("MCP instructions", () => {
 
   it("mention only tools that exist when they look like tool names", () => {
     const names = new Set(buildTools().map((t) => t.name));
-    const looksLikeTool = /\b(?:task|win|sync|state|quest|judge|project|group)_[a-z]+\b/g;
+    const looksLikeTool = /\b(?:task|win|sync|state|quest|judge|project|group|bounty)_[a-z]+\b/g;
     for (const word of INSTRUCTIONS.match(looksLikeTool) ?? []) expect(names.has(word), word).toBe(true);
   });
 });

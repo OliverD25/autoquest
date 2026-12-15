@@ -23,6 +23,9 @@ const projectSchema = z.object({
   grows: growsId.optional(),
   links: linksSchema,
   addedAt: z.string(),
+  /** The owner's "current priority" mark. Absent on projects tracked before the mark existed. */
+  priority: z.boolean().optional(),
+  prioritySince: z.string().optional(),
 });
 
 const trackedSchema = z.object({
