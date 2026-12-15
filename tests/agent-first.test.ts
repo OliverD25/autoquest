@@ -57,7 +57,8 @@ describe("audit log", () => {
 
   it("covers every action that changes data", () => {
     const covered = new Set(steps.map(([n]) => n));
-    for (const e of registry.filter((r) => r.changesData)) expect(covered.has(e.name), e.name).toBe(true);
+    // nudge.run sends a message, so tests/nudge.test.ts covers its audit line with a fake sender.
+    for (const e of registry.filter((r) => r.changesData && r.name !== "nudge.run")) expect(covered.has(e.name), e.name).toBe(true);
   });
 
   it("a real run writes exactly one audit line and a dry run none", async () => {
