@@ -1,6 +1,8 @@
 import { loadEvents, onlyNewEvents, appendEvents, sortEvents } from "./event-log.js";
 import type { GameEvent } from "./events.js";
 import { loadFigureChoice } from "./character-store.js";
+import { loadBounties, saveBounties } from "./bounty-store.js";
+import { planBounties } from "./bounty-sync.js";
 import { loadGroups } from "./groups.js";
 import { readJson, readText, writeJsonAtomic, writeTextAtomic } from "./data-home.js";
 import { farmingIds, loadJudgements, noteRewardMap } from "../judge/store.js";
@@ -61,6 +63,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
 
   const codeProjects = projects.filter((p) => p.kind === "code");
   for (const project of codeProjects) snapshots[project.id] = await loadSnapshot(project.id);
+  const previous = { ...snapshots };
 
   for (const reader of readers) {
     const mine = codeProjects.filter((p) => reader.appliesTo?.(p) ?? true);
@@ -94,14 +97,20 @@ export async function planSync(now: Date): Promise<SyncPlan> {
   found.push(...toolCheck.events);
 
   const existing = await loadEvents();
-  const newEvents = onlyNewEvents(existing, sortEvents(found));
+  const bounties = planBounties({ file: await loadBounties(), projects: codeProjects, previous, next: snapshots, knownEventIds: new Set(existing.map((e) => e.id)), now });
+  found.push(...bounties.events);
+  const priority = new Set(projects.filter((p) => p.priority === true).map((p) => p.id));
+  // The mark at the time of this sync decides the bonus; a bounty has it inside its own reward.
+  const newEvents = onlyNewEvents(existing, sortEvents(found)).map((e) =>
+    e.projectId !== null && priority.has(e.projectId) && e.kind !== "owner_task_closed" ? { ...e, data: { ...e.data, priorityBonus: true } } : e,
+  );
   const all = sortEvents([...existing, ...newEvents]);
   const fairRulesFrom = await loadFairRulesFrom(now);
   const judgements = await loadJudgements();
   const options = { fairRulesFrom, farming: farmingIds(judgements), noteRewards: noteRewardMap(judgements) };
   const xpGained = totalXp(scoreEvents(all, options)) - totalXp(scoreEvents(existing, options));
 
-  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements, figure: await loadFigureChoice(), tools: toolCheck.views }, now);
+  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements, figure: await loadFigureChoice(), tools: toolCheck.views, bounties: bounties.file }, now);
   const text = stateText(state);
   const onDisk = await readText(STATE_FILE);
   const stateChanged = (onDisk ?? "").replace(/\r\n/g, "\n") !== text;
@@ -118,6 +127,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
       await appendEvents(newEvents);
       await toolCheck.apply();
       for (const save of applies) await save();
+      if (bounties.changed) await saveBounties(bounties.file);
       await writeJsonAtomic(SYNC_FILE, { lastSyncAt: now.toISOString() });
       if (stateChanged) await writeTextAtomic(STATE_FILE, text);
     },

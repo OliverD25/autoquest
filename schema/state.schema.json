@@ -354,6 +354,18 @@
                 "type": "null"
               }
             ]
+          },
+          "priority": {
+            "type": "boolean"
+          },
+          "prioritySince": {
+            "type": "string"
+          },
+          "ownerTasksOpen": {
+            "type": "number"
+          },
+          "deskClear": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -377,6 +389,607 @@
         ],
         "additionalProperties": false
       }
+    },
+    "priorityProjects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bounties": {
+      "type": "object",
+      "properties": {
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "type": "string"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "number": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "dropped",
+                  "claimed"
+                ]
+              },
+              "waiting": {
+                "type": "boolean"
+              },
+              "waitText": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "added": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ageDays": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "unlocks": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "key": {
+                "type": "boolean"
+              },
+              "by": {
+                "type": "string",
+                "enum": [
+                  "rule",
+                  "judge",
+                  "owner"
+                ]
+              },
+              "reward": {
+                "type": "number"
+              },
+              "base": {
+                "type": "number"
+              },
+              "steps": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "doneWhen": {
+                "type": "string"
+              },
+              "claimedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "number",
+              "title",
+              "kind",
+              "state",
+              "status",
+              "waiting",
+              "waitText",
+              "added",
+              "ageDays",
+              "value",
+              "minutes",
+              "reason",
+              "unlocks",
+              "key",
+              "by",
+              "reward",
+              "base",
+              "steps",
+              "why",
+              "doneWhen",
+              "claimedAt",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "waiting": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "type": "string"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "number": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "dropped",
+                  "claimed"
+                ]
+              },
+              "waiting": {
+                "type": "boolean"
+              },
+              "waitText": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "added": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ageDays": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "unlocks": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "key": {
+                "type": "boolean"
+              },
+              "by": {
+                "type": "string",
+                "enum": [
+                  "rule",
+                  "judge",
+                  "owner"
+                ]
+              },
+              "reward": {
+                "type": "number"
+              },
+              "base": {
+                "type": "number"
+              },
+              "steps": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "doneWhen": {
+                "type": "string"
+              },
+              "claimedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "number",
+              "title",
+              "kind",
+              "state",
+              "status",
+              "waiting",
+              "waitText",
+              "added",
+              "ageDays",
+              "value",
+              "minutes",
+              "reason",
+              "unlocks",
+              "key",
+              "by",
+              "reward",
+              "base",
+              "steps",
+              "why",
+              "doneWhen",
+              "claimedAt",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "claimedRecent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "projectId": {
+                "type": "string"
+              },
+              "projectName": {
+                "type": "string"
+              },
+              "number": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "dropped",
+                  "claimed"
+                ]
+              },
+              "waiting": {
+                "type": "boolean"
+              },
+              "waitText": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "added": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ageDays": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "minutes": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "unlocks": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "key": {
+                "type": "boolean"
+              },
+              "by": {
+                "type": "string",
+                "enum": [
+                  "rule",
+                  "judge",
+                  "owner"
+                ]
+              },
+              "reward": {
+                "type": "number"
+              },
+              "base": {
+                "type": "number"
+              },
+              "steps": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "doneWhen": {
+                "type": "string"
+              },
+              "claimedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "xp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "projectId",
+              "projectName",
+              "number",
+              "title",
+              "kind",
+              "state",
+              "status",
+              "waiting",
+              "waitText",
+              "added",
+              "ageDays",
+              "value",
+              "minutes",
+              "reason",
+              "unlocks",
+              "key",
+              "by",
+              "reward",
+              "base",
+              "steps",
+              "why",
+              "doneWhen",
+              "claimedAt",
+              "xp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "today": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "picks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "projectName": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "dropped",
+                      "claimed"
+                    ]
+                  },
+                  "waiting": {
+                    "type": "boolean"
+                  },
+                  "waitText": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "added": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "ageDays": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "minutes": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "unlocks": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "key": {
+                    "type": "boolean"
+                  },
+                  "by": {
+                    "type": "string",
+                    "enum": [
+                      "rule",
+                      "judge",
+                      "owner"
+                    ]
+                  },
+                  "reward": {
+                    "type": "number"
+                  },
+                  "base": {
+                    "type": "number"
+                  },
+                  "steps": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "doneWhen": {
+                    "type": "string"
+                  },
+                  "claimedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "xp": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "slot": {
+                    "type": "string",
+                    "enum": [
+                      "quick",
+                      "value",
+                      "old"
+                    ]
+                  },
+                  "done": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "projectName",
+                  "number",
+                  "title",
+                  "kind",
+                  "state",
+                  "status",
+                  "waiting",
+                  "waitText",
+                  "added",
+                  "ageDays",
+                  "value",
+                  "minutes",
+                  "reason",
+                  "unlocks",
+                  "key",
+                  "by",
+                  "reward",
+                  "base",
+                  "steps",
+                  "why",
+                  "doneWhen",
+                  "claimedAt",
+                  "xp",
+                  "slot",
+                  "done"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "swapsLeft": {
+              "type": "number"
+            },
+            "done": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "date",
+            "picks",
+            "swapsLeft",
+            "done"
+          ],
+          "additionalProperties": false
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "number"
+            },
+            "waiting": {
+              "type": "number"
+            },
+            "xpOpen": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "open",
+            "waiting",
+            "xpOpen"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "open",
+        "waiting",
+        "claimedRecent",
+        "today",
+        "totals"
+      ],
+      "additionalProperties": false
     },
     "tasks": {
       "type": "object",

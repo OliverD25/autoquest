@@ -1,5 +1,5 @@
 import type { GameEvent } from "./events.js";
-import { TOOL_USE_XP } from "./rules.js";
+import { DAILY_THREE_XP, DESK_CLEARED_XP, PRIORITY_BONUS, TOOL_USE_XP } from "./rules.js";
 import { addDays, daysBetween, localDate } from "./time.js";
 
 export const XP_TABLE = {
@@ -14,6 +14,8 @@ export const XP_TABLE = {
   tool_use_proven: TOOL_USE_XP,
   pr_merged: 20,
   card_done: 30,
+  desk_cleared: DESK_CLEARED_XP,
+  daily_three: DAILY_THREE_XP,
 } as const;
 
 export const COMMITS_PER_DAY_CAP = 10;
@@ -54,6 +56,8 @@ export function silentNote(event: GameEvent, rewards?: ReadonlyMap<string, numbe
 
 function baseXpOf(event: GameEvent, fair: boolean, rewards?: ReadonlyMap<string, number>): number {
   if (isNote(event)) return rewards?.get(event.id) ?? 0;
+  // A bounty carries its own XP since stage 9; an owner task closed before keeps the flat XP.
+  if (event.kind === "owner_task_closed" && typeof event.data.reward === "number") return event.data.reward;
   if (event.kind === "task_done") return taskXp(event.data);
   if (fair && event.kind === "commit" && typeof event.data.changedLines === "number" && event.data.changedLines < TINY_COMMIT_LINES) {
     return TINY_COMMIT_XP;
@@ -97,6 +101,8 @@ export function scoreEvents(events: GameEvent[], options: ScoringOptions = {}): 
     if (options.farming?.has(event.id)) return { ...event, day, baseXp: 0, bonus: 0, xp: 0 };
     const fair = options.fairRulesFrom === undefined || day >= options.fairRulesFrom;
     let baseXp = baseXpOf(event, fair, options.noteRewards);
+    // Marked at the sync that found the event, so removing the mark later changes nothing logged. Before the caps, so the caps still hold.
+    if (event.data.priorityBonus === true) baseXp = Math.round(baseXp * (1 + PRIORITY_BONUS));
     if (event.kind === "commit") {
       const key = `${event.projectId ?? ""}|${day}`;
       const n = (commitsSeen.get(key) ?? 0) + 1;
@@ -149,6 +155,8 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
       return { stat: "ship", points: 2 };
     case "owner_task_closed":
       return { stat: "tend", points: 3 };
+    case "desk_cleared":
+      return { stat: "tend", points: 2 };
     case "goal_point_met":
       return { stat: "ship", points: 5 };
     case "goal_plan_finished":
