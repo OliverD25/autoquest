@@ -67,6 +67,7 @@ Done when:
 Status: done, 2026-12-15
 Delivered: shared tools: a register kept through the chat (`tool add`, `tool list`, `tool show`, `tool update`, `tool remove`, `tool use`), a proof rule per tool that the sync checks inside the using project's folder, XP for the home project once per proven use, each tool as a module on the character's plate with its own level, a "Shared tools" list on the Character view, and lines in the world. The hidden looks are sealed: one packed file in the repo, the readable files in a private place, and the screen gets only the looks already earned. Pull requests #21 to #23.
 Closed 2026-12-15: the public repo was created again with a cleaned history, so the old commits and pull request pages with the readable looks are gone (Q61).
+Done when:
 - ✅ Three of the owner's real shared tools show as items and as lines in the world (met 2026-12-15: PR #23; on the real data three tools have a proven use, and a copy of the real data in a hidden browser showed them in the "Shared tools" list and as lines in the world)
 - ✅ A new use of a tool gives its item a level and its home project XP, once (met 2026-12-15: PR #21; on the real data a newly registered use gave the home project its XP in one sync and 0 in the next, and the item went to level 1)
 - ✅ A use that has no proof in the records gives no XP (met 2026-12-15: PR #21; on a copy of the real data a named use without proof gave 0 XP over two syncs and the list says "no proof, no XP")
