@@ -5,6 +5,7 @@ import { figureBoxes, type Box } from "./figures.js";
 import { AZIMUTH, cameraDistance, cameraOffset, FOV, TARGET, tileFraming } from "./framing.js";
 import { itemRecord } from "../looks/store.js";
 import { itemLocalBoxes } from "./items.js";
+import { toolBoxes } from "../tools/module.js";
 
 const SIZE = 160;
 
@@ -47,6 +48,13 @@ export function figureImage(figure: FigureId, level: number, size = SIZE, azimut
 export function itemImage(lineId: string, tier: number, size = SIZE, azimuth = AZIMUTH): string | null {
   const boxes = itemLocalBoxes(lineId, tier);
   const { centre, distance } = itemRecord(lineId, tier)?.frame ?? tileFraming(boxes, 0);
+  return shoot(buildBoxes(boxes), centre, distance, size, azimuth);
+}
+
+/** One picture of a shared tool's module alone, in the tool's colour at a level. */
+export function toolImage(colour: string, level: number, size = SIZE, azimuth = AZIMUTH): string | null {
+  const boxes = toolBoxes(colour, level);
+  const { centre, distance } = tileFraming(boxes, 0);
   return shoot(buildBoxes(boxes), centre, distance, size, azimuth);
 }
 

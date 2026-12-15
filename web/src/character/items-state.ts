@@ -1,3 +1,4 @@
+import { earnedToolLevel, isToolLine } from "../tools/lines.js";
 import { MAX_TIER, tierForLevel } from "./items.js";
 
 /** The highest item tier this browser has seen, per line id, as one JSON object. */
@@ -47,14 +48,17 @@ export function writeItems(tiers: Readonly<Record<string, number>>, store: Store
   return next;
 }
 
+/** The tier a line has earned. A tool line is a tool: its tier is its level. */
+export const earnedTier = (line: ItemLine): number => (isToolLine(line.id) ? earnedToolLevel(line.level) : tierForLevel(line.level));
+
 /** What each line has earned. */
-export const earnedTiers = (lines: readonly ItemLine[]): Record<string, number> => Object.fromEntries(lines.map((l) => [l.id, tierForLevel(l.level)]));
+export const earnedTiers = (lines: readonly ItemLine[]): Record<string, number> => Object.fromEntries(lines.map((l) => [l.id, earnedTier(l)]));
 
 /** The item steps still to play, line by line, each line from its next tier up. */
 export function pendingItems(lines: readonly ItemLine[], revealed: Readonly<Record<string, number>>): ItemStep[] {
   const steps: ItemStep[] = [];
   for (const line of lines) {
-    for (let tier = (revealed[line.id] ?? 0) + 1; tier <= tierForLevel(line.level); tier++) steps.push({ id: line.id, name: line.name, tier });
+    for (let tier = (revealed[line.id] ?? 0) + 1; tier <= earnedTier(line); tier++) steps.push({ id: line.id, name: line.name, tier });
   }
   return steps;
 }

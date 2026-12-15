@@ -1,5 +1,7 @@
 import { DESIGNED_LINES, MAX_TIER, TIER_LEVELS, tierForLevel } from "../../../src/core/looks.js";
 import { itemRecord } from "../looks/store.js";
+import { isToolLine, toolIdOf } from "../tools/lines.js";
+import { placedTools } from "../tools/spots.js";
 import type { Box } from "./figures.js";
 
 export { MAX_TIER, TIER_LEVELS, tierForLevel };
@@ -56,9 +58,22 @@ export function itemBoxes(lineId: string, tier: number, spot: number): Box[] {
   return at ? itemLocalBoxes(lineId, tier).map((b) => ({ ...b, x: b.x + at.x, y: b.y + at.y })) : [];
 }
 
-/** Every revealed item of a character, ready to draw: one item per line, at the tier that line has revealed. */
-export function placedItems(lines: ReadonlyArray<{ id: string }>, tiers: Readonly<Record<string, number>>): Box[] {
-  const spots = assignSpots(lines.map((l) => l.id));
+/**
+ * Every revealed item of a character, ready to draw: one item per habit line, at the tier that line has revealed. Tool lines
+ * (see tools/lines.ts) bring their modules, at the level each has revealed; `level` only decides which tools get a place.
+ */
+export function placedItems(lines: ReadonlyArray<{ id: string; level?: number }>, tiers: Readonly<Record<string, number>>): Box[] {
+  const tools = lines.filter((l) => isToolLine(l.id));
+  const habits = lines.filter((l) => !isToolLine(l.id));
+  const spots = assignSpots(habits.map((l) => l.id));
+  const modules = placedTools(
+    tools.map((l) => ({ id: toolIdOf(l.id), level: l.level ?? 0 })),
+    Object.fromEntries(tools.map((l) => [toolIdOf(l.id), tiers[l.id] ?? 0])),
+  );
+  return [...habitItems(habits, tiers, spots), ...modules];
+}
+
+function habitItems(lines: ReadonlyArray<{ id: string }>, tiers: Readonly<Record<string, number>>, spots: Map<string, number>): Box[] {
   return lines.flatMap((line) => {
     const tier = tiers[line.id] ?? 0;
     const spot = spots.get(line.id);

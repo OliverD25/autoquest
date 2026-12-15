@@ -8,6 +8,9 @@ import { itemsNow, revealPlaying, setRevealListener, skipReveal, syncReveal } fr
 import { mountCharacter } from "../character/slot.js";
 import { isBigLevel, nextUpgradeText, revealLine, slotLabel, upgradeSlots, type UpgradeSlot } from "../character/upgrades.js";
 import { itemPicture } from "../components/item-picture.js";
+import { fillTools } from "../components/tools-panel.js";
+import { isToolLine, toolLineId, toolLinesOf } from "../tools/lines.js";
+import { toolViews, type ToolView } from "../tools/model.js";
 import { bar } from "../components/project-card.js";
 import { panel } from "../components/panels.js";
 import { clear, h } from "../dom.js";
@@ -28,10 +31,15 @@ function slotNode(slot: UpgradeSlot, flip: boolean): HTMLElement {
 }
 
 /** The parts of the view that change while the levels play. */
-type Live = { row: HTMLElement; next: HTMLElement; line: HTMLElement; skip: HTMLElement; flash: HTMLElement; items: HTMLElement };
+type Live = { row: HTMLElement; next: HTMLElement; line: HTMLElement; skip: HTMLElement; flash: HTMLElement; items: HTMLElement; tools: HTMLElement };
 
 /** What the panel of items needs to know: the lines, and whether items may show at all (demo shows none). */
-type ItemsContext = { lines: ItemLine[]; revealed: () => Record<string, number>; hidden: boolean };
+type ItemsContext = { lines: ItemLine[]; revealed: () => Record<string, number>; hidden: boolean; tools: ToolView[]; toolLevel: (tool: ToolView) => number };
+
+/** The line shown while an item or a tool level plays. A tool says its level and never what the new look is. */
+function revealText(item: ItemStep): string {
+  return isToolLine(item.id) ? `${item.name} · LVL ${item.tier}` : itemRevealLine(item.name, itemName(item.id, item.tier));
+}
 
 function fillItems(box: HTMLElement, ctx: ItemsContext): void {
   clear(box);
@@ -53,13 +61,14 @@ function replay(node: HTMLElement): void {
 
 function fill(live: Live, ctx: ItemsContext, figure: FigureId, shown: number, playing: boolean, stepped: boolean, item: ItemStep | null = null): void {
   fillItems(live.items, ctx);
+  fillTools(live.tools, ctx.tools, ctx.toolLevel);
   clear(live.row);
   for (const slot of upgradeSlots(figure, shown)) live.row.appendChild(slotNode(slot, stepped && slot.level === shown));
   live.next.textContent = nextUpgradeText(shown);
   live.skip.hidden = !playing;
   if (stepped) {
     const big = !item && isBigLevel(shown);
-    live.line.textContent = item ? itemRevealLine(item.name, itemName(item.id, item.tier)) : revealLine(figure, shown);
+    live.line.textContent = item ? revealText(item) : revealLine(figure, shown);
     live.line.hidden = false;
     live.line.classList.toggle("big", big);
     live.line.classList.remove("done");
@@ -75,10 +84,19 @@ export function characterView(state: GameState): HTMLElement {
   const choice = figureChoice(state, location.search);
   const live = choice.mode === "live";
   const lines: ItemLine[] = (state.character?.lines ?? []).map(({ id, name, level }) => ({ id, name, level }));
-  const shown = live ? syncReveal(choice.figure, choice.truth, lines) : visualLevel(choice.level);
-  const ctx: ItemsContext = { lines, revealed: live ? itemsNow : readItems, hidden: !live };
+  const toolLines = toolLinesOf(state);
+  const shown = live ? syncReveal(choice.figure, choice.truth, [...lines, ...toolLines]) : visualLevel(choice.level);
+  // Only tool levels 0 and 1 are public; the demo never goes past them, and a live page draws what it has revealed.
+  const demoTools = Object.fromEntries(toolLines.map((l) => [l.id, Math.min(l.level, 1)]));
+  const ctx: ItemsContext = {
+    lines,
+    revealed: live ? itemsNow : readItems,
+    hidden: !live,
+    tools: toolViews(state),
+    toolLevel: (tool) => (live ? (itemsNow()[toolLineId(tool.id)] ?? 0) : (demoTools[toolLineId(tool.id)] ?? 0)),
+  };
   const stage = h("div", { class: "char-stage", role: "img", "aria-label": `${figureName(choice.figure)} figure, drag to turn` });
-  mountCharacter(stage, choice.figure, Math.max(1, shown), live ? placedItems(lines, itemsNow()) : []);
+  mountCharacter(stage, choice.figure, Math.max(1, shown), placedItems(live ? [...lines, ...toolLines] : toolLines, live ? itemsNow() : demoTools));
 
   const parts: Live = {
     row: h("div", { class: "upgrade-row" }),
@@ -87,6 +105,7 @@ export function characterView(state: GameState): HTMLElement {
     skip: h("button", { class: "char-skip", type: "button", hidden: true, onclick: () => skipReveal() }, "Skip"),
     flash: h("div", { class: "char-flash", "aria-hidden": "true" }),
     items: h("div", { class: "item-grid" }),
+    tools: h("div", { class: "tool-list" }),
   };
   fill(parts, ctx, choice.figure, shown, live && revealPlaying(), false);
   setRevealListener(live ? (level, more, stepped, item) => fill(parts, ctx, choice.figure, level, more, stepped, item) : null);
@@ -117,6 +136,7 @@ export function characterView(state: GameState): HTMLElement {
         ),
         panel("Upgrades by level", "", parts.row, parts.next),
         panel("Items from how you work", "char-items", parts.items),
+        panel("Shared tools", "char-tools", parts.tools),
         h("div", { class: "hint" }, 'Nothing to click here. Change the figure in the chat: "make my character a Robot". You keep your level and every item.'),
       ),
     ),

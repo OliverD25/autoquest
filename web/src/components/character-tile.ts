@@ -2,6 +2,7 @@ import { figureChoice } from "../character/choice.js";
 import { visualLevel } from "../character/figures.js";
 import { hasNewItem, readItems } from "../character/items-state.js";
 import { hasNewUpgrade, readRevealed, shownLevel } from "../character/reveal.js";
+import { toolLinesOf } from "../tools/lines.js";
 import { pressable } from "./click.js";
 import { h } from "../dom.js";
 import type { GameState } from "../types.js";
@@ -18,7 +19,7 @@ export function characterTile(state: GameState): HTMLElement {
   const revealed = mode === "live" ? readRevealed() : 0;
   const shown = mode === "live" ? Math.max(1, shownLevel(truth, revealed)) : visualLevel(level);
   const lines = (state.character?.lines ?? []).map(({ id, name, level }) => ({ id, name, level }));
-  const fresh = mode === "live" && (hasNewUpgrade(truth, revealed) || hasNewItem(lines, readItems()));
+  const fresh = mode === "live" && (hasNewUpgrade(truth, revealed) || hasNewItem([...lines, ...toolLinesOf(state)], readItems()));
   const key = `${figure}|${shown}|${document.documentElement.dataset.theme ?? ""}`;
   const img = h("img", { class: "char-tile-img", alt: "", width: 78, height: 78, draggable: false });
   const known = images.get(key);
