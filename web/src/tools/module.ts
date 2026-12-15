@@ -48,3 +48,6 @@ export function toolBoxes(colour: string, level: number): Box[] {
   if (at === 1) return level1(colour);
   return (toolRecord(at)?.boxes ?? []).map((b) => ({ ...b, c: roleColour(b.c, colour) }));
 }
+
+/** Every tool picture is framed like the biggest module, so a tool's growth shows as growth and not as a change of zoom. */
+export const TOOL_FRAME_BOXES: Box[] = [{ x: -0.15, y: -0.15, z: 0, w: 1.0, d: 0.9, h: 2.1, c: "#000000" }];
