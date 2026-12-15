@@ -28,3 +28,16 @@ Moved here from my-tasks.md when closed. Newest first. Agents read this file onl
 5. Write in the AutoQuest chat: "A" or "B", and any change you want.
 
 **Done when:** you answered A or B in the chat.
+
+### 12. Decide how to remove the readable hidden looks from GitHub's old pages
+
+- **State:** Done 2026-12-15: the owner chose "New repo"
+- **Kind:** decision · **Added:** 2026-12-15
+- **Why:** The hidden looks are sealed in the current files. The old commits and the old pull request pages of the public repo still show them as readable text. You chose "Rewrite history", but a rewrite of the main branch does not change the old pull request pages: GitHub keeps them, and only GitHub Support or a new repo removes them.
+
+**Steps**
+
+1. Read the three ways: (a) a new repo: the public repo is deleted and made again under the same name from a cleaned history, so the old pull request pages are gone; (b) rewrite the main branch only, and you write to GitHub Support to remove the old pull request data; (c) leave it as it is.
+2. Write your choice in the AutoQuest chat: "new repo", "rewrite and support", or "leave".
+
+**Done when:** you answered in the chat.

@@ -3,20 +3,25 @@
 Updated: 2026-12-15. Kept by the my-tasks skill. `/my-tasks` shows this
 list; say "done 2" to close task 2. Secret values never go here, only names.
 
-Next number: 13
+Next number: 14
 Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 ## Open
 
-### 12. Decide how to remove the readable hidden looks from GitHub's old pages
+### 13. Delete the old public repo on GitHub, so I can create the clean one
 
 - **State:** Ready
-- **Kind:** decision · **Added:** 2026-12-15
-- **Why:** The hidden looks are sealed in the current files. The old commits and the old pull request pages of the public repo still show them as readable text. You chose "Rewrite history", but a rewrite of the main branch does not change the old pull request pages: GitHub keeps them, and only GitHub Support or a new repo removes them.
+- **Kind:** click · **Added:** 2026-12-15
+- **Why:** You chose "New repo" to remove the readable hidden looks from GitHub's old pages. My access to GitHub may not delete a repo or change its settings, so this one step is yours. A full backup and a cleaned copy of the history are ready. The cleaned copy has the same files as today and no hidden look in any commit.
 
 **Steps**
 
-1. Read the three ways: (a) a new repo: the public repo is deleted and made again under the same name from a cleaned history, so the old pull request pages are gone; (b) rewrite the main branch only, and you write to GitHub Support to remove the old pull request data; (c) leave it as it is.
-2. Write your choice in the AutoQuest chat: "new repo", "rewrite and support", or "leave".
+1. Open https://github.com/OliverD25/autoquest/settings in the browser where you are signed in to GitHub.
+2. Scroll to the bottom of the page, to the red box "Danger Zone".
+3. Click "Delete this repository".
+4. Click "I want to delete this repository", then "I have read and understand these effects".
+5. Type `OliverD25/autoquest` in the field and click "Delete this repository". GitHub may ask for your password or a code.
+6. You should land on your repositories list, and https://github.com/OliverD25/autoquest should show "404".
+7. Write "deleted" in the AutoQuest chat. I then create the repo again under the same name and push the cleaned history.
 
-**Done when:** you answered in the chat.
+**Done when:** https://github.com/OliverD25/autoquest answers "not found" and you told the chat.
