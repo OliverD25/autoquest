@@ -1,6 +1,6 @@
 # US-019: I mark up to 3 projects as current priority
 
-Status: draft
+Status: active
 Area: priority
 Source: the owner's words in the chat, 2026-12-15 ("set some project as current priority and remove that status as well, so I can see the projects that is currently in priority")
 
@@ -16,3 +16,4 @@ Source: the owner's words in the chat, 2026-12-15 ("set some project as current 
 ## History
 
 - 2026-12-15 — created as draft while planning stage 9 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("Yes to both") — approved by user: yes

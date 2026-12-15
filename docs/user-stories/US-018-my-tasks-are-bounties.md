@@ -1,6 +1,6 @@
 # US-018: My tasks from all projects are bounties I can see and claim
 
-Status: draft
+Status: active
 Area: bounties
 Source: the owner's words in the chat, 2026-12-15 ("give XP to each task and evaluate each task on how high value it would be ... so I will be more motivated to finish tasks and not forget about them")
 
@@ -19,3 +19,4 @@ Source: the owner's words in the chat, 2026-12-15 ("give XP to each task and eva
 ## History
 
 - 2026-12-15 — created as draft while planning stage 9 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("Yes to both") — approved by user: yes

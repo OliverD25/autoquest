@@ -19,5 +19,5 @@
 | [US-015](US-015-card-and-pull-request-give-xp.md) | A closed card and a merged pull request give XP | active | sources |
 | [US-016](US-016-idle-project-sends-one-quest.md) | An idle project sends me one quest | active | nudges |
 | [US-017](US-017-stranger-in-five-minutes.md) | A stranger sees their own character in 5 minutes | active | release |
-| [US-018](US-018-my-tasks-are-bounties.md) | My tasks from all projects are bounties I can see and claim | draft | bounties |
-| [US-019](US-019-priority-projects.md) | I mark up to 3 projects as current priority | draft | priority |
+| [US-018](US-018-my-tasks-are-bounties.md) | My tasks from all projects are bounties I can see and claim | active | bounties |
+| [US-019](US-019-priority-projects.md) | I mark up to 3 projects as current priority | active | priority |
