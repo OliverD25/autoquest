@@ -26,7 +26,7 @@ Scope:
 - The reader contract, so others can add sources
 Done when:
 - A closed Notion card and a merged pull request each give XP
-- An idle tracked project produces one Telegram message with a quest
+- ✅ An idle tracked project produces one Telegram message with a quest (met 2026-12-15: PR #25; on the real data `nudge run` sent one message about the most idle project with a quest, Telegram accepted it, and a second run on the same day sent nothing)
 Links: stories US-015, US-016 (active); plan in _io/stage-plans/5-more-sources-and-nudges.md; queue tasks Q48 to Q53
 
 ## Stage 6: Public release
