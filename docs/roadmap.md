@@ -43,23 +43,6 @@ Done when:
 - The repo holds no personal data of the owner (a check proves it)
 Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
 
-## Stage 9: Bounties and priorities
-
-Status: planned
-Size: M
-Goal: Every task that waits for the owner in a tracked project is a rated bounty on the screen, and up to 3 projects can be marked as current priority.
-Scope:
-- Read each tracked project's `docs/my-tasks.md` and `docs/my-tasks-done.md` in full: steps, wait lines, age
-- A value from 1 to 5 for each task, with a reason and minutes: Claude Code rates, a rule gives the first value
-- Bounty XP by value, growing with age, a combo for several in a row, a clean desk trophy, key tasks
-- A "Bounties" screen and "Today's three" on Main
-- Priority projects: on, off and list as commands; shown first with a badge, a filter, a beacon and bonus XP
-Done when:
-- ✅ The open tasks of all tracked projects show as bounty cards with value, XP and steps (met 2026-12-15: PR #29 and #30; the real screen shows 12 cards for the 4 tracked projects that have a task file, all rated, 0 console errors)
-- ✅ A finished task pays its bounty once, and a dropped one pays nothing (met 2026-12-15: PR #29; on the real data one closed task was paid once and the next sync gave 0; the dropped case is covered by tests)
-- A priority project is shown first with its badge and pays the bonus, and removing the mark ends both
-Links: US-018, US-019; plan in the private data folder
-
 ## Later, not planned
 
 - Health and sport sources: Garmin, Strava (needs the core game to hold attention for a month)
@@ -68,6 +51,15 @@ Links: US-018, US-019; plan in the private data folder
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 9: Bounties and priorities
+
+Status: done, 2026-12-15
+Delivered: every task that waits for the owner in a tracked project is a rated bounty on the new "Bounties" screen, with "Today's three", an age bonus, a combo, key tasks and a clean desk flag. Up to 3 projects carry a current priority mark: shown first, a badge, a beacon, 25% more XP. PR #29 (engine), PR #30 (screen). Stories US-018, US-019.
+Done when:
+- ✅ The open tasks of all tracked projects show as bounty cards with value, XP and steps (met 2026-12-15: the real screen shows 12 cards, all rated, 0 console errors)
+- ✅ A finished task pays its bounty once, and a dropped one pays nothing (met 2026-12-15: on the real data one closed task was paid once and the next sync gave 0; the dropped case is covered by tests)
+- ✅ A priority project is shown first with its badge and pays the bonus, and removing the mark ends both (met 2026-12-15: on the real data three marked projects are listed first, their bounties show 25% more, and a fourth mark was refused; removing was checked on a copy of the data and by tests)
 
 ## Stage 8: Shared tools
 
