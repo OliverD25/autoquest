@@ -27,6 +27,7 @@ import { extrasMode } from "./extras-mode.js";
 import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
 import { FOOTPRINT, type District, type Road } from "./layout.js";
+import { LinksLayer } from "./links.js";
 import { groupColour } from "./palette.js";
 import type { ProjectModel, WorldModel } from "./model.js";
 import type { GrowThing, ThingInput } from "./things/contract.js";
@@ -78,6 +79,10 @@ export class WorldScene {
   private readonly districtsGroup = new Group();
   private readonly thingsGroup = new Group();
   private placed = new Map<string, Placed>();
+  private readonly links = new LinksLayer((id) => {
+    const p = this.placed.get(id);
+    return p ? { x: p.holder.position.x, z: p.holder.position.z, top: p.height } : null;
+  });
   private readonly extras = new ExtrasLayer(extrasMode(), (changes) => this.events.onExtras(changes));
   private pickables: Object3D[] = [];
   private traffic: Traffic[] = [];
@@ -99,7 +104,7 @@ export class WorldScene {
     private readonly events: SceneEvents,
   ) {
     this.scene.background = new Color(themeColor("--bg"));
-    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup);
+    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup, this.links.group);
     const sun = new DirectionalLight(new Color(themeColor("--scene-light")), 1.1);
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
@@ -141,6 +146,7 @@ export class WorldScene {
       this.buildDistricts(model);
     }
     this.syncThings(model);
+    this.links.set(model.links);
     this.declutterKey = "";
     this.stage.dataset.crowd = model.layout.slots.length > 12 ? "yes" : "no";
     this.applyLimits();
@@ -186,6 +192,7 @@ export class WorldScene {
     this.stage.removeEventListener("pointerup", this.onUp);
     this.controls.dispose();
     this.clearThings();
+    this.links.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.labels.domElement.remove();
@@ -306,6 +313,7 @@ export class WorldScene {
       if (p.grow && !stepGrow(p.grow, p.thing, p.object, t)) p.grow = null;
     }
     this.extras.step(this.placed.values(), t, reducedMotion(), (id) => this.glowThing(id, t));
+    this.links.step(t, reducedMotion());
     for (const tr of this.traffic) {
       const [a, b] = tr.road.points;
       const f = (t * tr.speed + tr.offset) % 1;

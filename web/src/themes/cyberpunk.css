@@ -29,5 +29,6 @@
   --scene-fog: var(--bg);
   --scene-ground: var(--panel);
   --scene-body: var(--bg);
+  --link-glow: 1;
   --scene-light: #d9e6f2;
 }
