@@ -8,6 +8,7 @@ import type { GameState } from "../src/core/state-schema.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEMO_PROJECT = join(root, "examples", "demo-project");
+export const DEMO_BLOG = join(root, "examples", "demo-blog");
 
 async function act(name: string, input: Record<string, unknown>, now: Date) {
   const entry = registry.find((e) => e.name === name);
@@ -27,6 +28,11 @@ export async function runDemo(now: Date = new Date()): Promise<{ home: string; s
   process.env.GIT_CEILING_DIRECTORIES = dirname(DEMO_PROJECT);
   try {
     await act("project.track", { name: "Demo Shop", path: DEMO_PROJECT, group: "software" }, now);
+    await act("project.track", { name: "Demo Blog", path: DEMO_BLOG, group: "software" }, now);
+    // One shared tool born in Demo Shop: the blog has the proof file (a proven use), a side project is not tracked.
+    await act("tool.add", { id: "pocket-kit", name: "Pocket kit", home: "demo-shop", ruleFile: "kit/index.js" }, now);
+    await act("tool.use", { id: "pocket-kit", project: "demo-blog" }, now);
+    await act("tool.use", { id: "pocket-kit", name: "Side quest" }, now);
     const syncs = [await act("sync.run", {}, now), await act("sync.run", {}, now)];
     const state = (await act("state.show", {}, now)) as GameState;
     return { home, state, syncs };

@@ -1,6 +1,6 @@
 # UI map: AutoQuest
 
-Updated: 2026-12-14. Exact labels are in **bold**, copied from the code.
+Updated: 2026-12-15. Exact labels are in **bold**, copied from the code.
 Before telling the user where to click, find the label here. A label that
 is missing here: grep the code, then add it here in the same commit.
 
@@ -93,6 +93,13 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   tower that is completely dark with grey edges is **Rusty** (idle 7 days or
   more), and a turning crane with a dashed next floor means an active boss.
 
+- **Lines of shared tools**: an arc over the plates from the project where a tool was born to each project with a proven use of
+  it, in the tool's colour. In the Cyberpunk look it glows and a small light dot travels along it (no dot with reduced motion);
+  in the Minimal look it is thin and plain. A use whose proof is lost is a grey dashed line. A use with no proof, or of a project
+  that is not tracked, has no line. Lines are not clickable.
+- In the side panel at the project level, under **Grows as: <thing>**, up to two more lines: **Tools born here: <name> LVL n, ...**
+  and **Uses tools: <name>, ...** (only proven uses). A line with nothing to say is left out.
+
 What the other four things show (no text on them), by the same signals:
 
 - **Tree**: a taller trunk with every level, one more ring of branches every
@@ -145,11 +152,22 @@ the figure is on top and the panels are under it.
   at <Line> level N**, or **every item found** when nothing is left. A line
   with no item yet shows a dashed **???** square, the line name and **first
   item at <Line> level 1**. The panel never says how many items exist.
+- **Shared tools**: under the items panel, one row per tool you told the chat about: a small picture of its module, its name, **LVL n**
+  (with **next look: ???** from level 1 up, while a higher look exists), **born in <project>**, and **used by** with one chip per use:
+  **<project> · proven**, **<project> · no proof, no XP**, **<name> · not tracked**, **<project> · proof lost**. A tool with no
+  use yet says **nobody yet**. With more than 8 tools the 8 with the highest level are listed, then **+N more**. With no tool:
+  **No shared tools yet. Tell the chat about a tool you reuse.** Nothing in the panel is clickable. The same tools stand on the
+  figure's plate as small modules: a dark outline at level 0, a solid module with a lit stripe and a lit top at level 1 and up, in
+  the tool's own colour. A tool level that this browser has not revealed yet plays like an item: the new look drops in and a
+  line shows **<tool name> · LVL n**.
 - Hint under the panels: **Nothing to click here. Change the figure in the
   chat: "make my character a Robot". You keep your level and every item.**
 - Demo only: `?demo=1&figure=robot&flevel=2` shows another figure or level,
   never above the approved levels 1 to 3. Demo shows no items: every line shows
   a dashed **???** square, its name and **grows with your <name> work**.
+  Demo shows three made-up shared tools (**Pocket kit**, **Sign-in module**,
+  **Chart widget**) at level 0 or 1, in the panel, on the plate and as lines
+  in the World.
 
 ## When XP arrives
 

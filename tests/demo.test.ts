@@ -10,9 +10,21 @@ describe("pnpm demo", () => {
     expect(stateSchema.parse(state)).toEqual(state);
     expect(state.bosses).toHaveLength(1);
     expect(state.bosses[0]).toMatchObject({ projectId: "demo-shop", planId: "G1", pointsMet: 1, pointsTotal: 3 });
-    expect(state.projects.map((p) => p.id)).toEqual(["renovate-the-kitchen", "learn-to-swim", "demo-shop"]);
-    expect(state.projects[2]?.nextStep).toEqual({ text: "A test payment succeeds", reason: "goal plan G1" });
-    expect(state.player.xp).toBe(75);
+    expect(state.projects.map((p) => p.id)).toEqual(["renovate-the-kitchen", "learn-to-swim", "demo-shop", "demo-blog"]);
+    expect(state.projects.find((p) => p.id === "demo-shop")?.nextStep).toEqual({ text: "A test payment succeeds", reason: "goal plan G1" });
+    expect(state.player.xp).toBe(125);
+    expect(state.tools).toEqual([
+      {
+        id: "pocket-kit",
+        name: "Pocket kit",
+        home: "demo-shop",
+        level: 1,
+        uses: [
+          { project: "demo-blog", tracked: true, proven: true, lost: false, provenAt: expect.any(String) },
+          { name: "Side quest", tracked: false, proven: false, lost: false },
+        ],
+      },
+    ]);
     expect(syncs[1]).toMatchObject({ newEvents: 0, stateChanged: false });
     expect(existsSync(join(home, "state.json"))).toBe(true);
     expect(home.includes("autoquest-demo-")).toBe(true);
