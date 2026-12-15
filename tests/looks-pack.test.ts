@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIGURE_IDS } from "../src/core/character.js";
-import { DEFAULT_LINE, DESIGNED_LINES, earnedRecordIds, levelsOf, parseRecordId } from "../src/core/looks.js";
+import { DEFAULT_LINE, DESIGNED_LINES, earnedRecordIds, levelsOf, parseRecordId, TOOL_MAX_LEVEL } from "../src/core/looks.js";
 import { defaultPackPath, LooksPackError, parsePack, readPack, writePack } from "../src/core/looks-pack.js";
 import { WORLD_IDS } from "../src/core/world.js";
 import { madeUpRecords } from "./helpers-looks.js";
@@ -58,7 +58,8 @@ describe("the pack in this repo", () => {
     for (const id of pack.ids) {
       const ref = parseRecordId(id);
       expect(ref, id).not.toBeNull();
-      expect(owners[ref!.family], id).toContain(ref!.owner);
+      if (ref!.family === "tool") expect(ref!.level, id).toBeLessThanOrEqual(TOOL_MAX_LEVEL);
+      else expect(owners[ref!.family], id).toContain(ref!.owner);
     }
   });
 });
@@ -82,6 +83,6 @@ describe("what a state has earned", () => {
   });
 
   it("tells the levels that have a record as numbers only", () => {
-    expect(levelsOf(["figure:robot:5", "figure:robot:4", "extra:ship:10", "bad"])).toEqual({ figure: { robot: [4, 5] }, item: {}, extra: { ship: [10] } });
+    expect(levelsOf(["figure:robot:5", "figure:robot:4", "extra:ship:10", "bad"])).toEqual({ figure: { robot: [4, 5] }, item: {}, extra: { ship: [10] }, tool: [] });
   });
 });

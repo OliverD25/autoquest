@@ -76,6 +76,19 @@
 .item-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .item-name { color: var(--text); }
 
+/* Shared tools: one row per tool; nothing here is clickable. */
+.tool-list { display: flex; flex-direction: column; }
+.tool-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.tool-row:first-child { border-top: none; padding-top: 0; }
+.tool-box { border-color: var(--line); background: var(--bg); }
+.tool-main { width: 190px; flex: none; min-width: 0; overflow-wrap: anywhere; }
+.tool-home { width: 150px; flex: none; font-size: 12px; overflow-wrap: anywhere; }
+.tool-uses { flex: 1; min-width: 180px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.tool-chip { border: 1px solid var(--line); border-radius: var(--radius-small); padding: 2px 7px; font-size: 11px; color: var(--text); }
+.tool-chip.use-proven { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.tool-chip.use-lost { border-color: color-mix(in srgb, var(--pink) 55%, var(--line)); }
+.tool-chip.use-none, .tool-chip.use-untracked { color: var(--muted); }
+
 .char-tile {
   width: 74px; height: 74px; flex: none; z-index: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;
   border: 1px solid var(--accent); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-glow);

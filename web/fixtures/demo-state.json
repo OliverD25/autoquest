@@ -437,6 +437,64 @@
       { "id": "health", "name": "Health", "source": "group", "level": 2 }
     ]
   },
+  "tools": [
+    {
+      "id": "pocket-kit",
+      "name": "Pocket kit",
+      "home": "demo-shop",
+      "level": 1,
+      "uses": [
+        {
+          "project": "night-bot",
+          "tracked": true,
+          "proven": true,
+          "lost": false,
+          "provenAt": "2026-12-10T09:00:00.000Z"
+        },
+        {
+          "project": "pixel-notes",
+          "tracked": true,
+          "proven": false,
+          "lost": false
+        },
+        {
+          "name": "Side quest",
+          "tracked": false,
+          "proven": false,
+          "lost": false
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign-in module",
+      "home": "night-bot",
+      "level": 1,
+      "uses": [
+        {
+          "project": "pixel-notes",
+          "tracked": true,
+          "proven": true,
+          "lost": true,
+          "provenAt": "2026-12-05T09:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "chart-widget",
+      "name": "Chart widget",
+      "home": "pixel-notes",
+      "level": 0,
+      "uses": [
+        {
+          "project": "tiny-tool",
+          "tracked": true,
+          "proven": false,
+          "lost": false
+        }
+      ]
+    }
+  ],
   "judge": {
     "lastDay": "2026-12-13",
     "recap": "A calm day: one task closed in Night Bot and a morning run.",

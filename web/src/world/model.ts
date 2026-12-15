@@ -2,6 +2,7 @@ import type { GameState, Project } from "../types.js";
 import { RUSTY_IDLE_DAYS } from "./things/tower-math.js";
 import type { ThingInput } from "./things/contract.js";
 import { hashSeed } from "./things/seed.js";
+import { toolLinks, type ToolLink } from "../tools/model.js";
 import { computeLayout, type WorldLayout } from "./layout.js";
 
 export type ThingBase = Omit<ThingInput, "colour">;
@@ -20,6 +21,8 @@ export type WorldModel = {
   projects: Map<string, ProjectModel>;
   /** Groups whose projects are all idle: drawn dim. */
   dimGroups: Set<string>;
+  /** The lines of the shared tools: one per proven use. */
+  links: ToolLink[];
 };
 
 export function thingBase(project: Project, state: GameState): ThingBase {
@@ -51,5 +54,5 @@ export function buildModel(state: GameState): WorldModel {
     const members = d.projectIds.map((id) => projects.get(id));
     if (members.length > 0 && members.every((m) => m?.rusty)) dimGroups.add(d.id);
   }
-  return { layout, projects, dimGroups };
+  return { layout, projects, dimGroups, links: toolLinks(state) };
 }

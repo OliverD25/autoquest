@@ -24,7 +24,7 @@ for (const dir of folders(join("web", "src"))) {
 const assets = join("dist", "web", "assets");
 const MARKERS: Array<[string, RegExp]> = [
   ["a review sheet", /data-sheet-ready|sheet-levels|sheet-item-|sheet-scene/],
-  ["a record id", /["'`](figure|item|extra):[a-z-]+:\d+["'`]/],
+  ["a record id", /["'`](figure|item|extra):[a-z-]+:\d+["'`]|["'`]tool:\d+["'`]/],
   ["a look defined in code (a figure step, an item tier or an extra)", /\{\s*name:[^,{}]{1,80},\s*(add|drop|paint|boxes|make|plain):/],
   ["an extra part with numbers that depend on the thing", /\[\s*"[+*\-/]"\s*,\s*"(top|half|height|width|level)"/],
 ];

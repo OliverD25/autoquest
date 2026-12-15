@@ -7,6 +7,7 @@ import type { GameState } from "../types.js";
 import { focusHash } from "../router.js";
 import { nextExtraLine } from "./extras-levels.js";
 import { isDemo } from "./extras-mode.js";
+import { projectToolLines } from "../tools/model.js";
 import { crumbs, focusUp, LIFE, sameFocus, type Focus } from "./focus.js";
 import { buildModel } from "./model.js";
 import { WorldScene } from "./scene.js";
@@ -69,7 +70,7 @@ export function createWorld(): WorldHandle {
       if (i > 0) crumbBar.appendChild(h("span", { class: "sep" }, "/"));
       crumbBar.appendChild(h("button", { type: "button", "aria-current": last ? "true" : null, onclick: () => go(part.focus) }, part.label));
     });
-    if (project) side.appendChild(projectCard(project, group, false, nextExtraLine(project.level, isDemo())));
+    if (project) side.appendChild(projectCard(project, group, false, nextExtraLine(project.level, isDemo()), projectToolLines(state, project.id)));
     scene.setBottomInset(project && matchMedia("(max-width: 600px)").matches ? side.offsetHeight : 0);
   }
 

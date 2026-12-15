@@ -1,4 +1,4 @@
-import { extraRecordId, figureRecordId, itemRecordId, lineKey } from "../../../src/core/looks.js";
+import { extraRecordId, figureRecordId, itemRecordId, lineKey, toolRecordId } from "../../../src/core/looks.js";
 import type { Box } from "../character/figures.js";
 import type { ExtraRecord } from "../world/things/extra-types.js";
 
@@ -7,6 +7,9 @@ export type FigureStep = { name: string; add?: Box[]; drop?: string[]; paint?: R
 
 /** One item tier: its blocks in the item's own frame, and where a picture of the line looks from. */
 export type ItemRecord = { name: string; boxes: Box[]; frame?: { centre: [number, number, number]; distance: number } };
+
+/** One tool level: its blocks in the module's own frame. A block colour is a hex, or a colour role the screen fills in with the tool's colour. */
+export type ToolRecord = { boxes: Box[] };
 
 /**
  * The earned looks this page holds. They come from the server (load.ts) and never from the page's own code, so a look the
@@ -38,3 +41,5 @@ export const figureStep = (figure: string, level: number): FigureStep | undefine
 export const itemRecord = (lineId: string, tier: number): ItemRecord | undefined => records.get(itemRecordId(lineKey(lineId), tier)) as ItemRecord | undefined;
 
 export const extraRecord = (kind: string, level: number): ExtraRecord | undefined => records.get(extraRecordId(kind, level)) as ExtraRecord | undefined;
+
+export const toolRecord = (level: number): ToolRecord | undefined => records.get(toolRecordId(level)) as ToolRecord | undefined;

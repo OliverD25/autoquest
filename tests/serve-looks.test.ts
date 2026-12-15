@@ -89,6 +89,17 @@ describe("GET /api/looks", () => {
     expect(body.levels.extra?.tower).toEqual([5, 10, 15, 20, 25, 30, 40, 50]);
   });
 
+  it("sends a tool record only up to the highest tool level of the state", async () => {
+    writeState(0, { tools: [{ id: "a", name: "A", home: "p1", level: 4, uses: [] }, { id: "b", name: "B", home: "p1", level: 1, uses: [] }] });
+    const url = await start(packFile());
+    const body = (await (await fetch(`${url}/api/looks`)).json()) as Answer & { levels: { tool: number[] } };
+    expect(Object.keys(body.records).filter((id) => id.startsWith("tool:")).sort()).toEqual(["tool:2", "tool:3", "tool:4"]);
+    expect(body.levels.tool).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    writeState(0, { tools: [{ id: "a", name: "A", home: "p1", level: 1, uses: [] }] });
+    const none = (await (await fetch(`${url}/api/looks`)).json()) as Answer;
+    expect(Object.keys(none.records).filter((id) => id.startsWith("tool:"))).toEqual([]);
+  });
+
   it("sends nothing when there is no state yet", async () => {
     const url = await start(packFile());
     const body = (await (await fetch(`${url}/api/looks`)).json()) as Answer;
