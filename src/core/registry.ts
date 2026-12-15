@@ -33,6 +33,9 @@ import { projectList } from "./actions/project-list.js";
 import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
 import { projectUpdate } from "./actions/project-update.js";
+// nudge
+import { nudgeRun } from "./actions/nudge-run.js";
+// end nudge
 
 // Readers
 import { readerList } from "./actions/reader-list.js";
@@ -73,5 +76,8 @@ export const registry: ActionEntry[] = [
   auditList,
   // Readers
   readerList,
+  // nudge
+  nudgeRun,
+  // end nudge
   createDescribe(() => registry),
 ];

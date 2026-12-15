@@ -78,6 +78,13 @@ A shared tool is something built once in one tracked project (its home) and used
 
 `tool_list` and `tool_show` read; `tool_update` and `tool_remove` change. `state_show` has a `tools` block with the level of each tool.
 
+## Reminders
+
+<!-- nudge -->
+`nudge_run` sends one Telegram reminder about the most idle project that has a quest, at most once a day. Call it with `dry_run: true` first and show the owner the message.
+It needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (or `telegram.json` in the data home). Without them it fails with `not_configured`; never ask for the values in chat.
+Outcomes: `sent`, `already_sent_today`, `nothing_idle`, `dry_run`. `force: true` sends again the same day, only when the owner asks.
+<!-- end nudge -->
 ## The judge flow
 
 The judge adds a recap, quest names, a small bonus and farming marks to one finished day. Base XP never changes.
