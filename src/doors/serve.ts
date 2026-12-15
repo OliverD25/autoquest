@@ -6,6 +6,7 @@ import { dirname, extname, join, relative, resolve, isAbsolute } from "node:path
 import { fileURLToPath } from "node:url";
 import { dataHome } from "../core/data-home.js";
 import { WORLD } from "../core/world.js";
+import { looksAnswer } from "./looks-route.js";
 
 const STATE_FILE = "state.json";
 export const DEFAULT_PORT = 8090;
@@ -38,6 +39,10 @@ export type ServeOptions = {
   host?: string;
   /** The built web folder. Default: `web` next to the compiled doors folder. */
   web?: string;
+  /** The sealed looks pack. Default: packs/looks.pack at the repo root. */
+  pack?: string;
+  /** Where a problem with the pack is told, once per kind of problem. Default: stderr. */
+  warn?: (line: string) => void;
   heartbeatMs?: number;
   pollMs?: number;
 };
@@ -215,6 +220,8 @@ export async function startServer(options: ServeOptions = {}): Promise<RunningSe
   const requested = options.web ?? defaultWebDir();
   const web = existsSync(requested) && statSync(requested).isDirectory() ? realpathSync(requested) : null;
   const watcher = createStateWatcher(options.pollMs ?? POLL_MS, options.heartbeatMs ?? HEARTBEAT_MS);
+  const warn = options.warn ?? ((line: string) => console.error(line));
+  const told = new Set<string>();
 
   const handle = async (req: IncomingMessage, res: ServerResponse) => {
     if (req.method !== "GET") {
@@ -230,6 +237,14 @@ export async function startServer(options: ServeOptions = {}): Promise<RunningSe
       return void res.end(text);
     }
     if (path === "/api/world") return sendJson(res, 200, { world: WORLD });
+    if (path === "/api/looks") {
+      const answer = looksAnswer(await readStateText(), options.pack);
+      if (answer.status !== 200 && !told.has(answer.body.message)) {
+        told.add(answer.body.message);
+        warn(`AutoQuest looks: ${answer.body.message}`);
+      }
+      return sendJson(res, answer.status, answer.body);
+    }
     if (path === "/api/events") {
       res.writeHead(200, {
         "content-type": "text/event-stream; charset=utf-8",
