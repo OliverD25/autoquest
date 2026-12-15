@@ -39,7 +39,7 @@ Scope:
 - An example with made-up data
 - Guides for writing a theme and a reader
 Done when:
-- A clean machine goes from clone to a working screen in 5 minutes, by the README only
+- ✅ A clean machine goes from clone to a working screen in 5 minutes, by the README only (met 2026-12-15: PR #27; on a second machine with no AutoQuest data a fresh clone, `pnpm install`, `pnpm build`, `init` and `serve` from the README took 8 seconds with the packages already downloaded there, and the screen and its data answered)
 - The repo holds no personal data of the owner (a check proves it)
 Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
 

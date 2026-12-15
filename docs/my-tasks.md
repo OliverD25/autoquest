@@ -12,7 +12,7 @@ Done tasks: [my-tasks-done.md](my-tasks-done.md)
 
 - **State:** Ready
 - **Kind:** click · **Added:** 2026-12-15
-- **Why:** You chose "New repo" to remove the readable hidden looks from GitHub's old pages. My access to GitHub may not delete a repo or change its settings, so this one step is yours. A full backup and a cleaned copy of the history are ready. The cleaned copy has the same files as today and no hidden look in any commit.
+- **Why:** You chose "New repo" to remove the readable hidden looks from GitHub's old pages. My access to GitHub may not delete a repo or change its settings, so this one step is yours. A full backup is ready, and a cleaned copy of the history was checked: same files, no hidden look in any commit. The new check also found Notion ids in old commits; the same new repo removes them. The release of version 1.0.0 waits for this step too.
 
 **Steps**
 
