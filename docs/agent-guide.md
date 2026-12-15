@@ -60,11 +60,13 @@ to stay in one area of life.
 | Look first | `group_list`, `project_list`, `task_list`, `state_show`, `audit_list`, `app_describe` |
 | Projects and groups | `project_track`, `project_update`, `project_untrack`, `group_add`, `group_rename`, `group_remove` |
 | Tasks | `task_add`, `task_update`, `task_done`, `task_drop`, `win_log` |
-| Sync | `sync_run` |
+| Sync | `sync_run`, `reader_list` |
 | What next | `quest_next` |
 | The daily judge | `judge_prepare`, `judge_apply`, `judge_list`, `judge_run` |
 
 Every tool that changes data also takes `dry_run`.
+
+Pull requests and Notion cards are optional sources (`reader_list` says which are on). They need a `repo` or `notionDesk` link on the project, `gh` signed in, and `NOTION_TOKEN` in the environment. Read their lines in the `notes` of `sync_run`.
 
 ## Shared tools
 
