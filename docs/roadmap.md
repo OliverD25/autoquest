@@ -1,7 +1,7 @@
 # Roadmap: AutoQuest
 
 Project: AutoQuest
-Current stage: 8: Shared tools
+Current stage: 5: More sources and nudges
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
 Updated: 2026-12-15
@@ -15,27 +15,9 @@ History: [roadmap-history.md](roadmap-history.md)
 
 None. `/roadmap-plan-next-goal` makes one.
 
-## Stage 8: Shared tools
-
-Status: current
-Size: M
-Goal: Things built once and used in many projects are visible and rewarded: each is an item of the character, with links in the world.
-Scope:
-- A register of shared tools kept through the chat: where a tool was born and which projects use it
-- A proof check against the records of the tracked projects, where a record exists
-- Each shared tool as an item the character carries, with its own level
-- A glowing line in the 3D world from a tool's home project to each project that uses it, and a list with "born in" and "used by"
-- Reward: the item gains a level and the home project gets XP once for each new project that uses it, with proof in the records
-- Secret looks are sealed: one packed file in the repo, the readable files in a private place, and the screen gets only the looks already earned
-Done when:
-- Three of the owner's real shared tools show as items and as lines in the world
-- A new use of a tool gives its item a level and its home project XP, once
-- A use that has no proof in the records gives no XP
-Links: stories US-013, US-014 (active); plan in _io/stage-plans/8-shared-tools.md; queue tasks Q42 to Q47, Q60, Q61
-
 ## Stage 5: More sources and nudges
 
-Status: planned
+Status: current
 Size: M
 Goal: The game sees Notion desks and GitHub pull requests and reminds the owner about idle projects.
 Scope:
@@ -69,6 +51,17 @@ Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue
 - An optional judge on a local model or an API key, for users without Claude Code
 
 ## Finished stages
+
+## Stage 8: Shared tools
+
+Status: done, 2026-12-15
+Delivered: shared tools: a register kept through the chat (`tool add`, `tool list`, `tool show`, `tool update`, `tool remove`, `tool use`), a proof rule per tool that the sync checks inside the using project's folder, XP for the home project once per proven use, each tool as a module on the character's plate with its own level, a "Shared tools" list on the Character view, and lines in the world. The hidden looks are sealed: one packed file in the repo, the readable files in a private place, and the screen gets only the looks already earned. Pull requests #21 to #23.
+Left for later: the old commits and the old pull request pages still hold the readable looks (queue task Q61, waits for the owner's decision).
+Done when:
+- ✅ Three of the owner's real shared tools show as items and as lines in the world (met 2026-12-15: PR #23; on the real data three tools have a proven use, and a copy of the real data in a hidden browser showed them in the "Shared tools" list and as lines in the world)
+- ✅ A new use of a tool gives its item a level and its home project XP, once (met 2026-12-15: PR #21; on the real data a newly registered use gave the home project its XP in one sync and 0 in the next, and the item went to level 1)
+- ✅ A use that has no proof in the records gives no XP (met 2026-12-15: PR #21; on a copy of the real data a named use without proof gave 0 XP over two syncs and the list says "no proof, no XP")
+Links: stories US-013, US-014 (active); plan in _io/stage-plans/8-shared-tools.md
 
 ## Stage 7: Character
 
