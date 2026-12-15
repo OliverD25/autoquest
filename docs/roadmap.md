@@ -55,8 +55,8 @@ Scope:
 - A "Bounties" screen and "Today's three" on Main
 - Priority projects: on, off and list as commands; shown first with a badge, a filter, a beacon and bonus XP
 Done when:
-- The open tasks of all tracked projects show as bounty cards with value, XP and steps
-- A finished task pays its bounty once, and a dropped one pays nothing
+- ✅ The open tasks of all tracked projects show as bounty cards with value, XP and steps (met 2026-12-15: PR #29 and #30; the real screen shows 12 cards for the 4 tracked projects that have a task file, all rated, 0 console errors)
+- ✅ A finished task pays its bounty once, and a dropped one pays nothing (met 2026-12-15: PR #29; on the real data one closed task was paid once and the next sync gave 0; the dropped case is covered by tests)
 - A priority project is shown first with its badge and pays the bonus, and removing the mark ends both
 Links: US-018, US-019; plan in the private data folder
 
