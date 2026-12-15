@@ -56,6 +56,7 @@ Every command accepts `--json`. Every command that changes data accepts `--dry-r
 - `character list`, `character show`, `character choose --figure <id>`: the owner's character. `list` shows the four figures (engineer, netrunner, explorer, robot; the engineer is the default), `show` gives the figure, the level and the habit lines, `choose` picks the figure. Choosing changes nothing else. The `character` block of `state.json` is updated by the next `sync`.
 - `tool add --id <slug> --name <name> --home <project id> (--rule-file <glob> | --rule-text <text> [--rule-in <glob>])`, `tool list`, `tool show --id`, `tool update --id`, `tool remove --id`, `tool use --id --project <project id> | --name <free text> [--remove true]`: shared tools, built once in a home project and used by others. A use gives the home project 50 XP, once, when the next `sync` finds the proof rule matching inside the using project's folder. A use by a project that is not tracked is never checked and gives nothing.
 - `task add`, `task list`, `task update`, `task done`, `task drop`: your own tasks.
+- `reader list`: the sources the sync reads, what each needs, and whether it is on.
 - `sync` (same as `sync run`): read the tracked projects, score new progress, write `state.json`.
 - `state show`: print the current game state.
 - `audit list`: the newest audit lines, with `--limit`.
@@ -125,6 +126,15 @@ Copy `.mcp.json.example` to `.mcp.json` and fill in the placeholders:
 ```
 
 After `pnpm build`, `node <path to autoquest>/dist/doors/mcp.js` runs the same server.
+
+## Sources
+
+The sync always reads git and the plan files of each tracked project. Two more sources are optional. A source that is off or fails adds one line to the `notes` of the sync and never stops it. `autoquest reader list` shows which ones are on.
+
+- **Merged pull requests** need the GitHub tool `gh`, installed and signed in (`gh auth login`), and a `repo` link such as `https://github.com/<owner>/<name>` on the project. Each pull request merged after the first sync gives a bonus of 20 XP and 2 Ship points. Older pull requests give nothing.
+- **Notion desk cards** need the `NOTION_TOKEN` environment variable (a Notion integration token that can see the desk) and a `notionDesk` link to the database. A card whose status name has "done" in it gives 30 XP and 2 Ship points the first time it is seen done. Cards already done at the first sync give nothing. At most 10 cards per project and day are scored. The token is only read from the environment and is never saved or printed.
+
+What each source remembers lives in `readers.json` in the data home, written only by a real sync.
 
 ## The judge
 

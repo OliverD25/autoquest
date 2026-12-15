@@ -6,14 +6,15 @@ import { readJson, readText, writeJsonAtomic, writeTextAtomic } from "./data-hom
 import { farmingIds, loadJudgements, noteRewardMap } from "../judge/store.js";
 import { loadFairRulesFrom } from "./rules.js";
 import { scoreEvents, totalXp } from "./scoring.js";
-import { loadSnapshot, saveSnapshot } from "./snapshot-store.js";
+import { loadSnapshot } from "./snapshot-store.js";
 import { buildState } from "./state.js";
 import type { GameState } from "./state-schema.js";
 import { loadTasks, taskEvents } from "./tasks.js";
 import { checkTools } from "./tool-proof.js";
 import { loadTracked } from "./tracked.js";
-import { readGitEvents } from "../readers/git.js";
-import { diffSnapshots, readRecordsSnapshot, type RecordsSnapshot } from "../readers/records/snapshot.js";
+import { readers } from "../readers/index.js";
+import { makeReaderContext } from "../readers/outside.js";
+import type { RecordsSnapshot } from "../readers/records/snapshot.js";
 
 const DAY_MS = 86_400_000;
 export const STATE_FILE = "state.json";
@@ -40,6 +41,10 @@ async function lastSyncAt(): Promise<string | null> {
   return typeof raw?.lastSyncAt === "string" ? raw.lastSyncAt : null;
 }
 
+function shortReason(err: unknown): string {
+  return (err instanceof Error ? err.message : String(err)).split("\n")[0]?.slice(0, 160) ?? "unknown";
+}
+
 /** Reads everything and works out the result without writing anything. */
 export async function planSync(now: Date): Promise<SyncPlan> {
   const projects = (await loadTracked()).projects;
@@ -51,25 +56,37 @@ export async function planSync(now: Date): Promise<SyncPlan> {
   const skipped: SyncPlan["skipped"] = [];
   const notes: string[] = [];
   const snapshots: Record<string, RecordsSnapshot | null> = {};
-  const fresh = new Map<string, RecordsSnapshot>();
+  const applies: Array<() => Promise<void>> = [];
+  const ctx = makeReaderContext(now, since);
 
-  for (const project of projects) {
-    if (project.kind !== "code") continue;
-    const saved = await loadSnapshot(project.id);
-    snapshots[project.id] = saved;
+  const codeProjects = projects.filter((p) => p.kind === "code");
+  for (const project of codeProjects) snapshots[project.id] = await loadSnapshot(project.id);
+
+  for (const reader of readers) {
+    const mine = codeProjects.filter((p) => reader.appliesTo?.(p) ?? true);
+    if (mine.length === 0) continue;
+    let availability: Awaited<ReturnType<typeof reader.available>>;
     try {
-      const git = await readGitEvents(project.id, since, now);
-      const next = await readRecordsSnapshot(project.id, now);
-      found.push(...git, ...diffSnapshots(project.id, saved, next));
-      fresh.set(project.id, next);
-      snapshots[project.id] = next;
-      if (saved === null) {
-        notes.push(
-          `${project.id}: first sync. Git history of the last 30 days is counted. The plan files are only a starting point, so they give no events yet.`,
-        );
-      }
+      availability = await reader.available(ctx);
     } catch (err) {
-      skipped.push({ projectId: project.id, reason: err instanceof Error ? err.message : String(err) });
+      availability = { on: false, reason: shortReason(err) };
+    }
+    if (!availability.on) {
+      notes.push(`reader ${reader.id} is off: ${availability.reason ?? "not available"}`);
+      continue;
+    }
+    for (const project of mine) {
+      try {
+        const result = await reader.read(project, ctx);
+        found.push(...result.events);
+        notes.push(...result.notes);
+        if (result.apply) applies.push(result.apply);
+        if (result.snapshot) snapshots[project.id] = result.snapshot;
+      } catch (err) {
+        const reason = shortReason(err);
+        if (reader.core && !skipped.some((s) => s.projectId === project.id)) skipped.push({ projectId: project.id, reason });
+        notes.push(`reader ${reader.id} failed for ${project.id}: ${reason}`);
+      }
     }
   }
   found.push(...(await taskEvents(null)));
@@ -100,7 +117,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
     apply: async () => {
       await appendEvents(newEvents);
       await toolCheck.apply();
-      for (const [id, snapshot] of fresh) await saveSnapshot(id, snapshot);
+      for (const save of applies) await save();
       await writeJsonAtomic(SYNC_FILE, { lastSyncAt: now.toISOString() });
       if (stateChanged) await writeTextAtomic(STATE_FILE, text);
     },
