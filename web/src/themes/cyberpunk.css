@@ -36,4 +36,9 @@
   --world-side-width: 320px;
   --minimap-width: 160px;
   --minimap-height: 110px;
+  --reward-size: 20px;
+  --bounty-title-size: 15px;
+  --pip-size: 8px;
+  --font-code: var(--font);
+  --mark-glow: 1;
 }

@@ -30,6 +30,7 @@ import { fitScale } from "./fit.js";
 import { easeInOut, fitExtents, LIFE, type Focus } from "./focus.js";
 import { FOOTPRINT, type District, type Road } from "./layout.js";
 import { LinksLayer } from "./links.js";
+import { MarksLayer } from "./marks.js";
 import type { Minimap } from "./minimap.js";
 import { groupColour } from "./palette.js";
 import type { ProjectModel, WorldModel } from "./model.js";
@@ -82,6 +83,7 @@ export class WorldScene {
   private readonly thingsGroup = new Group();
   private placed = new Map<string, Placed>();
   private readonly links = new LinksLayer();
+  private readonly marks = new MarksLayer();
   private readonly mover: MapMover;
   private readonly extras = new ExtrasLayer(extrasMode(), (changes) => this.events.onExtras(changes));
   private pickables: Object3D[] = [];
@@ -105,7 +107,7 @@ export class WorldScene {
     minimap: Minimap | null = null,
   ) {
     this.scene.background = new Color(themeColor("--bg"));
-    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup, this.links.group);
+    this.scene.add(new AmbientLight(new Color(themeColor("--scene-light")), 0.9), this.districtsGroup, this.thingsGroup, this.links.group, this.marks.group);
     const sun = new DirectionalLight(new Color(themeColor("--scene-light")), 1.1);
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
@@ -157,6 +159,7 @@ export class WorldScene {
       this.buildDistricts(model);
     }
     this.syncThings(model);
+    this.marks.set(model.projects, this.placed);
     this.links.set(model.links, model.layout);
     this.mover.setLayout(model.layout);
     this.declutterKey = "";
@@ -217,6 +220,7 @@ export class WorldScene {
     this.controls.dispose();
     this.clearThings();
     this.links.dispose();
+    this.marks.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.labels.domElement.remove();
@@ -339,6 +343,7 @@ export class WorldScene {
     }
     this.extras.step(this.placed.values(), t, reducedMotion(), (id) => this.glowThing(id, t));
     this.links.step(t, reducedMotion());
+    this.marks.step(t, reducedMotion());
     for (const tr of this.traffic) {
       const [a, b] = tr.road.points;
       const f = (t * tr.speed + tr.offset) % 1;

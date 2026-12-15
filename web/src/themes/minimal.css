@@ -36,6 +36,11 @@
   --world-side-width: 320px;
   --minimap-width: 160px;
   --minimap-height: 110px;
+  --reward-size: 20px;
+  --bounty-title-size: 15px;
+  --pip-size: 8px;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --mark-glow: 0;
 }
 
 /* A dark browser or system would otherwise darken the page by force and leave the 3D scenes white. */
@@ -59,5 +64,10 @@
     --leaf: #4cc38a;
     --group-3: #4cc38a;
     --scene-body: #2a303c;
+    --reward-size: 20px;
+    --bounty-title-size: 15px;
+    --pip-size: 8px;
+    --font-code: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+    --mark-glow: 0;
   }
 }

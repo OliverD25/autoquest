@@ -1,16 +1,18 @@
 import { LIFE, type Focus } from "./world/focus.js";
 
-export type Route = "main" | "world" | "session" | "character";
+export type Route = "main" | "world" | "bounties" | "session" | "character";
 
 export const ROUTES: Array<{ route: Route; hash: string; label: string }> = [
   { route: "main", hash: "#/", label: "Main" },
   { route: "world", hash: "#/world", label: "World" },
+  { route: "bounties", hash: "#/bounties", label: "Bounties" },
   { route: "session", hash: "#/session", label: "Session" },
   { route: "character", hash: "#/character", label: "Character" },
 ];
 
 export function currentRoute(hash = location.hash): Route {
   if (hash.startsWith("#/world")) return "world";
+  if (hash.startsWith("#/bounties")) return "bounties";
   if (hash.startsWith("#/session")) return "session";
   if (hash.startsWith("#/character")) return "character";
   return "main";
