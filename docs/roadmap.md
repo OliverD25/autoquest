@@ -58,7 +58,7 @@ Done when:
 - The open tasks of all tracked projects show as bounty cards with value, XP and steps
 - A finished task pays its bounty once, and a dropped one pays nothing
 - A priority project is shown first with its badge and pays the bonus, and removing the mark ends both
-Links: US-018, US-019 (drafts); plan in the private data folder
+Links: US-018, US-019; plan in the private data folder
 
 ## Later, not planned
 
