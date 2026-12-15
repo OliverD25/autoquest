@@ -44,8 +44,11 @@ export const githubPrReader: Reader = {
     let stdout: string;
     try {
       ({ stdout } = await ctx.run("gh", ["pr", "list", "--repo", slug, "--state", "merged", "--limit", "100", "--json", "number,title,mergedAt,url"]));
-    } catch {
-      throw new Error(`gh could not list the merged pull requests of ${slug}`);
+    } catch (err) {
+      const text = String((err as { stderr?: unknown }).stderr ?? "");
+      // gh answers like this when its login has no access to the repo, which happens with a token limited to some repos.
+      const hint = /could not resolve to a repository/i.test(text) ? ": the gh login cannot see this repo (check GH_TOKEN or GITHUB_TOKEN, or run `gh auth status`)" : "";
+      throw new Error(`gh could not list the merged pull requests of ${slug}${hint}`, { cause: err });
     }
     const prs = parsePrs(stdout);
     const known = await readProjectState(ctx, "github-prs", project.id);
