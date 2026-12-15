@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v9 — 2026-12-15
+Decided by: the owner, in the chat (a Q&A, then "Add it and build now")
+Changed: new stage 9 'Bounties and priorities', planned: the owner's tasks from every tracked project become rated bounties, and up to 3 projects can be a current priority.
+Why: the owner forgets tasks spread over many projects and wants a reason to finish them, and wants to see which projects matter now.
+Stages: 1 Design done · 2 Engine core done · 3 Judge and MCP tools done · 4 Web screen done · 7 Character done · 8 Shared tools done · 5 More sources and nudges current · 6 Public release planned · 9 Bounties and priorities planned
+
 ## v8 — 2026-12-15
 Decided by: the owner, in the chat ("all approve", then the answers "Sealed pack + level gate" and "Rewrite history")
 Changed: stages 8, 5 and 6 are planned in detail; stage 8 got one more piece of work: the secret looks are sealed in one packed file, the screen gets only the looks already earned, and the old commits are cleaned.

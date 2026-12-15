@@ -43,6 +43,23 @@ Done when:
 - The repo holds no personal data of the owner (a check proves it)
 Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
 
+## Stage 9: Bounties and priorities
+
+Status: planned
+Size: M
+Goal: Every task that waits for the owner in a tracked project is a rated bounty on the screen, and up to 3 projects can be marked as current priority.
+Scope:
+- Read each tracked project's `docs/my-tasks.md` and `docs/my-tasks-done.md` in full: steps, wait lines, age
+- A value from 1 to 5 for each task, with a reason and minutes: Claude Code rates, a rule gives the first value
+- Bounty XP by value, growing with age, a combo for several in a row, a clean desk trophy, key tasks
+- A "Bounties" screen and "Today's three" on Main
+- Priority projects: on, off and list as commands; shown first with a badge, a filter, a beacon and bonus XP
+Done when:
+- The open tasks of all tracked projects show as bounty cards with value, XP and steps
+- A finished task pays its bounty once, and a dropped one pays nothing
+- A priority project is shown first with its badge and pays the bonus, and removing the mark ends both
+Links: US-018, US-019 (drafts); plan in the private data folder
+
 ## Later, not planned
 
 - Health and sport sources: Garmin, Strava (needs the core game to hold attention for a month)
