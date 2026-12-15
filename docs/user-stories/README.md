@@ -14,3 +14,8 @@
 | [US-010](US-010-my-character-grows.md) | My character grows with my level and my habits | active | character |
 | [US-011](US-011-next-upgrade-is-a-secret.md) | The next upgrade is always a secret | active | character |
 | [US-012](US-012-change-figure-lose-nothing.md) | I change my figure and lose nothing | active | character |
+| [US-013](US-013-shared-tools-are-items.md) | My shared tools are items I carry, with lines in the world | draft | shared tools |
+| [US-014](US-014-proven-use-rewards-once.md) | A proven new use rewards the tool's home project once | draft | shared tools |
+| [US-015](US-015-card-and-pull-request-give-xp.md) | A closed card and a merged pull request give XP | draft | sources |
+| [US-016](US-016-idle-project-sends-one-quest.md) | An idle project sends me one quest | draft | nudges |
+| [US-017](US-017-stranger-in-five-minutes.md) | A stranger sees their own character in 5 minutes | draft | release |
