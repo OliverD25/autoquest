@@ -138,6 +138,15 @@ Claude Code subscription, so no extra API key is needed. `--dry-run` shows the s
 Set `AUTOQUEST_CLAUDE_BIN` to use another program. In a chat you can also do it by hand: `judge prepare`, write the
 answer yourself, then `judge apply`.
 
+<!-- nudge -->
+## Reminders
+
+`autoquest nudge run` sends one Telegram message about the project that has been quiet the longest and has something to do. The message names the project, the days of quiet and one quest of 30 minutes. At most one message is sent per day (`--force true` sends anyway).
+
+Give it the bot token and chat id in one of two ways. The environment variables `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` win. Otherwise it reads `telegram.json` in the data home: `{ "botToken": "...", "chatId": "..." }`. Without them nothing is sent and the command exits with code 2.
+
+Try it first with `autoquest nudge run --dry-run`: it shows the message and the project and sends nothing. Options: `--days <1-60>` (default 3), `--minutes <n>` (default 30). Run it from a daily schedule if you want a real reminder.
+<!-- end nudge -->
 ## License
 
 MIT

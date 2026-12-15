@@ -33,6 +33,9 @@ import { projectList } from "./actions/project-list.js";
 import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
 import { projectUpdate } from "./actions/project-update.js";
+// nudge
+import { nudgeRun } from "./actions/nudge-run.js";
+// end nudge
 
 export const registry: ActionEntry[] = [
   projectTrack,
@@ -68,5 +71,8 @@ export const registry: ActionEntry[] = [
   toolUse,
   winLog,
   auditList,
+  // nudge
+  nudgeRun,
+  // end nudge
   createDescribe(() => registry),
 ];
