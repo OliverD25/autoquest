@@ -38,21 +38,22 @@ pnpm build
 2. Make your game from one of your own git folders. Change `../my-app` to the path of a folder that is a git repository (a relative path is fine, or a full path such as `C:\code\my-app`):
 
 ```
-node dist/doors/cli.js init --project ../my-app
+pnpm autoquest init --project ../my-app
 ```
 
-This works the same in PowerShell, cmd and bash. It does four things: it makes the data home (your private game folder, `.autoquest` in your home folder), tracks your folder, reads its last 30 days of git history and prints your level. It tells you the next step. Run it again any time: it is safe, and it only adds new progress. A new or quiet project starts at level 0. Levels come from real work, so they grow as you commit.
+This works the same in PowerShell, cmd and bash. It makes the data home (your private game folder, `.autoquest` in your home folder), tracks your folder, reads its last 30 days of git history and prints your level. Then it tells you the next step. Run it again any time: it is safe, and it only adds new progress. A new or quiet project starts at level 0. Levels come from real work, so they grow as you commit.
 
 3. Show the game on a web screen:
 
 ```
-node dist/doors/cli.js serve
+pnpm autoquest serve
 ```
 
 Open `http://127.0.0.1:8090` in a browser. If that port is busy, the command prints the address it uses. Press Ctrl+C to stop.
 
-To keep your data somewhere else, set `AUTOQUEST_HOME` before you run the commands. In bash: `export AUTOQUEST_HOME=~/autoquest-data`. In PowerShell: `$env:AUTOQUEST_HOME = "$HOME\autoquest-data"`.
+Every command can also run as `node dist/doors/cli.js <command>` after `pnpm build`.
 
+To keep your data somewhere else, set `AUTOQUEST_HOME` before you run the commands. In bash: `export AUTOQUEST_HOME=~/autoquest-data`. In PowerShell: `$env:AUTOQUEST_HOME = "$HOME\autoquest-data"`.
 ### Try the demo first
 
 The demo uses made-up data and never touches your folders or your data home.
@@ -76,7 +77,6 @@ A source that is off is normal. The sync adds one calm line to its notes and goe
 
 Your data stays in the data home: the tracked list, your tasks, the event log, the audit log and `state.json`. The shape of `state.json` is in `schema/state.schema.json`.
 
-You can also run the TypeScript source with `pnpm autoquest <command>`. That form needs no build, but `serve` then shows only a placeholder page, so use `node dist/doors/cli.js` for the screen.
 ## Commands
 
 Every command accepts `--json`. Every command that changes data accepts `--dry-run`, which shows the result and saves nothing. Exit codes: 0 done, 1 failed, 2 refused by a rule.
