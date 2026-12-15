@@ -12,14 +12,18 @@ export const XP_TABLE = {
   goal_point_met: 150,
   goal_plan_finished: 900,
   tool_use_proven: TOOL_USE_XP,
+  pr_merged: 20,
+  card_done: 30,
 } as const;
 
 export const COMMITS_PER_DAY_CAP = 10;
 export const TINY_COMMIT_LINES = 3;
 export const TINY_COMMIT_XP = 1;
 export const PROJECT_DAILY_XP_CAP = 300;
+/** Cards are easy to move around, so only this many done cards per project and day are scored. */
+export const CARDS_PER_DAY_CAP = 10;
 /** Only activity is capped. A milestone (a stage point, a stage, a goal plan) is real progress and always pays in full. */
-const CAPPED_KINDS: ReadonlySet<string> = new Set(["commit", "merge"]);
+const CAPPED_KINDS: ReadonlySet<string> = new Set(["commit", "merge", "pr_merged"]);
 export const ZONE_STREAK_DAYS = 3;
 export const ZONE_BONUS = 0.1;
 export const RUSTY_DAYS = 7;
@@ -86,6 +90,7 @@ export function scoreEvents(events: GameEvent[], options: ScoringOptions = {}): 
   const ordered = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
   const days = activeDays(ordered.filter((e) => !silentNote(e, options.noteRewards)));
   const commitsSeen = new Map<string, number>();
+  const cardsSeen = new Map<string, number>();
   const ruleXpSeen = new Map<string, number>();
   return ordered.map((event) => {
     const day = localDate(new Date(event.at));
@@ -97,6 +102,12 @@ export function scoreEvents(events: GameEvent[], options: ScoringOptions = {}): 
       const n = (commitsSeen.get(key) ?? 0) + 1;
       commitsSeen.set(key, n);
       if (n > COMMITS_PER_DAY_CAP) baseXp = 0;
+    }
+    if (event.kind === "card_done") {
+      const key = `${event.projectId ?? ""}|${day}`;
+      const n = (cardsSeen.get(key) ?? 0) + 1;
+      cardsSeen.set(key, n);
+      if (n > CARDS_PER_DAY_CAP) baseXp = 0;
     }
     if (fair && event.projectId !== null && CAPPED_KINDS.has(event.kind)) {
       const key = `${event.projectId}|${day}`;
@@ -144,6 +155,9 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
       return { stat: "ship", points: 20 };
     case "tool_use_proven":
       return { stat: "ship", points: 3 };
+    case "pr_merged":
+    case "card_done":
+      return { stat: "ship", points: 2 };
     case "task_done":
       return event.projectId === null ? null : { stat: "tend", points: 2 };
     default:

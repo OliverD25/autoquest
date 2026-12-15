@@ -34,6 +34,9 @@ import { projectTrack } from "./actions/project-track.js";
 import { projectUntrack } from "./actions/project-untrack.js";
 import { projectUpdate } from "./actions/project-update.js";
 
+// Readers
+import { readerList } from "./actions/reader-list.js";
+
 export const registry: ActionEntry[] = [
   projectTrack,
   projectUntrack,
@@ -68,5 +71,7 @@ export const registry: ActionEntry[] = [
   toolUse,
   winLog,
   auditList,
+  // Readers
+  readerList,
   createDescribe(() => registry),
 ];
