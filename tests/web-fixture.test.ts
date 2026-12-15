@@ -26,4 +26,16 @@ describe("web demo fixture", () => {
     expect(rustyNonTower).toBe(true);
     expect(bossNonTower).toBe(true);
   });
+
+  it("shows every part of the game: owner tasks in each lane, a character with stat and group lines, tools at levels 0 and 1", () => {
+    const state = stateSchema.parse(raw);
+    expect([state.tasks.now.length, state.tasks.next.length, state.tasks.doneToday.length].every((n) => n > 0)).toBe(true);
+    expect(state.tasks.doneToday.some((t) => t.proof === "link")).toBe(true);
+    expect(state.tasks.doneToday.some((t) => t.note === true)).toBe(true);
+    expect(state.character?.lines.some((l) => l.source === "stat")).toBe(true);
+    expect(state.character?.lines.some((l) => l.source === "group")).toBe(true);
+    expect(new Set(state.tools?.map((t) => t.level))).toEqual(new Set([0, 1]));
+    expect(state.tools?.some((t) => t.uses.some((u) => u.lost))).toBe(true);
+    expect(state.projects.some((p) => p.currentStages.length > 1)).toBe(true);
+  });
 });
