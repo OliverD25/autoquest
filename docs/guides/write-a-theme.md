@@ -42,7 +42,7 @@ A light theme may also follow the system. The Minimal theme does it: after its l
 
 ## A complete small theme
 
-This is the real file `web/src/themes/forest.css`. Copy it, rename the block (`[data-theme="forest"]`) and the file, and change the colours.
+This is the real file `examples/theme-example/forest.css`. It is an example only: it is not one of the themes of the screen. Copy it, rename the block (`[data-theme="forest"]`) and the file, and change the colours.
 
 ```css
 [data-theme="forest"] {
@@ -89,5 +89,11 @@ Then:
 3. Start the screen as in the README, and open `http://127.0.0.1:8090/?theme=<your id>`. Look at **Main**, **World** and **Character**.
 4. Run `pnpm test` to check that no variable is missing.
 
-Forest is a real third theme in the repo. It looked good in the checks on the Main, World and Character views, so it ships with the screen.
+To try Forest as it is:
+
+1. Copy `examples/theme-example/forest.css` into `web/src/themes/`.
+2. Add `forest: "Forest"` to `THEME_LABELS` in `web/src/theme.ts`.
+3. Run `pnpm build` again and start the screen. Open `?theme=forest`.
+
+Forest looked right on the Main, World and Character views. A test (`tests/web-theme.test.ts`) checks that the example defines every variable that Cyberpunk defines.
 
