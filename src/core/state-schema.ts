@@ -114,6 +114,26 @@ export const stateSchema = z.object({
       lines: z.array(z.object({ id: z.string(), name: z.string(), source: z.enum(["stat", "group"]), level: z.number() })),
     })
     .optional(),
+  tools: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        home: z.string(),
+        level: z.number(),
+        uses: z.array(
+          z.object({
+            project: z.string().optional(),
+            name: z.string().optional(),
+            tracked: z.boolean(),
+            proven: z.boolean(),
+            lost: z.boolean(),
+            provenAt: z.string().optional(),
+          }),
+        ),
+      }),
+    )
+    .optional(),
   judge: z.object({ lastDay: z.string(), recap: z.string(), bonus: z.number() }).optional(),
   recaps: z.array(z.object({ day: z.string(), recap: z.string(), bonus: z.number() })).optional(),
 });

@@ -732,6 +732,66 @@
       ],
       "additionalProperties": false
     },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tracked": {
+                  "type": "boolean"
+                },
+                "proven": {
+                  "type": "boolean"
+                },
+                "lost": {
+                  "type": "boolean"
+                },
+                "provenAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tracked",
+                "proven",
+                "lost"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "home",
+          "level",
+          "uses"
+        ],
+        "additionalProperties": false
+      }
+    },
     "judge": {
       "type": "object",
       "properties": {
