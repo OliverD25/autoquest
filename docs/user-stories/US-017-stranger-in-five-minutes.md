@@ -1,6 +1,6 @@
 # US-017: A stranger sees their own character in 5 minutes
 
-Status: draft
+Status: active
 Area: release
 Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 6)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 6)
 ## History
 
 - 2026-12-15 — created as draft while planning stage 6 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("all approve") — approved by user: yes

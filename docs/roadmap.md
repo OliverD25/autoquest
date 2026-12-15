@@ -4,7 +4,7 @@ Project: AutoQuest
 Current stage: 8: Shared tools
 Notion card: https://app.notion.com/p/NOTION_ID_REMOVED
 Board: https://claude.ai/artifact/ARTIFACT_ID_REMOVED
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 Stages are rough drafts: no tasks, no cards. A stage is planned in detail only
 when the user says "plan stage N". See the projects-roadmap skill.
@@ -26,15 +26,16 @@ Scope:
 - Each shared tool as an item the character carries, with its own level
 - A glowing line in the 3D world from a tool's home project to each project that uses it, and a list with "born in" and "used by"
 - Reward: the item gains a level and the home project gets XP once for each new project that uses it, with proof in the records
+- Secret looks are sealed: one packed file in the repo, the readable files in a private place, and the screen gets only the looks already earned
 Done when:
 - Three of the owner's real shared tools show as items and as lines in the world
 - A new use of a tool gives its item a level and its home project XP, once
 - A use that has no proof in the records gives no XP
-Links:
+Links: stories US-013, US-014 (active); plan in _io/stage-plans/8-shared-tools.md; queue tasks Q42 to Q47, Q60, Q61
 
 ## Stage 5: More sources and nudges
 
-Status: draft
+Status: planned
 Size: M
 Goal: The game sees Notion desks and GitHub pull requests and reminds the owner about idle projects.
 Scope:
@@ -44,11 +45,11 @@ Scope:
 Done when:
 - A closed Notion card and a merged pull request each give XP
 - An idle tracked project produces one Telegram message with a quest
-Links:
+Links: stories US-015, US-016 (active); plan in _io/stage-plans/5-more-sources-and-nudges.md; queue tasks Q48 to Q53
 
 ## Stage 6: Public release
 
-Status: draft
+Status: planned
 Size: M
 Goal: A stranger clones the repo and sees their own character sheet in 5 minutes.
 Scope:
@@ -58,7 +59,7 @@ Scope:
 Done when:
 - A clean machine goes from clone to a working screen in 5 minutes, by the README only
 - The repo holds no personal data of the owner (a check proves it)
-Links:
+Links: story US-017 (active); plan in _io/stage-plans/6-public-release.md; queue tasks Q54 to Q59
 
 ## Later, not planned
 

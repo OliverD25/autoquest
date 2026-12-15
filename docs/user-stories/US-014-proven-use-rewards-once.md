@@ -1,6 +1,6 @@
 # US-014: A proven new use rewards the tool's home project once
 
-Status: draft
+Status: active
 Area: shared tools
 Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 8)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 8)
 ## History
 
 - 2026-12-15 — created as draft while planning stage 8 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("all approve") — approved by user: yes

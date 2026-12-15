@@ -1,6 +1,6 @@
 # US-016: An idle project sends me one quest
 
-Status: draft
+Status: active
 Area: nudges
 Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 5)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 5)
 ## History
 
 - 2026-12-15 — created as draft while planning stage 5 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("all approve") — approved by user: yes

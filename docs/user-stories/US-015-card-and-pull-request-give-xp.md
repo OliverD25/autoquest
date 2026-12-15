@@ -1,6 +1,6 @@
 # US-015: A closed card and a merged pull request give XP
 
-Status: draft
+Status: active
 Area: sources
 Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 5)
 
@@ -17,3 +17,4 @@ Source: the owner's words in the chat, 2026-12-15 (planning of roadmap stage 5)
 ## History
 
 - 2026-12-15 — created as draft while planning stage 5 — approved by user: no
+- 2026-12-15 — set to active after the owner's yes ("all approve") — approved by user: yes

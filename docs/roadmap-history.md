@@ -5,6 +5,12 @@ new version. Progress (a stage finished, a typo, a link) does not. See "Versions
 and history" in the projects-roadmap skill. Agents read this file only when
 asked about the past, or when they write a new version.
 
+## v8 — 2026-12-15
+Decided by: the owner, in the chat ("all approve", then the answers "Sealed pack + level gate" and "Rewrite history")
+Changed: stages 8, 5 and 6 are planned in detail; stage 8 got one more piece of work: the secret looks are sealed in one packed file, the screen gets only the looks already earned, and the old commits are cleaned.
+Why: the owner did not accept readable secret looks in a public repo.
+Stages: 1 Design done · 2 Engine core done · 3 Judge and MCP tools done · 4 Web screen done · 7 Character done · 8 Shared tools current, planned · 5 More sources and nudges planned · 6 Public release planned
+
 ## v7 — 2026-12-14
 Decided by: the owner, in the chat ("Yes to all three", after a Q&A on the character and the shared tools)
 Changed: two new stages, 7 'Character' and 8 'Shared tools', placed before stage 5; stage 7 is current and stage 5 is a draft again.
