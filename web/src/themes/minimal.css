@@ -1,4 +1,5 @@
 [data-theme="minimal"] {
+  color-scheme: light;
   --bg: #f4f5f7;
   --panel: #ffffff;
   --line: #e1e4ea;
@@ -31,4 +32,28 @@
   --scene-body: #ffffff;
   --link-glow: 0;
   --scene-light: #ffffff;
+}
+
+/* A dark browser or system would otherwise darken the page by force and leave the 3D scenes white. */
+@media (prefers-color-scheme: dark) {
+  [data-theme="minimal"] {
+    color-scheme: dark;
+    --bg: #111318;
+    --panel: #1a1d24;
+    --line: #2b303b;
+    --track: #252a34;
+    --text: #e6e9ef;
+    --muted: #9aa3b2;
+    --accent: #6d8dff;
+    --pink: #e0786e;
+    --blue: #6aa1ee;
+    --amber: #d9a23a;
+    --violet: #a48cf0;
+    --rust: #5b6472;
+    --rust-line: #747e8d;
+    --rust-fill: #2b303b;
+    --leaf: #4cc38a;
+    --group-3: #4cc38a;
+    --scene-body: #2a303c;
+  }
 }
