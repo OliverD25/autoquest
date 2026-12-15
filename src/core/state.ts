@@ -20,6 +20,7 @@ import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
 import { localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
+import type { ToolView } from "./tool-proof.js";
 import { DEFAULT_GROWS } from "./world.js";
 import { farmingIds, noteRewardMap, type JudgementsFile } from "../judge/store.js";
 import type { GoalPlan } from "../readers/records/goal-plans.js";
@@ -35,6 +36,8 @@ export type StateInput = {
   judgements?: JudgementsFile;
   /** The figure the owner chose; unset or null: the default. */
   figure?: FigureId | null;
+  /** The shared tools with their proof results; left out of the state when there are none. */
+  tools?: ToolView[];
 };
 
 type StateProject = GameState["projects"][number];
@@ -248,6 +251,7 @@ export function buildState(input: StateInput, now: Date): GameState {
       ];
     }),
     character,
+    ...(input.tools && input.tools.length > 0 ? { tools: input.tools } : {}),
     log,
     ...(newest ? { judge: { lastDay: newest.day, recap: newest.recap, bonus: newest.bonus }, recaps } : {}),
   };

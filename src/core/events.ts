@@ -7,7 +7,8 @@ export type EventKind =
   | "owner_task_closed"
   | "task_done"
   | "goal_point_met"
-  | "goal_plan_finished";
+  | "goal_plan_finished"
+  | "tool_use_proven";
 
 export type GameEvent = {
   /** Stable: the same real-world fact always gives the same id, so a fact is counted once. */

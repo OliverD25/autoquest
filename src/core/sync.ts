@@ -10,6 +10,7 @@ import { loadSnapshot, saveSnapshot } from "./snapshot-store.js";
 import { buildState } from "./state.js";
 import type { GameState } from "./state-schema.js";
 import { loadTasks, taskEvents } from "./tasks.js";
+import { checkTools } from "./tool-proof.js";
 import { loadTracked } from "./tracked.js";
 import { readGitEvents } from "../readers/git.js";
 import { diffSnapshots, readRecordsSnapshot, type RecordsSnapshot } from "../readers/records/snapshot.js";
@@ -72,6 +73,8 @@ export async function planSync(now: Date): Promise<SyncPlan> {
     }
   }
   found.push(...(await taskEvents(null)));
+  const toolCheck = await checkTools(projects, now);
+  found.push(...toolCheck.events);
 
   const existing = await loadEvents();
   const newEvents = onlyNewEvents(existing, sortEvents(found));
@@ -81,7 +84,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
   const options = { fairRulesFrom, farming: farmingIds(judgements), noteRewards: noteRewardMap(judgements) };
   const xpGained = totalXp(scoreEvents(all, options)) - totalXp(scoreEvents(existing, options));
 
-  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements, figure: await loadFigureChoice() }, now);
+  const state = buildState({ projects, groups, events: all, tasks: (await loadTasks()).tasks, snapshots, fairRulesFrom, judgements, figure: await loadFigureChoice(), tools: toolCheck.views }, now);
   const text = stateText(state);
   const onDisk = await readText(STATE_FILE);
   const stateChanged = (onDisk ?? "").replace(/\r\n/g, "\n") !== text;
@@ -96,6 +99,7 @@ export async function planSync(now: Date): Promise<SyncPlan> {
     state,
     apply: async () => {
       await appendEvents(newEvents);
+      await toolCheck.apply();
       for (const [id, snapshot] of fresh) await saveSnapshot(id, snapshot);
       await writeJsonAtomic(SYNC_FILE, { lastSyncAt: now.toISOString() });
       if (stateChanged) await writeTextAtomic(STATE_FILE, text);

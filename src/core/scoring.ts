@@ -1,4 +1,5 @@
 import type { GameEvent } from "./events.js";
+import { TOOL_USE_XP } from "./rules.js";
 import { addDays, daysBetween, localDate } from "./time.js";
 
 export const XP_TABLE = {
@@ -10,6 +11,7 @@ export const XP_TABLE = {
   owner_task_closed: 40,
   goal_point_met: 150,
   goal_plan_finished: 900,
+  tool_use_proven: TOOL_USE_XP,
 } as const;
 
 export const COMMITS_PER_DAY_CAP = 10;
@@ -140,6 +142,8 @@ export function statPoints(event: ScoredEvent): { stat: Stat; points: number } |
       return { stat: "ship", points: 5 };
     case "goal_plan_finished":
       return { stat: "ship", points: 20 };
+    case "tool_use_proven":
+      return { stat: "ship", points: 3 };
     case "task_done":
       return event.projectId === null ? null : { stat: "tend", points: 2 };
     default:
