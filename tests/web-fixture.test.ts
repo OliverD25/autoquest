@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stateSchema } from "../src/core/state-schema.js";
+import { toolLinks } from "../web/src/tools/model.js";
 
 describe("web demo fixture", () => {
   const raw = JSON.parse(readFileSync(new URL("../web/fixtures/demo-state.json", import.meta.url), "utf8")) as unknown;
@@ -37,5 +38,11 @@ describe("web demo fixture", () => {
     expect(new Set(state.tools?.map((t) => t.level))).toEqual(new Set([0, 1]));
     expect(state.tools?.some((t) => t.uses.some((u) => u.lost))).toBe(true);
     expect(state.projects.some((p) => p.currentStages.length > 1)).toBe(true);
+  });
+
+  it("has a proven tool use across two groups, so the World shows a trace bridge between two plates", () => {
+    const state = stateSchema.parse(raw);
+    const groupOf = new Map(state.projects.map((p) => [p.id, p.group]));
+    expect(toolLinks(state).some((l) => !l.lost && groupOf.get(l.from) !== groupOf.get(l.to))).toBe(true);
   });
 });
