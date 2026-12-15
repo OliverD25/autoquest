@@ -82,6 +82,6 @@ describe("what a state has earned", () => {
   });
 
   it("tells the levels that have a record as numbers only", () => {
-    expect(levelsOf(["figure:robot:5", "figure:robot:4", "extra:ship:10", "bad"])).toEqual({ figure: { robot: [4, 5] }, item: {}, extra: { ship: [10] } });
+    expect(levelsOf(["figure:robot:5", "figure:robot:4", "extra:ship:10", "bad"])).toEqual({ figure: { robot: [4, 5] }, item: {}, extra: { ship: [10] }, tool: [] });
   });
 });

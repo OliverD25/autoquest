@@ -1,4 +1,4 @@
-import { APPROVED_MAX, DESIGNED_LINES, DEFAULT_LINE, DESIGNED_MAX, EXTRA_LEVELS, extraRecordId, figureRecordId, itemRecordId, MAX_TIER } from "../src/core/looks.js";
+import { APPROVED_MAX, DESIGNED_LINES, DEFAULT_LINE, DESIGNED_MAX, EXTRA_LEVELS, extraRecordId, figureRecordId, itemRecordId, MAX_TIER, TOOL_MAX_LEVEL, toolRecordId } from "../src/core/looks.js";
 import { FIGURE_IDS } from "../src/core/character.js";
 import { WORLD_IDS } from "../src/core/world.js";
 import { clearLooks, installLooks } from "../web/src/looks/store.js";
@@ -24,6 +24,9 @@ export function madeUpRecords(): Record<string, unknown> {
       const boxes = Array.from({ length: t + 1 }, (_, i) => ({ x: 0.1 * i, y: 0.1, z: 0.1, w: 0.1, d: 0.1, h: 0.1 * t, c: "#abcdef", t: "item", ...(i === t ? { g: true } : {}) }));
       records[itemRecordId(line, t)] = { name: `Test ${line} ${t}`, boxes, frame: { centre: [0.75, 1, 0.75], distance: 9 } };
     }
+  }
+  for (let level = 2; level <= TOOL_MAX_LEVEL; level++) {
+    records[toolRecordId(level)] = { boxes: [{ x: 0, y: 0, z: 0, w: 0.5, d: 0.5, h: 0.2 * level, c: "tool" }, { x: 0.1, y: 0.1, z: 0.2 * level, w: 0.2, d: 0.2, h: 0.1, c: "tool-light", g: true }] };
   }
   for (const kind of WORLD_IDS) {
     for (const level of EXTRA_LEVELS) {
