@@ -49,8 +49,15 @@ export type ServeOptions = {
 
 export type RunningServer = { server: Server; port: number; host: string; web: string | null; close: () => Promise<void> };
 
+/** The built screen: `web` next to the compiled doors folder, else `dist/web` of the repo (a run from source with tsx). */
+export function webDirFor(doorsDir: string): string {
+  const beside = resolve(doorsDir, "..", "web");
+  const inRepo = resolve(doorsDir, "..", "..", "dist", "web");
+  return !existsSync(beside) && existsSync(inRepo) ? inRepo : beside;
+}
+
 export function defaultWebDir(): string {
-  return resolve(dirname(fileURLToPath(import.meta.url)), "..", "web");
+  return webDirFor(dirname(fileURLToPath(import.meta.url)));
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown, extra: Record<string, string> = {}) {
@@ -88,7 +95,7 @@ async function placeholderPage(): Promise<string> {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{background:#0b0f14;color:#9fe8c4;font-family:ui-monospace,Consolas,monospace;margin:3rem auto;max-width:36rem;padding:0 1rem}code{color:#fff}</style>
 </head><body><h1>AutoQuest</h1>
-<p>The screen is not built yet.</p>
+<p>The screen is not built yet. Run <code>pnpm build</code> first.</p>
 <p>${line}</p>
 <p>The data is at <a href="/api/state">/api/state</a>.</p>
 </body></html>

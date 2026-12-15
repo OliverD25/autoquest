@@ -3,7 +3,7 @@ import { get, request } from "node:http";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../src/doors/cli.js";
-import { startServer, type RunningServer } from "../src/doors/serve.js";
+import { startServer, webDirFor, type RunningServer } from "../src/doors/serve.js";
 import { WORLD } from "../src/core/world.js";
 import { act, makeFolder, useSandbox } from "./helpers.js";
 
@@ -31,6 +31,19 @@ function rawGet(port: number, path: string): Promise<{ status: number; body: str
 }
 
 describe("autoquest serve", () => {
+  it("finds the built screen in dist/web when run from source, and says to build first when there is none", async () => {
+    const doors = join(makeFolder(box, "repo"), "src", "doors");
+    mkdirSync(doors, { recursive: true });
+    const beside = join(doors, "..", "web");
+    expect(webDirFor(doors)).toBe(join(box.work, "repo", "src", "web"));
+    mkdirSync(join(box.work, "repo", "dist", "web"), { recursive: true });
+    expect(webDirFor(doors)).toBe(join(box.work, "repo", "dist", "web"));
+    mkdirSync(beside);
+    expect(webDirFor(doors)).toBe(beside);
+    const url = await start();
+    expect(await (await fetch(`${url}/`)).text()).toContain("pnpm build");
+  });
+
   it("shows a placeholder with the player level and XP when the screen is not built", async () => {
     const url = await start();
     expect(running?.web).toBeNull();
