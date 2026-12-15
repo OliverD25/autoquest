@@ -17,6 +17,12 @@ import { taskDone } from "./actions/task-done.js";
 import { taskDrop } from "./actions/task-drop.js";
 import { taskList } from "./actions/task-list.js";
 import { taskUpdate } from "./actions/task-update.js";
+import { toolAdd } from "./actions/tool-add.js";
+import { toolList } from "./actions/tool-list.js";
+import { toolRemove } from "./actions/tool-remove.js";
+import { toolShow } from "./actions/tool-show.js";
+import { toolUpdate } from "./actions/tool-update.js";
+import { toolUse } from "./actions/tool-use.js";
 import { winLog } from "./actions/win-log.js";
 import { judgeApply } from "./actions/judge-apply.js";
 import { judgeList } from "./actions/judge-list.js";
@@ -54,6 +60,12 @@ export const registry: ActionEntry[] = [
   characterList,
   characterShow,
   characterChoose,
+  toolAdd,
+  toolList,
+  toolShow,
+  toolUpdate,
+  toolRemove,
+  toolUse,
   winLog,
   auditList,
   createDescribe(() => registry),
