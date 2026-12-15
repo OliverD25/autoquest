@@ -10,10 +10,12 @@ export const ANSWER_FORMAT = `Answer with one JSON object and nothing else:
   "questNames": [ { "eventId": "...", "name": "up to 80 characters" } ],  // a game name for an event
   "bonus": { "xp": 0, "reason": "..." },   // whole number from 0 up to maxBonus
   "farming": [ { "eventId": "...", "reason": "..." } ],   // only commit events that look like XP farming; they score 0
-  "noteRewards": [ { "eventId": "...", "xp": 0, "reason": "..." } ]   // XP for notes; each id is from the packet's notes
+  "noteRewards": [ { "eventId": "...", "xp": 0, "reason": "..." } ],   // XP for notes; each id is from the packet's notes
+  "bountyRatings": [ { "project": "...", "number": 0, "value": 3, "minutes": 10, "reason": "...", "unlocks": "...", "key": false } ]   // optional; only tasks from unratedBounties
 }
 Every eventId must be an id from the packet's events, except noteRewards: those ids are from the packet's notes.
-A note reward is a whole number from 0 up to the note's maxXp, and the bonus and all note rewards together stay within maxBonus.`;
+A note reward is a whole number from 0 up to the note's maxXp, and the bonus and all note rewards together stay within maxBonus.
+A bounty rating is a value from 1 (small) to 5 (very high) with a short reason; rate only tasks listed in unratedBounties, never invent one.`;
 
 export function scoreDay(events: GameEvent[], day: string, options: ScoringOptions): ScoredEvent[] {
   return scoreEvents(events, options).filter((e) => e.day === day);
@@ -29,6 +31,8 @@ export function buildPacket(args: {
   scored: ScoredEvent[];
   projects: TrackedProject[];
   alreadyJudged: boolean;
+  /** Owner tasks that only the rule has rated yet. */
+  unratedBounties?: unknown[];
 }) {
   const byId = new Map(args.projects.map((p) => [p.id, p]));
   const ruleXp = ruleXpOf(args.scored);
@@ -61,6 +65,7 @@ export function buildPacket(args: {
         ...(typeof e.data.changedLines === "number" ? { changedLines: e.data.changedLines } : {}),
       };
     }),
+    unratedBounties: args.unratedBounties ?? [],
     answerFormat: ANSWER_FORMAT,
   };
 }
