@@ -1,3 +1,7 @@
 # Fixed strings that the personal data check must ignore. One per line.
 # Add a reason after " # " on the same line. Never put real data here.
 fedcba9876543210fedcba9876543210 # made-up Notion view id in tests/reader-notion.test.ts
+/Users/bob/code # made-up path in an old version of tests/personal-data.test.ts
+/home/carol/code # made-up path in an old version of tests/personal-data.test.ts
+alice@mail.test # made-up address in an old version of tests/personal-data.test.ts
+AUTOQUEST_HOME=/srv/data # made-up line in an old version of tests/personal-data.test.ts
