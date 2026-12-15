@@ -24,7 +24,7 @@
       "xp": 1500,
       "momentum": 72,
       "idleDays": 0,
-      "projectCount": 4,
+      "projectCount": 3,
       "openTasks": 3
     },
     {
@@ -35,7 +35,7 @@
       "xp": 320,
       "momentum": 40,
       "idleDays": 1,
-      "projectCount": 1,
+      "projectCount": 2,
       "openTasks": 1
     },
     {
@@ -214,7 +214,7 @@
     {
       "id": "tiny-tool",
       "name": "Tiny Tool",
-      "group": "software",
+      "group": "health",
       "kind": "code",
       "grows": "rocket",
       "growsFrom": "project",
@@ -445,7 +445,7 @@
       "level": 1,
       "uses": [
         {
-          "project": "night-bot",
+          "project": "tiny-tool",
           "tracked": true,
           "proven": true,
           "lost": false,

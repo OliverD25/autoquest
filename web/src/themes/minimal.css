@@ -32,6 +32,10 @@
   --scene-body: #ffffff;
   --link-glow: 0;
   --scene-light: #ffffff;
+  --world-gap: 10px;
+  --world-side-width: 320px;
+  --minimap-width: 160px;
+  --minimap-height: 110px;
 }
 
 /* A dark browser or system would otherwise darken the page by force and leave the 3D scenes white. */

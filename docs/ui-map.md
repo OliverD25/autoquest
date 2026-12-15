@@ -86,17 +86,33 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   With more than 12 projects the project labels are hidden on the life map.
 - Side panel at the project level (right side): the project card, the same
   as on Main.
-- Mouse: drag turns the scene, the wheel zooms.
+- Moving the map: left drag moves the map (the ground under the pointer stays under it), right drag turns it, the wheel
+  zooms toward the pointer. On a touch screen one finger moves, two fingers zoom and turn. A press and release without
+  moving (under 5 px) is a click and opens what is under it. A double click on the floor (not on a thing) glides there.
+  The view centre cannot leave the plates by more than about a fifth of their size.
+- Keys, on the World screen only (not in the world on Main): **W A S D** or the arrow keys move, **Q** and **E** turn
+  around the view centre, **Home** goes back to the full view of the level you are on. Esc goes one level up, as above.
+- Edge scrolling, on the World screen only: rest the pointer for 0.3 s within 24 px of an edge of the 3D view and the map
+  scrolls that way until the pointer leaves the edge. Not over the overview map, a label or another control, and not
+  while dragging.
+- **Overview map** (bottom right corner, World screen only; hidden on screens under 480 px wide, on Main, and on a phone
+  while the project card is open; it moves left of the project card at the project level): each plate as an outline in its
+  group colour, things as dots, and a frame for the part of the ground you see. Click or drag on it to move the view there.
+- Hint line at the bottom left, World screen only: **Drag to move · right drag to rotate · wheel to zoom · Home for the
+  full view**.
 - A group whose projects are all idle is drawn dim.
 - What a tower shows (no text on it): one floor per level, lit windows follow
   the stage points met, a pulsing light on the roof means high **Signal**, a
   tower that is completely dark with grey edges is **Rusty** (idle 7 days or
   more), and a turning crane with a dashed next floor means an active boss.
 
-- **Lines of shared tools**: an arc over the plates from the project where a tool was born to each project with a proven use of
-  it, in the tool's colour. In the Cyberpunk look it glows and a small light dot travels along it (no dot with reduced motion);
-  in the Minimal look it is thin and plain. A use whose proof is lost is a grey dashed line. A use with no proof, or of a project
-  that is not tracked, has no line. Lines are not clickable.
+- **Lines of shared tools**: a trace flat on the floor, like a circuit trace, from a small round pad at the base of the thing
+  where a tool was born to a pad at the base of each thing with a proven use of it, in the tool's colour. It runs in straight
+  pieces with 45° corners around the other things; traces that share a stretch lie side by side. Between two plates it
+  crosses the gap as a flat bridge: a wider strip on a thin deck. In the Cyberpunk look it glows and a small light dot
+  travels along it (no dot with reduced motion); in the Minimal look it is thin and plain. A use whose proof is lost is a
+  grey dashed line on the same kind of route. A use with no proof, or of a project that is not tracked, has no line. Lines
+  are not clickable.
 - In the side panel at the project level, under **Grows as: <thing>**, up to two more lines: **Tools born here: <name> LVL n, ...**
   and **Uses tools: <name>, ...** (only proven uses). A line with nothing to say is left out.
 
