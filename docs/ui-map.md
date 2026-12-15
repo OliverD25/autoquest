@@ -93,10 +93,13 @@ The 3D world fills the screen. The same world also sits at the top of Main.
   tower that is completely dark with grey edges is **Rusty** (idle 7 days or
   more), and a turning crane with a dashed next floor means an active boss.
 
-- **Lines of shared tools**: an arc over the plates from the project where a tool was born to each project with a proven use of
-  it, in the tool's colour. In the Cyberpunk look it glows and a small light dot travels along it (no dot with reduced motion);
-  in the Minimal look it is thin and plain. A use whose proof is lost is a grey dashed line. A use with no proof, or of a project
-  that is not tracked, has no line. Lines are not clickable.
+- **Lines of shared tools**: a trace flat on the floor, like a circuit trace, from a small round pad at the base of the thing
+  where a tool was born to a pad at the base of each thing with a proven use of it, in the tool's colour. It runs in straight
+  pieces with 45° corners around the other things; traces that share a stretch lie side by side. Between two plates it
+  crosses the gap as a flat bridge: a wider strip on a thin deck. In the Cyberpunk look it glows and a small light dot
+  travels along it (no dot with reduced motion); in the Minimal look it is thin and plain. A use whose proof is lost is a
+  grey dashed line on the same kind of route. A use with no proof, or of a project that is not tracked, has no line. Lines
+  are not clickable.
 - In the side panel at the project level, under **Grows as: <thing>**, up to two more lines: **Tools born here: <name> LVL n, ...**
   and **Uses tools: <name>, ...** (only proven uses). A line with nothing to say is left out.
 

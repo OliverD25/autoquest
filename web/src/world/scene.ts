@@ -79,10 +79,7 @@ export class WorldScene {
   private readonly districtsGroup = new Group();
   private readonly thingsGroup = new Group();
   private placed = new Map<string, Placed>();
-  private readonly links = new LinksLayer((id) => {
-    const p = this.placed.get(id);
-    return p ? { x: p.holder.position.x, z: p.holder.position.z, top: p.height } : null;
-  });
+  private readonly links = new LinksLayer();
   private readonly extras = new ExtrasLayer(extrasMode(), (changes) => this.events.onExtras(changes));
   private pickables: Object3D[] = [];
   private traffic: Traffic[] = [];
@@ -146,7 +143,7 @@ export class WorldScene {
       this.buildDistricts(model);
     }
     this.syncThings(model);
-    this.links.set(model.links);
+    this.links.set(model.links, model.layout);
     this.declutterKey = "";
     this.stage.dataset.crowd = model.layout.slots.length > 12 ? "yes" : "no";
     this.applyLimits();
