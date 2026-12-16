@@ -2,6 +2,7 @@
 
 Moved here from my-tasks.md when closed. Newest first. Agents read this file only when asked about past tasks.
 
+- 14. Put the Notion token into the secret box (added 2026-12-15, done 2026-12-16): the owner made the Notion connection "AutoQuest" and saved its token; the Notion reader is on and read the desks of four tracked projects.
 - 13. Let the agent delete the old public repo on GitHub (added 2026-12-15, done 2026-12-15): the owner gave the right with one command; the agent deleted the repo and created it again as public with a cleaned history (no hidden looks, no Notion ids, the author address hidden); the history check finds nothing.
 - 10. Approve the character design board (added 2026-12-14, done 2026-12-14): "A, Engineer": solid blocks, the owner starts as the Engineer.
 - 9. Decide on the two new stages: 'Character' and 'Shared tools' (added 2026-12-14, done 2026-12-14): "Yes to all three": stages 7 and 8 written before stage 5, constitution rule 7 changed.
