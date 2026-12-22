@@ -72,6 +72,35 @@ Panels from top to bottom:
 - **Judge recap · <day>**: the judge's recap and **+N XP bonus**. Shown only
   when a recap exists.
 
+## Main in the Dashboard look (`#/?theme=dashboard`)
+
+The Dashboard look has its own Main: tables and numbers, no 3D world. Every table scrolls sideways on a narrow screen.
+From top to bottom:
+
+- A small line: the figure tile (very small; a dot on it means a new upgrade), **Level N** (opens the World), **next upgrade: ???**,
+  and the count of groups and projects.
+- Five number tiles: **XP today** (with **N-day streak**), **XP 7 days** (with **N XP in all**), **To next level** (with
+  **x / y XP to level N**), **Momentum** (the plain average of the groups, **average of the groups**) and **On you**
+  (open bounties, with **N waiting**).
+- **XP per day, last 14 days**: one bar per day, today last. Pointing at a bar shows **date: N XP**. With no history:
+  **No XP history yet**.
+- The group filter chips and **Priority only**, as on the card Main.
+- **Projects** table: **Project** (name, the badge **priority**, effect badges such as **Rusty**, **Idle for N days**),
+  **Group**, **Lvl**, **XP**, **XP 7d**, **Trend** (the last 7 days against the 7 before: a signed percent, **new** or
+  **–**), **Momentum**, **Stage** (name and points, **tasks only** or **none**), **On you** (**N tasks on you**, a link to the
+  project's bounties; **clean desk**), **Next step** (the reason shows on pointing), **Links** (**Roadmap board**,
+  **Notion desk**, **Chat**, **Repo**). Empty: **No project is tracked yet** or **No project matches this filter**.
+- **Today's three** table, only when today has picks: **Slot**, **Title** (opens the card on Bounties), **Project**,
+  **Minutes**, **Reward XP**, **Done** (**open** or **claimed +N XP**).
+- **Groups** table: **Group** (the name is a button that filters; press again to clear), **Lvl**, **XP**, **Momentum**,
+  **Idle days**, **Projects**, **Open tasks**.
+- **Tasks** table: **Lane** (**Now**, **Next**, **Done today**), **Task**, **Project or group**, **Minutes**, **Due**, **XP**,
+  **Proof**.
+- **Bosses** table: **Boss** (the goal shows on pointing), **Project**, **Points**, **Tasks**. Empty: **No boss fight is active**.
+- **Log** table: **When**, **Project**, **What**, **Proof**, **XP**. Empty: **No events yet**.
+- **Effects** table: **Effect**, **Detail**. Empty: **No effects right now**.
+- **Judge recap · <day>**, as on the card Main.
+
 ## Bounties (`#/bounties`)
 
 Read only: nothing here changes data. Setting a priority, swapping a pick and rating a task happen in the chat or the CLI.
@@ -255,7 +284,7 @@ open. The first state after a page load never animates.
 ## Theme switch
 
 - Header, between the menu and the status: **Theme** with a list of the looks:
-  **Cyberpunk** and **Minimal**. Picking one reloads the page with that look.
+  **Cyberpunk**, **Dashboard** and **Minimal**. Picking one reloads the page with that look.
   The choice is saved in this browser. `?theme=minimal` in the address does the
   same. It is a display setting only and changes no game data.
 - On a phone (about 600 px wide or less): the menu is one full-width row of
