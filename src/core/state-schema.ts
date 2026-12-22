@@ -79,8 +79,13 @@ export const stateSchema = z.object({
     xpIntoLevel: z.number(),
     xpForNext: z.number(),
     streakDays: z.number(),
+    /** Optional, as the other XP-over-time fields: a state file from before the dashboard still loads. */
+    xpToday: z.number().optional(),
+    xp7d: z.number().optional(),
     effects: z.array(effect),
   }),
+  /** The last 14 local days, oldest first; a day with nothing has 0. */
+  xpByDay: z.array(z.object({ date: z.string(), xp: z.number() })).optional(),
   groups: z.array(
     z.object({
       id: z.string(),
@@ -105,6 +110,9 @@ export const stateSchema = z.object({
       level: z.number(),
       xp: z.number(),
       momentum: z.number(),
+      /** XP of the 7 days that end today, and of the 7 days before them. */
+      xp7d: z.number().optional(),
+      xpPrev7d: z.number().optional(),
       idleDays: z.number().nullable(),
       effects: z.array(effect),
       stats: z.object({ build: z.number(), plan: z.number(), ship: z.number(), tend: z.number() }).nullable(),

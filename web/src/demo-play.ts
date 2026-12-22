@@ -8,6 +8,11 @@ function bumped(state: GameState, projectId: string, change: (project: GameState
   if (project) change(project);
   next.player.xp += xp;
   next.player.xpIntoLevel = Math.min(next.player.xpForNext - 1, next.player.xpIntoLevel + xp);
+  if (next.player.xpToday !== undefined) next.player.xpToday += xp;
+  if (next.player.xp7d !== undefined) next.player.xp7d += xp;
+  const today = next.xpByDay?.at(-1);
+  if (today) today.xp += xp;
+  if (project?.xp7d !== undefined) project.xp7d += xp;
   return next;
 }
 

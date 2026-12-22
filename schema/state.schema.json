@@ -27,6 +27,12 @@
         "streakDays": {
           "type": "number"
         },
+        "xpToday": {
+          "type": "number"
+        },
+        "xp7d": {
+          "type": "number"
+        },
         "effects": {
           "type": "array",
           "items": {
@@ -60,6 +66,25 @@
         "effects"
       ],
       "additionalProperties": false
+    },
+    "xpByDay": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "xp"
+        ],
+        "additionalProperties": false
+      }
     },
     "groups": {
       "type": "array",
@@ -163,6 +188,12 @@
             "type": "number"
           },
           "momentum": {
+            "type": "number"
+          },
+          "xp7d": {
+            "type": "number"
+          },
+          "xpPrev7d": {
             "type": "number"
           },
           "idleDays": {

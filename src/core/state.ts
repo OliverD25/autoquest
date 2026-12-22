@@ -20,7 +20,7 @@ import {
 } from "./scoring.js";
 import type { GameState } from "./state-schema.js";
 import type { Task } from "./tasks.js";
-import { localDate } from "./time.js";
+import { addDays, daysBetween, localDate } from "./time.js";
 import type { TrackedProject } from "./tracked.js";
 import type { ToolView } from "./tool-proof.js";
 import { DEFAULT_GROWS } from "./world.js";
@@ -44,6 +44,10 @@ export type StateInput = {
   /** The owner's tasks of the tracked projects as bounties; left out of the state when unset. */
   bounties?: BountyFile;
 };
+
+/** How many local days `xpByDay` covers: this week and the week before, which the trend compares. */
+export const XP_DAYS = 14;
+const WEEK = 7;
 
 type StateProject = GameState["projects"][number];
 type StateTask = GameState["tasks"]["now"][number];
@@ -98,6 +102,29 @@ function ownerTasksOf(snapshot: RecordsSnapshot | null): { ownerTasksOpen: numbe
   const mine = snapshot?.myTasks;
   const open = mine ? mine.open.filter((t) => !isWaiting(t)).length : 0;
   return { ownerTasksOpen: open, deskClear: mine != null && open === 0 };
+}
+
+/** XP of the 7 days that end today, and of the 7 days before them. */
+function weekXp(events: ScoredEvent[], today: string): { xp7d: number; xpPrev7d: number } {
+  let xp7d = 0;
+  let xpPrev7d = 0;
+  for (const e of events) {
+    const age = daysBetween(e.day, today);
+    if (age >= 0 && age < WEEK) xp7d += e.xp;
+    else if (age >= WEEK && age < 2 * WEEK) xpPrev7d += e.xp;
+  }
+  return { xp7d, xpPrev7d };
+}
+
+/** Player XP per local day, oldest first. It counts what `player.xp` counts: every event and the judge's bonus of the day. */
+function xpByDay(scored: ScoredEvent[], judged: JudgementsFile, today: string): { date: string; xp: number }[] {
+  const byDay = new Map<string, number>();
+  for (const e of scored) byDay.set(e.day, (byDay.get(e.day) ?? 0) + e.xp);
+  for (const [day, j] of Object.entries(judged.days)) byDay.set(day, (byDay.get(day) ?? 0) + j.bonus.xp);
+  return Array.from({ length: XP_DAYS }, (_, i) => {
+    const date = addDays(today, i - (XP_DAYS - 1));
+    return { date, xp: byDay.get(date) ?? 0 };
+  });
 }
 
 /** Priority projects first inside their group; each group keeps the places it had in the list. */
@@ -167,6 +194,7 @@ export function buildState(input: StateInput, now: Date): GameState {
       level: levelInfo(xp).level,
       xp,
       momentum: momentum(events, today),
+      ...weekXp(events, today),
       idleDays: idle,
       effects: projectEffects({ kind: p.kind, idle, addedDay: localDate(new Date(p.addedAt)), today }),
       stats: p.kind === "code" ? sumStats(events) : null,
@@ -236,6 +264,8 @@ export function buildState(input: StateInput, now: Date): GameState {
     ],
   };
 
+  const days14 = xpByDay(scored, judged, today);
+
   return {
     schemaVersion: 1,
     asOf: today,
@@ -245,8 +275,11 @@ export function buildState(input: StateInput, now: Date): GameState {
       xpIntoLevel: info.xpIntoLevel,
       xpForNext: info.xpForNext,
       streakDays: streak,
+      xpToday: days14[XP_DAYS - 1]!.xp,
+      xp7d: days14.slice(-WEEK).reduce((s, d) => s + d.xp, 0),
       effects: playerEffects(streak),
     },
+    xpByDay: days14,
     groups,
     projects: priorityFirst(projects),
     priorityProjects: projects.filter((p) => p.priority === true).map((p) => p.id),
