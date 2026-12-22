@@ -11,6 +11,10 @@ A theme is one CSS file. It changes how the screen looks and changes nothing in 
 - The 3D scenes (the world, the character) read the same variables once when they start. This is why picking a theme reloads the page.
 - The list shows the id with a capital letter by default. To show a nicer name, add one line to `THEME_LABELS` in `web/src/theme.ts`.
 
+## The layout of Main
+
+A theme can also choose how Main is laid out. By default it shows cards with the 3D world on top. The Dashboard theme shows tables of numbers instead. To give your theme the tables, add one line to `THEME_LAYOUTS` in `web/src/theme.ts`: `<your id>: "table"`. The other views keep their layout and take only your colours.
+
 ## The variables
 
 Define every variable below. A test (`tests/web-theme.test.ts`) fails when a theme misses one that the Cyberpunk theme has.

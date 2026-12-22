@@ -136,7 +136,7 @@ The screen has three views, chosen in the top bar (the address after `#` picks t
 
 Add `?demo=1` to the address to see made-up demo data instead of your game. It is handy for screenshots and for trying the screen before you track anything. Add `&play=1` (`?demo=1&play=1`) to replay a short scripted sequence every few seconds: XP gained, a level up, a stage point. It shows the animation and the corner toast without a server.
 
-The look is a theme: one CSS file in `web/src/themes`. `?theme=<id>` picks one and the browser remembers it.
+The look is a theme: one CSS file in `web/src/themes`. `?theme=<id>` picks one and the browser remembers it. The screen has three: Cyberpunk (the default), Minimal, and Dashboard, which shows Main as tables and numbers (XP per day, trends, what waits on you).
 
 Later upgrades are a surprise: their looks sit in `packs/looks.pack`, one compressed and encrypted record per look, and the screen gets a look from `GET /api/looks` only once the game state has earned it. The key is in the engine's source (`src/core/looks-pack.ts`), so the pack stops a look from being read by accident or by browsing the repo, but not someone who sets out to open it.
 

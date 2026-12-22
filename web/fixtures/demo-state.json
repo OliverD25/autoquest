@@ -7,6 +7,8 @@
     "xpIntoLevel": 340,
     "xpForNext": 600,
     "streakDays": 6,
+    "xpToday": 220,
+    "xp7d": 860,
     "effects": [
       {
         "id": "in_the_zone",
@@ -15,6 +17,22 @@
       }
     ]
   },
+  "xpByDay": [
+    { "date": "2026-12-01", "xp": 90 },
+    { "date": "2026-12-02", "xp": 160 },
+    { "date": "2026-12-03", "xp": 210 },
+    { "date": "2026-12-04", "xp": 0 },
+    { "date": "2026-12-05", "xp": 80 },
+    { "date": "2026-12-06", "xp": 230 },
+    { "date": "2026-12-07", "xp": 120 },
+    { "date": "2026-12-08", "xp": 0 },
+    { "date": "2026-12-09", "xp": 120 },
+    { "date": "2026-12-10", "xp": 180 },
+    { "date": "2026-12-11", "xp": 90 },
+    { "date": "2026-12-12", "xp": 150 },
+    { "date": "2026-12-13", "xp": 100 },
+    { "date": "2026-12-14", "xp": 220 }
+  ],
   "groups": [
     {
       "id": "software",
@@ -61,6 +79,8 @@
       "level": 17,
       "xp": 1500,
       "momentum": 86,
+      "xp7d": 520,
+      "xpPrev7d": 440,
       "idleDays": 0,
       "effects": [],
       "stats": {
@@ -121,6 +141,8 @@
       "level": 12,
       "xp": 900,
       "momentum": 64,
+      "xp7d": 210,
+      "xpPrev7d": 270,
       "idleDays": 1,
       "effects": [],
       "stats": {
@@ -173,6 +195,8 @@
       "level": 9,
       "xp": 600,
       "momentum": 18,
+      "xp7d": 0,
+      "xpPrev7d": 90,
       "idleDays": 11,
       "effects": [
         {
@@ -231,6 +255,8 @@
       "level": 1,
       "xp": 40,
       "momentum": 30,
+      "xp7d": 40,
+      "xpPrev7d": 0,
       "idleDays": 2,
       "effects": [],
       "stats": {
@@ -264,6 +290,8 @@
       "level": 5,
       "xp": 320,
       "momentum": 40,
+      "xp7d": 90,
+      "xpPrev7d": 60,
       "idleDays": 1,
       "effects": [],
       "stats": null,
@@ -292,6 +320,8 @@
       "level": 3,
       "xp": 180,
       "momentum": 12,
+      "xp7d": 0,
+      "xpPrev7d": 30,
       "idleDays": 9,
       "effects": [],
       "stats": null,

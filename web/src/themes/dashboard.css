@@ -1,0 +1,68 @@
+[data-theme="dashboard"] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --line: #e1e4ea;
+  --track: #e9ecf1;
+  --text: #1a2130;
+  --muted: #586273;
+  --accent: #2450d6;
+  --pink: #b3372c;
+  --blue: #3a74c9;
+  --amber: #a36a00;
+  --violet: #6b4bb8;
+  --rust: #9aa3af;
+  --rust-line: #7d8796;
+  --rust-fill: #dde1e8;
+  --leaf: #1f7a4d;
+  --group-1: var(--accent);
+  --group-2: var(--pink);
+  --group-3: #1f7a4d;
+  --group-4: var(--amber);
+  --group-5: var(--violet);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 3px;
+  --radius-small: 2px;
+  --radius-pill: 4px;
+  --shadow-glow: none;
+  --shadow-panel: 0 0 0 1px var(--line);
+  --text-glow: none;
+  --scene-fog: var(--bg);
+  --scene-ground: var(--panel);
+  --scene-body: #ffffff;
+  --link-glow: 0;
+  --scene-light: #ffffff;
+  --world-gap: 10px;
+  --world-side-width: 320px;
+  --minimap-width: 160px;
+  --minimap-height: 110px;
+  --reward-size: 18px;
+  --bounty-title-size: 14px;
+  --pip-size: 8px;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --mark-glow: 0;
+}
+
+/* A dark browser or system would otherwise darken the page by force and leave the 3D scenes white. */
+@media (prefers-color-scheme: dark) {
+  [data-theme="dashboard"] {
+    color-scheme: dark;
+    --bg: #111318;
+    --panel: #1a1d24;
+    --line: #2b303b;
+    --track: #252a34;
+    --text: #e6e9ef;
+    --muted: #9aa3b2;
+    --accent: #6d8dff;
+    --pink: #e0786e;
+    --blue: #6aa1ee;
+    --amber: #d9a23a;
+    --violet: #a48cf0;
+    --rust: #5b6472;
+    --rust-line: #747e8d;
+    --rust-fill: #2b303b;
+    --leaf: #4cc38a;
+    --group-3: #4cc38a;
+    --scene-body: #2a303c;
+  }
+}

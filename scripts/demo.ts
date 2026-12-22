@@ -5,6 +5,9 @@ const { home, state, readers } = await runDemo();
 console.log(`Demo data folder (temporary): ${home}`);
 console.log(`Player: level ${state.player.level}, ${state.player.xp} XP, streak ${state.player.streakDays} days`);
 
+console.log(`XP today ${state.player.xpToday ?? 0}, last 7 days ${state.player.xp7d ?? 0}`);
+console.log(`XP per day, last 14 days: ${(state.xpByDay ?? []).map((d) => d.xp).join(" ")}`);
+
 console.log("Groups (areas of life):");
 for (const g of state.groups) {
   console.log(`  ${g.name}: level ${g.level}, ${g.xp} XP, grows a ${g.grows}, ${g.projectCount} projects, ${g.openTasks} open tasks`);
