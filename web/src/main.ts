@@ -1,12 +1,13 @@
 import "./styles/base.css";
 import "./styles/character.css";
 import "./styles/bounties.css";
+import "./styles/dashboard.css";
 import { startDemoFeed, startLiveFeed, type FeedStatus } from "./api.js";
 import { diffStates } from "./changes.js";
 import { showToast } from "./components/toast.js";
 import { header } from "./components/header.js";
 import { clear, h } from "./dom.js";
-import { applyTheme } from "./theme.js";
+import { applyTheme, themeLayout } from "./theme.js";
 import { currentRoute, onRouteChange, parseWorldTarget, resolveFocus } from "./router.js";
 import type { GameState } from "./types.js";
 import type { ViewContext } from "./views/context.js";
@@ -20,7 +21,7 @@ import { bountiesView } from "./views/bounties.js";
 import { pauseWorld, playWorld, setWorldFocus, worldFull, worldPanel } from "./world-slot.js";
 import { LIFE } from "./world/focus.js";
 
-applyTheme();
+const tableMain = themeLayout(applyTheme()) === "table";
 
 const root = document.getElementById("app");
 if (!root) throw new Error("the page has no #app element");
@@ -69,12 +70,12 @@ function render(): void {
   else if (route === "bounties") body = bountiesView(ctx.state);
   else if (route === "character") body = characterView(ctx.state);
   else if (route === "world") body = worldFull(ctx.state);
-  else body = mainView(ctx, worldPanel(ctx.state));
+  else body = mainView(ctx, tableMain ? null : worldPanel(ctx.state));
   if (route !== "character" || !ctx) {
     stopReveal();
     disposeCharacter();
   }
-  if (!ctx || route === "session" || route === "character" || route === "bounties") pauseWorld();
+  if (!ctx || route === "session" || route === "character" || route === "bounties" || (route === "main" && tableMain)) pauseWorld();
   else zoomWorld(ctx.state, route);
   clear(root);
   root.appendChild(h("div", { class: "shell" }, header(route, status, state?.bounties?.totals.open ?? 0), body));

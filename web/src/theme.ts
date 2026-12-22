@@ -23,10 +23,19 @@ export function pickTheme(search = location.search): string {
   return DEFAULT_THEME;
 }
 
-const THEME_LABELS: Record<string, string> = { cyberpunk: "Cyberpunk", minimal: "Minimal" };
+const THEME_LABELS: Record<string, string> = { cyberpunk: "Cyberpunk", minimal: "Minimal", dashboard: "Dashboard" };
 
 export function themeLabel(id: string): string {
   return THEME_LABELS[id] ?? id;
+}
+
+/** How Main is laid out: cards with the world on top, or tables of numbers. */
+export type ThemeLayout = "cards" | "table";
+
+const THEME_LAYOUTS: Record<string, ThemeLayout> = { dashboard: "table" };
+
+export function themeLayout(id: string): ThemeLayout {
+  return THEME_LAYOUTS[id] ?? "cards";
 }
 
 /** Saves the choice and reloads: the 3D scene reads its colours once, so a reload is the simplest way to repaint it. */

@@ -6,14 +6,17 @@ import { groupName, visibleProjects } from "../format.js";
 import type { ViewContext } from "./context.js";
 import { todayBlock } from "./bounties.js";
 import { mainHash, mainPriorityOn, priorityIds } from "./bounty-model.js";
+import { mainTableView } from "./main-table.js";
 
 /** "Priority only" on Main lives in the address (#/?priority=1), so Back undoes it. Hidden when no project has the mark. */
-function priorityToggle(on: boolean, any: boolean): HTMLElement | null {
+export function priorityToggle(on: boolean, any: boolean): HTMLElement | null {
   if (!any) return null;
   return h("button", { type: "button", class: `chip${on ? " active" : ""}`, "aria-pressed": String(on), onclick: () => (location.hash = mainHash(!on)) }, "Priority only");
 }
 
-export function mainView(ctx: ViewContext, worldSlot: HTMLElement): HTMLElement {
+/** `worldSlot` is null for a theme with the table layout: that Main has no world. */
+export function mainView(ctx: ViewContext, worldSlot: HTMLElement | null): HTMLElement {
+  if (!worldSlot) return mainTableView(ctx);
   const { state, filter } = ctx;
   const priority = priorityIds(state);
   const priorityOnly = priority.size > 0 && mainPriorityOn(location.hash);
